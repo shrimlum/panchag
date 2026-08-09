@@ -2,6 +2,8 @@
 
 PlantUML **C4** (Context → Container → Component) and **sequence** diagrams for the existing Panchang design.
 
+Project overview: [README](../../README.md). API and ops guides: [api.md](../api.md), [development.md](../development.md).
+
 See [DESIGN.md](DESIGN.md) for recorded design decisions (civil BS vs astronomy, ephemeris ports, auth, festivals, …).
 
 ## C4 structure
