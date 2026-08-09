@@ -11,7 +11,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/joho/godotenv"
 	"github.com/shrimlum/panchang/internal/api"
 	"github.com/shrimlum/panchang/internal/auth"
 	"github.com/shrimlum/panchang/internal/bs"
@@ -33,7 +32,7 @@ import (
 )
 
 func main() {
-	_ = godotenv.Load() // optional local .env; real env wins
+	_ = config.LoadDotEnv(".env") // optional local .env; real env wins
 
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	slog.SetDefault(log)

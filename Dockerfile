@@ -18,7 +18,7 @@ COPY . .
 RUN ./scripts/setup-swisseph.sh
 
 ENV CGO_ENABLED=1
-RUN go build -tags swiss -trimpath -ldflags="-s -w" -o /out/panchang-api ./cmd/api
+RUN go build -tags "swiss otel" -trimpath -ldflags="-s -w" -o /out/panchang-api ./cmd/api
 
 FROM debian:bookworm-slim AS runtime
 

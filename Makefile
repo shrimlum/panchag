@@ -21,6 +21,10 @@ run:
 run-swiss:
 	CGO_ENABLED=1 SE_EPHE_PATH=$(CURDIR)/third_party/swisseph/ephe REQUIRE_SWISS=true go run -tags swiss ./cmd/api
 
+# API with OTLP instrumentation (set OTEL_ENABLED=true).
+run-otel:
+	go run -tags otel ./cmd/api
+
 # Prefer Podman when available.
 COMPOSE ?= $(shell command -v podman >/dev/null 2>&1 && echo "podman compose" || echo "docker compose")
 

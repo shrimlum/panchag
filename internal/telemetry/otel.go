@@ -1,3 +1,5 @@
+//go:build otel
+
 // Package telemetry configures OpenTelemetry tracing and metrics exporters.
 package telemetry
 

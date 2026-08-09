@@ -78,7 +78,7 @@ en = ["Aparahna"]
 	}
 
 	cmd := exec.Command("go", "run", "./cmd/festivals-import-adyatithi",
-		"-adyatithi", ady, "-out", outTSV, "-db", "")
+		"-adyatithi", ady, "-out", outTSV)
 	cmd.Dir = filepath.Clean(filepath.Join(rulesDir(t), "..", ".."))
 	out, err := cmd.CombinedOutput()
 	if err != nil {

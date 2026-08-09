@@ -14,12 +14,12 @@ import (
 	"path/filepath"
 
 	"github.com/shrimlum/panchang/internal/festival"
+	"github.com/shrimlum/panchang/internal/festival/adyimport"
 )
 
 func main() {
 	ady := flag.String("adyatithi", "", "path to adyatithi checkout (required)")
 	out := flag.String("out", filepath.Join("data", "festivals", "festivals.tsv"), "output TSV (merged)")
-	dbOut := flag.String("db", filepath.Join("data", "festivals", "festivals.db"), "output SQLite (empty to skip)")
 	flag.Parse()
 	if *ady == "" {
 		fmt.Fprintln(os.Stderr, "usage: festivals-import-adyatithi -adyatithi /path/to/adyatithi")
@@ -35,7 +35,7 @@ func main() {
 		base = loaded
 	}
 
-	all, err := festival.LoadDir(*ady)
+	all, err := adyimport.LoadDir(*ady)
 	if err != nil {
 		fatal(err)
 	}
@@ -60,13 +60,6 @@ func main() {
 		fatal(err)
 	}
 	fmt.Printf("wrote %s\n", *out)
-	if *dbOut != "" {
-		_ = os.Remove(*dbOut)
-		if err := festival.WriteSQLite(*dbOut, base); err != nil {
-			fatal(err)
-		}
-		fmt.Printf("wrote %s\n", *dbOut)
-	}
 }
 
 func fatal(err error) {

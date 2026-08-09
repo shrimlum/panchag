@@ -7,37 +7,80 @@ import (
 	"strings"
 )
 
+// Timing mirrors adyatithi HinduCalendarEventTiming.
+type Timing struct {
+	MonthType           string `toml:"month_type" json:"month_type"`
+	MonthNumber         int    `toml:"month_number" json:"month_number"` // 0 = any
+	AngaType            string `toml:"anga_type" json:"anga_type"`       // tithi | nakshatra | yoga | day
+	AngaNumber          int    `toml:"anga_number" json:"anga_number"`
+	Kaala               string `toml:"kaala" json:"kaala,omitempty"`
+	Priority            string `toml:"priority" json:"priority,omitempty"`
+	AdhikaMaasaHandling string `toml:"adhika_maasa_handling" json:"adhika_maasa_handling,omitempty"`
+	AnchorFestivalID    string `toml:"anchor_festival_id" json:"anchor_festival_id,omitempty"`
+	Offset              int    `toml:"offset" json:"offset,omitempty"`
+}
+
+// Rule is one festival definition (adyatithi TOML shape).
+type Rule struct {
+	ID          string              `toml:"id" json:"id"`
+	Tags        []string            `toml:"tags" json:"tags,omitempty"`
+	Timing      Timing              `toml:"timing" json:"timing"`
+	Names       map[string][]string `toml:"names" json:"names,omitempty"`
+	Description map[string]string   `toml:"description" json:"description,omitempty"`
+	SourcePath  string              `toml:"-" json:"source_path,omitempty"`
+}
+
+// DisplayName prefers English, then Sanskrit, then id.
+func (r Rule) DisplayName() string {
+	if r.Names != nil {
+		if en := r.Names["en"]; len(en) > 0 {
+			return en[0]
+		}
+		if sa := r.Names["sa"]; len(sa) > 0 {
+			return sa[0]
+		}
+	}
+	return r.ID
+}
+
+// Collection is an in-memory rule set.
+type Collection struct {
+	Rules []Rule
+	byID  map[string]Rule
+}
+
+// Get returns a rule by id.
+func (c *Collection) Get(id string) (Rule, bool) {
+	r, ok := c.byID[id]
+	return r, ok
+}
+
 // Load opens festival rules from path:
-//   - directory → recursive *.toml (adyatithi layout)
+//   - directory → festivals.tsv inside the directory
 //   - *.tsv / *.csv → flat catalog
-//   - *.db / *.sqlite / *.sqlite3 → SQLite catalog
 func Load(path string) (*Collection, error) {
 	st, err := os.Stat(path)
 	if err != nil {
 		return nil, err
 	}
 	if st.IsDir() {
-		return LoadDir(path)
+		tsv := filepath.Join(path, "festivals.tsv")
+		if _, err := os.Stat(tsv); err != nil {
+			return nil, fmt.Errorf("festival: no festivals.tsv under %s (TOML trees: use festivals-import-adyatithi)", path)
+		}
+		return LoadTSV(tsv)
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".tsv", ".csv":
 		return LoadTSV(path)
-	case ".db", ".sqlite", ".sqlite3":
-		return LoadSQLite(path)
 	default:
-		return nil, fmt.Errorf("festival: unsupported rules path %q (use dir, .tsv, or .sqlite)", path)
+		return nil, fmt.Errorf("festival: unsupported rules path %q (use .tsv)", path)
 	}
 }
 
-// DefaultRulesPath picks the best catalog under root (TSV → SQLite → TOML dir).
+// DefaultRulesPath picks festivals.tsv under root.
 func DefaultRulesPath(root string) string {
-	for _, name := range []string{"festivals.tsv", "festivals.db", "festivals.sqlite"} {
-		p := filepath.Join(root, name)
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p
-		}
-	}
-	return root
+	return filepath.Join(root, "festivals.tsv")
 }
 
 func newCollection() *Collection {

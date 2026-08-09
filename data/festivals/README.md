@@ -3,12 +3,11 @@
 Flat catalog (preferred):
 
 - [`festivals.tsv`](festivals.tsv) — tab-separated source of truth (~70 curated rules, Nepal-focused + common North Indian)
-- [`festivals.db`](festivals.db) — SQLite dump of the same rows
 
-Regenerate SQLite from TSV:
+Regenerate / normalize TSV:
 
 ```bash
-go run ./cmd/festivals-dump -in data/festivals/festivals.tsv -tsv '' -db data/festivals/festivals.db
+go run ./cmd/festivals-dump -in data/festivals/festivals.tsv -tsv data/festivals/festivals.tsv
 ```
 
 Merge supported [adyatithi](https://github.com/jyotisham/adyatithi) TOML (lunar tithi/nakshatra/yoga, sunrise/nishita kaala only; existing ids kept):
@@ -17,8 +16,7 @@ Merge supported [adyatithi](https://github.com/jyotisham/adyatithi) TOML (lunar 
 go run ./cmd/festivals-import-adyatithi -adyatithi /path/to/adyatithi
 ```
 
-API load order under `FESTIVAL_RULES_DIR` (default `data/festivals`):
-`festivals.tsv` → `festivals.db` → recursive `*.toml`. Override with `FESTIVAL_RULES=/path/to/file`.
+API load: `FESTIVAL_RULES` file or `FESTIVAL_RULES_DIR` (default `data/festivals`) → **`festivals.tsv` only**. TOML trees are for import tools (`festivals-import-adyatithi` / `festivals-dump -in <dir>`).
 
 Matching: sunrise (Udaya) by default; `निशीथः` samples Nishita midpoint; relative rules use `anchor_festival_id` + `offset` (negative = day before). Lunar `month_number` follows classical **amanta** Chandramasa (1=Chaitra … 12=Phalguna), Drik-aligned. Catalog includes common Nepali observances (Teej, Basanta Panchami, Swasthani Brata start/end, Dashain/Tihar names, Chhath, Maghe/Saune/Baisakh sankrantis, etc.).
 

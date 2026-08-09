@@ -10,8 +10,6 @@ import (
 	"strconv"
 	"sync"
 	"time"
-
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 const defaultNominatimURL = "https://nominatim.openstreetmap.org/search"
@@ -40,7 +38,7 @@ func NewNominatim(userAgent string, timeout time.Duration) *Nominatim {
 		UserAgent: userAgent,
 		HTTP: &http.Client{
 			Timeout:   timeout,
-			Transport: otelhttp.NewTransport(http.DefaultTransport),
+			Transport: httpTransport(),
 		},
 	}
 }

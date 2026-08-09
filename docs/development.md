@@ -30,9 +30,10 @@ Swiss setup: [third_party/swisseph.README.md](../third_party/swisseph.README.md)
 ## Tests & checks
 
 ```bash
-go test ./...          # unit tests (fake ephemeris; no CGO)
+go test ./...          # unit tests (fake ephemeris; no CGO; no OTel deps linked)
 go test ./internal/api -run 'Handler|Smoke'   # full Handler stack (auth, inflight, body) + httptest smoke
 make swiss-test        # CGO + SE_EPHE_PATH (same idea as CI `swiss` job)
+# Optional OpenTelemetry (OTLP): build/run with -tags otel (required if OTEL_ENABLED=true)
 make govulncheck
 ```
 
@@ -67,7 +68,7 @@ cp .env.example .env   # local only; gitignored
 | `FESTIVAL_RULES` / `FESTIVAL_RULES_DIR` | `data/festivals` | Festival catalog |
 | `NOMINATIM_USER_AGENT` | Panchang/1.0… | OSM policy |
 | `NOMINATIM_TIMEOUT_SECONDS` | `15` | Outbound timeout |
-| `OTEL_ENABLED` | `false` | Enable OTLP traces + metrics |
+| `OTEL_ENABLED` | `false` | Enable OTLP traces + metrics (**requires** binary built with `-tags otel`) |
 | `OTEL_SERVICE_NAME` | `panchang-api` | Resource service.name |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | — | `host:4318` or `http://host:4318` |
 | `OTEL_EXPORTER_OTLP_INSECURE` | `true` | Skip TLS to collector (local) |

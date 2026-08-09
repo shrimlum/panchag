@@ -408,11 +408,10 @@ func TestLoadTSVErrors(t *testing.T) {
 	}
 }
 
-func TestDumpIdentityTSVToSQLite(t *testing.T) {
+func TestTSVIdentityRoundTrip(t *testing.T) {
 	src := loadCatalog(t)
 	dir := t.TempDir()
 	tsv := filepath.Join(dir, "festivals.tsv")
-	db := filepath.Join(dir, "festivals.db")
 	if err := festival.WriteTSV(tsv, src); err != nil {
 		t.Fatal(err)
 	}
@@ -420,18 +419,11 @@ func TestDumpIdentityTSVToSQLite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := festival.WriteSQLite(db, fromTSV); err != nil {
-		t.Fatal(err)
-	}
-	fromDB, err := festival.LoadSQLite(db)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(fromDB.Rules) != len(src.Rules) {
-		t.Fatalf("db=%d src=%d", len(fromDB.Rules), len(src.Rules))
+	if len(fromTSV.Rules) != len(src.Rules) {
+		t.Fatalf("tsv=%d src=%d", len(fromTSV.Rules), len(src.Rules))
 	}
 	for _, r := range src.Rules {
-		got, ok := fromDB.Get(r.ID)
+		got, ok := fromTSV.Get(r.ID)
 		if !ok {
 			t.Fatalf("missing %s", r.ID)
 		}

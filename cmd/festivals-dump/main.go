@@ -1,6 +1,6 @@
-// Command festivals-dump converts festival rules between TOML dir, TSV, and SQLite.
+// Command festivals-dump converts festival rules between TOML dir and TSV.
 //
-//	go run ./cmd/festivals-dump -in data/festivals -tsv data/festivals/festivals.tsv -db data/festivals/festivals.db
+//	go run ./cmd/festivals-dump -in data/festivals/festivals.tsv -tsv data/festivals/festivals.tsv
 package main
 
 import (
@@ -10,15 +10,22 @@ import (
 	"path/filepath"
 
 	"github.com/shrimlum/panchang/internal/festival"
+	"github.com/shrimlum/panchang/internal/festival/adyimport"
 )
 
 func main() {
-	in := flag.String("in", filepath.Join("data", "festivals"), "input: TOML dir, .tsv, or .db")
+	in := flag.String("in", filepath.Join("data", "festivals", "festivals.tsv"), "input: TOML dir or .tsv")
 	tsvOut := flag.String("tsv", filepath.Join("data", "festivals", "festivals.tsv"), "output TSV path (empty to skip)")
-	dbOut := flag.String("db", filepath.Join("data", "festivals", "festivals.db"), "output SQLite path (empty to skip)")
 	flag.Parse()
 
-	col, err := festival.Load(*in)
+	var col *festival.Collection
+	var err error
+	st, statErr := os.Stat(*in)
+	if statErr == nil && st.IsDir() {
+		col, err = adyimport.LoadDir(*in)
+	} else {
+		col, err = festival.Load(*in)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "load %s: %v\n", *in, err)
 		os.Exit(1)
@@ -33,16 +40,6 @@ func main() {
 			fatal(err)
 		}
 		fmt.Printf("wrote %s\n", *tsvOut)
-	}
-	if *dbOut != "" {
-		if err := os.MkdirAll(filepath.Dir(*dbOut), 0o755); err != nil {
-			fatal(err)
-		}
-		_ = os.Remove(*dbOut)
-		if err := festival.WriteSQLite(*dbOut, col); err != nil {
-			fatal(err)
-		}
-		fmt.Printf("wrote %s\n", *dbOut)
 	}
 }
 

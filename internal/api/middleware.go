@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/shrimlum/panchang/internal/auth"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 // Options configures HTTP cross-cutting policy (injected from process config).
@@ -34,13 +33,7 @@ func (s *Server) wrap(h http.Handler) http.Handler {
 	// Auth before inflight so unauthenticated traffic does not consume compute slots.
 	out = maxInflight(o.MaxInflight)(out)
 	out = auth.Middleware(o.Auth)(out)
-	if o.OTelEnabled {
-		out = otelhttp.NewHandler(out, "panchang-api",
-			otelhttp.WithFilter(func(r *http.Request) bool {
-				return !isProbePath(r.URL.Path)
-			}),
-		)
-	}
+	out = maybeInstrumentHTTP(out, o.OTelEnabled)
 	return out
 }
 

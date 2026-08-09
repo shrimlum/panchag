@@ -12,7 +12,7 @@ System_Boundary(sys, "Panchang") {
     Container(api, "API process", "Go, cmd/api", "HTTP server: panchang, festivals, kundali, BS convert, places; optional in-memory GET cache")
     ContainerDb(bs_civil, "Civil BS tables", "JSON files", "data/bs/reference — AD↔BS source of truth")
     ContainerDb(bs_study, "BS study artifacts", "JSON files", "data/bs/generated + adjustments.json (audit / pattern study)")
-    ContainerDb(fest_data, "Festival catalog", "TSV / SQLite / TOML", "data/festivals — curated rules")
+    ContainerDb(fest_data, "Festival catalog", "TSV / TOML", "data/festivals — curated rules")
     Container(tools, "Offline tools", "Go CLIs", "bs-generate, bs-verify, bs-adjustments, festivals-import/dump")
 }
 
