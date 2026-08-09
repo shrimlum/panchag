@@ -183,7 +183,7 @@ func TestSmokeHTTPServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer live.Body.Close()
+	defer func() { _ = live.Body.Close() }()
 	if live.StatusCode != 200 {
 		t.Fatalf("live=%d", live.StatusCode)
 	}
@@ -192,7 +192,7 @@ func TestSmokeHTTPServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ready.Body.Close()
+	defer func() { _ = ready.Body.Close() }()
 	if ready.StatusCode != 200 {
 		t.Fatalf("ready=%d", ready.StatusCode)
 	}
@@ -206,7 +206,7 @@ func TestSmokeHTTPServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	body, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != 200 {
 		t.Fatalf("bs/month code=%d body=%s", resp.StatusCode, body)
@@ -228,7 +228,7 @@ func TestSmokeHTTPServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer unauth.Body.Close()
+	defer func() { _ = unauth.Body.Close() }()
 	if unauth.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("unauth license=%d", unauth.StatusCode)
 	}
