@@ -1,6 +1,6 @@
 # Binaries / local SE checkout (cloned by scripts/setup-swisseph.sh)
-third_party/swisseph/*
-!third_party/swisseph/README.md
+# Ignore the whole tree (including nested .git) so it is never committed as a submodule.
+/third_party/swisseph/
 
 # Ephemeris data files (anywhere)
 *.se1
