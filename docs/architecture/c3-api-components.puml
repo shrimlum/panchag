@@ -6,7 +6,7 @@ LAYOUT_WITH_LEGEND()
 title Panchang API process — Components (C3)
 
 Container_Boundary(api, "API process (cmd/api)") {
-    Component(http, "HTTP Server", "internal/api", "Routes, timeouts, body/inflight limits, /live /ready")
+    Component(http, "HTTP Server", "internal/api", "server.go routes + handlers_*.go by domain; parse/respond helpers; timeouts, body/inflight; /live /ready")
     Component(authc, "Auth", "internal/auth", "OIDC M2M JWT validation middleware")
     Component(cachec, "GET Cache", "internal/cache", "Optional TTL response cache")
     Component(cfg, "Config", "internal/config", "Env / .env process knobs")

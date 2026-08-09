@@ -95,5 +95,6 @@ Full comments: [`.env.example`](../.env.example).
 - Domain packages depend on `ephemeris` interfaces; Swiss CGO lives in `internal/ephemeris/swe`.
 - Fake ephemeris backs default tests.
 - Auth is middleware-injected (`internal/auth`); knobs from `internal/config`.
+- HTTP lives in one package (`internal/api`): `server.go` registers routes; `handlers_*.go` group handlers by domain; `parse.go` / `respond.go` / `errors.go` hold shared helpers (see [architecture/DESIGN.md](architecture/DESIGN.md) §10).
 
 Diagrams and decisions: [architecture/](architecture/).

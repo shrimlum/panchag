@@ -1,0 +1,160 @@
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/shrimlum/panchang/internal/domain"
+	"github.com/shrimlum/panchang/internal/ephemeris"
+)
+
+type locQuery struct {
+	Location domain.Location
+	Date     time.Time
+	Ayanamsa ephemeris.Ayanamsa
+}
+
+type kundaliBody struct {
+	Lat           float64 `json:"lat"`
+	Lon           float64 `json:"lon"`
+	Alt           float64 `json:"alt"`
+	Tz            string  `json:"tz"`
+	BirthTime     string  `json:"birth_time"` // RFC3339
+	Ayanamsa      string  `json:"ayanamsa"`
+	At            string  `json:"at"` // optional RFC3339 for dasha
+	IncludeVargas bool    `json:"include_vargas"`
+	IncludeDasha  bool    `json:"include_dasha"`
+}
+
+type matchBody struct {
+	Boy  kundaliBody `json:"boy"`
+	Girl kundaliBody `json:"girl"`
+}
+
+type errString string
+
+func (e errString) Error() string { return string(e) }
+
+func parseLocQuery(r *http.Request) (locQuery, error) {
+	q := r.URL.Query()
+	lat, err := strconv.ParseFloat(q.Get("lat"), 64)
+	if err != nil {
+		return locQuery{}, errString("lat required (float)")
+	}
+	lon, err := strconv.ParseFloat(q.Get("lon"), 64)
+	if err != nil {
+		return locQuery{}, errString("lon required (float)")
+	}
+	tz := q.Get("tz")
+	if tz == "" {
+		tz = "UTC"
+	}
+	dateStr := q.Get("date")
+	var date time.Time
+	if dateStr == "" {
+		date = time.Now().UTC()
+	} else {
+		date, err = time.Parse("2006-01-02", dateStr)
+		if err != nil {
+			return locQuery{}, errString("date must be YYYY-MM-DD")
+		}
+	}
+	aya, err := ephemeris.ParseAyanamsa(q.Get("ayanamsa"))
+	if err != nil {
+		return locQuery{}, errString("unsupported ayanamsa")
+	}
+	alt, _ := strconv.ParseFloat(q.Get("alt"), 64)
+	return locQuery{
+		Location: domain.Location{Latitude: lat, Longitude: lon, Altitude: alt, Timezone: tz},
+		Date:     date,
+		Ayanamsa: aya,
+	}, nil
+}
+
+// parseGregorianYearMonth reads year and month=1..12 from the query string.
+func parseGregorianYearMonth(r *http.Request) (year int, month time.Month, err error) {
+	year, err = strconv.Atoi(r.URL.Query().Get("year"))
+	if err != nil {
+		return 0, 0, errString("year required")
+	}
+	m, err := strconv.Atoi(r.URL.Query().Get("month"))
+	if err != nil || m < 1 || m > 12 {
+		return 0, 0, errString("month required (1-12)")
+	}
+	return year, time.Month(m), nil
+}
+
+// parseDateRange reads required from/to query params (YYYY-MM-DD).
+func parseDateRange(r *http.Request) (from, to time.Time, fromStr, toStr string, err error) {
+	q := r.URL.Query()
+	fromStr = q.Get("from")
+	toStr = q.Get("to")
+	if fromStr == "" || toStr == "" {
+		return time.Time{}, time.Time{}, "", "", errString("from and to required (YYYY-MM-DD)")
+	}
+	from, err = time.Parse("2006-01-02", fromStr)
+	if err != nil {
+		return time.Time{}, time.Time{}, "", "", errString("from must be YYYY-MM-DD")
+	}
+	to, err = time.Parse("2006-01-02", toStr)
+	if err != nil {
+		return time.Time{}, time.Time{}, "", "", errString("to must be YYYY-MM-DD")
+	}
+	return from, to, fromStr, toStr, nil
+}
+
+func parseAyanamsaQuery(r *http.Request) (ephemeris.Ayanamsa, error) {
+	aya, err := ephemeris.ParseAyanamsa(r.URL.Query().Get("ayanamsa"))
+	if err != nil {
+		return 0, errString("unsupported ayanamsa")
+	}
+	return aya, nil
+}
+
+func decodeBirthBody(r *http.Request) (kundaliBody, time.Time, ephemeris.Ayanamsa, error) {
+	var body kundaliBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		return body, time.Time{}, 0, errString("invalid JSON body")
+	}
+	if body.Tz == "" {
+		body.Tz = "UTC"
+	}
+	bt, err := time.Parse(time.RFC3339, body.BirthTime)
+	if err != nil {
+		return body, time.Time{}, 0, errString("birth_time must be RFC3339")
+	}
+	aya, err := ephemeris.ParseAyanamsa(body.Ayanamsa)
+	if err != nil {
+		return body, time.Time{}, 0, errString("unsupported ayanamsa")
+	}
+	return body, bt, aya, nil
+}
+
+// parseOptionalAt parses body.At as RFC3339 when set; empty returns zero time.
+func parseOptionalAt(s string) (time.Time, error) {
+	if s == "" {
+		return time.Time{}, nil
+	}
+	at, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		return time.Time{}, errString("at must be RFC3339")
+	}
+	return at, nil
+}
+
+func validateDateRange(from, to time.Time, maxDays int) error {
+	if to.Before(from) {
+		return errString("to must be on or after from")
+	}
+	if maxDays <= 0 {
+		maxDays = 366
+	}
+	// Inclusive calendar span: from..to counts as (to-from)+1 days.
+	span := int(to.Sub(from).Hours()/24) + 1
+	if span > maxDays {
+		return errString("date range exceeds maximum of " + strconv.Itoa(maxDays) + " days")
+	}
+	return nil
+}

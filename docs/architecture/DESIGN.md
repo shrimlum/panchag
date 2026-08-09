@@ -15,7 +15,7 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 |---------|------|
 | [c1-context.puml](c1-context.puml) | Actors + external systems |
 | [c2-containers.puml](c2-containers.puml) | API process, file stores, offline CLIs |
-| [c3-api-components.puml](c3-api-components.puml) | HTTP / auth / services inside `cmd/api` |
+| [c3-api-components.puml](c3-api-components.puml) | HTTP wiring + domain handlers / auth / services inside `cmd/api` |
 | [c3-domain-components.puml](c3-domain-components.puml) | Domain → ephemeris port → swe/fake |
 | [c3-bs-festivals.puml](c3-bs-festivals.puml) | Civil BS, adjustments study, festival catalog |
 | [seq-daily-panchang.puml](seq-daily-panchang.puml) | `/v1/panchang/daily` (+ festivals) |
@@ -94,6 +94,13 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - **Consequence:** Check `lagna_source`, eclipse `source`, and match `*_cancelled` fields.
 - **Future:** Fuller BPS shadbala; more cancellation schools; local eclipse visibility.
 
+### 10. HTTP package layout (same package, split by concern)
+
+- **Decision:** Keep all HTTP types in package `api`. `server.go` holds only `Deps`, `Server`, and `NewServer` route registration (`HandleFunc`). Handlers live in domain-focused files (`handlers_panchang.go`, `handlers_calendar.go`, `handlers_events.go`, `handlers_chart.go`, `handlers_places.go`, `handlers_meta.go`). Shared query/body parsing and JSON helpers live in `parse.go` and `respond.go`; client/calc error mapping stays in `errors.go`; middleware stays in `middleware.go`.
+- **Why:** A single multi-hundred-line handler file is hard to navigate; splitting by domain keeps stdlib `ServeMux` wiring obvious without a router framework or extra packages.
+- **Consequence:** Add new routes in `NewServer` and implement the handler next to its domain file; reuse `parseLocQuery`, `parseDateRange`, `decodeBirthBody`, etc. instead of re-parsing inline.
+- **Future:** Optionally split `server_test.go` to mirror handler files; still no separate `handlers` package unless API surface growth demands it.
+
 ---
 
 ## Non-goals (for now)
@@ -102,3 +109,4 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - Applying civil−astro adjustments on the live AD↔BS path
 - Embedding lunisolar adhika māsa in the Nepali civil BS module
 - End-user OAuth on this service (BFF owns that)
+- Introducing a third-party HTTP router or handler registry for `internal/api`

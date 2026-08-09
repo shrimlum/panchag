@@ -12,7 +12,7 @@ See [DESIGN.md](DESIGN.md) for recorded design decisions (civil BS vs astronomy,
 |-------|------|
 | C1 Context | [c1-context.puml](c1-context.puml) |
 | C2 Containers | [c2-containers.puml](c2-containers.puml) |
-| C3 API process | [c3-api-components.puml](c3-api-components.puml) |
+| C3 API process | [c3-api-components.puml](c3-api-components.puml) — `internal/api` wiring + domain handlers (see DESIGN §10) |
 | C3 Domain / ephemeris | [c3-domain-components.puml](c3-domain-components.puml) |
 | C3 BS & festivals | [c3-bs-festivals.puml](c3-bs-festivals.puml) |
 
