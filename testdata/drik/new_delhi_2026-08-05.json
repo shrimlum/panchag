@@ -1,0 +1,37 @@
+{
+  "id": "new_delhi_2026-08-05",
+  "source": "Verified 2026-08-05 against Drik Panchang + Astrodienst swetest (Lahiri)",
+  "captured_at": "2026-08-05",
+  "location": {
+    "name": "New Delhi, India",
+    "lat": 28.6139,
+    "lon": 77.2090,
+    "tz": "Asia/Kolkata",
+    "alt": 0
+  },
+  "date": "2026-08-05",
+  "ayanamsa": "lahiri",
+  "expect": {
+    "sunrise_local": "05:44:49",
+    "sunset_local": "19:09:13",
+    "tithi_number": 22,
+    "nakshatra_number": 1,
+    "yoga_number": 9,
+    "karana_name": "Vishti",
+    "vara_english": "Wednesday",
+    "lunar_month_number": 4,
+    "lunar_month_name": "Ashadha",
+    "purnimanta_number": 5,
+    "purnimanta_name": "Shravana",
+    "adhika": false,
+    "solar_month_number": 4,
+    "solar_month_day": 20,
+    "is_sankranti_day": false
+  },
+  "tolerances": {
+    "sunrise_seconds": 30,
+    "sunset_seconds": 30,
+    "anga_number_slack": 0
+  },
+  "notes": "Phase B checklist. Sunrise/sunset SE upper limb + refraction. Krishna Saptami, Ashwini, Shula, Vishti. Amanta Ashadha."
+}

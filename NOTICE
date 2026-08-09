@@ -1,0 +1,46 @@
+Panchang
+Copyright (c) 2026 Panchang contributors
+
+This product is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+-----------------------------------------------------------------------------
+Swiss Ephemeris
+Copyright (C) Astrodienst AG, Switzerland. All rights reserved.
+
+This product uses the Swiss Ephemeris, developed by Astrodienst AG.
+Swiss Ephemeris is licensed under the GNU Affero General Public License v3.0
+(or the Swiss Ephemeris Professional License for proprietary use).
+
+Authors of the Swiss Ephemeris: Dieter Koch and Alois Treindl.
+See: https://www.astro.com/swisseph/
+
+-----------------------------------------------------------------------------
+Algorithm and festival-rule inspiration
+- jyotisha (MIT): https://github.com/jyotisham/jyotisha
+- adyatithi (MIT): https://github.com/jyotisham/adyatithi
+
+Portions of Vedic calendar logic are derived from or informed by these projects.
+Their original MIT terms continue to apply to those contributions; the combined
+work as distributed with Swiss Ephemeris is AGPL-3.0.
+
+-----------------------------------------------------------------------------
+OpenStreetMap / Nominatim
+Place search uses the Nominatim geocoding API and OpenStreetMap data.
+© OpenStreetMap contributors. Data: https://www.openstreetmap.org/copyright
+Nominatim usage policy: https://operations.osmfoundation.org/policies/nominatim/
+
+-----------------------------------------------------------------------------
+Timezone boundaries (tzf / timezone-boundary-builder)
+Offline lat/lon → IANA timezone via github.com/ringsaturn/tzf, based on
+timezone-boundary-builder / OpenStreetMap-derived polygons.
+
+-----------------------------------------------------------------------------
+Nepali Bikram Sambat civil tables (conversion)
+Calendar month-length JSON under data/bs/reference/ is adapted from
+sonill/nepali-dates (MIT): https://github.com/sonill/nepali-dates
+and is the source of truth for AD↔BS conversion (NPNS-aligned civil BS).
+
+data/bs/generated/ is produced from this project's sankranti / Swiss Ephemeris
+astronomy for audit. data/bs/adjustments.json holds civil−astro month deltas
+for pattern study toward possible future self-adjustment.
+

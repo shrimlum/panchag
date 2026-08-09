@@ -1,0 +1,52 @@
+# Production-oriented collector example.
+# Set OTEL_BACKEND_ENDPOINT to your vendor / self-hosted OTLP HTTP intake
+# (e.g. https://otlp.example.com:4318 or a gateway in-cluster).
+#
+# Apply with your platform's config mechanism; do not commit secrets.
+# Env substitution requires the collector to be started with --feature-gates
+# or an external renderer; replace ${OTEL_BACKEND_ENDPOINT} before deploy.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 400
+    spike_limit_mib: 100
+  resource:
+    attributes:
+      - key: deployment.environment
+        value: production
+        action: upsert
+
+exporters:
+  otlphttp/backend:
+    endpoint: ${OTEL_BACKEND_ENDPOINT}
+    tls:
+      insecure: false
+    compression: gzip
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: panchang
+    const_labels:
+      service: panchang-api
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlphttp/backend]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlphttp/backend, prometheus]

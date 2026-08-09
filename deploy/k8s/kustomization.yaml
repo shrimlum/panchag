@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - api.yaml
+# Apply secret separately from secret.example.yaml (or your secret manager).
+images:
+  - name: panchang-api
+    newName: panchang-api
+    newTag: latest

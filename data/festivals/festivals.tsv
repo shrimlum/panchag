@@ -1,0 +1,71 @@
+id	name_en	name_sa	tags	month_type	month_number	anga_type	anga_number	kaala	priority	adhika_maasa_handling	anchor_festival_id	offset	description_en
+ekadashi-shukla	Shukla Ekadashi	शुक्ल-एकादशी	MonthlyVratam|EkadashiVratam	lunar_month	0	tithi	11	सूर्योदयः	puurvaviddha	nija_only		0	Ekadashi (11th tithi) of the bright fortnight. Monthly Vishnu vrat observed at sunrise (Udaya / puurvaviddha).
+pradosha-shukla	Shukla Pradosha	शुक्ल-प्रदोषः	MonthlyVratam|Pradosha	lunar_month	0	tithi	13	सूर्योदयः	puurvaviddha	nija_only		0	Trayodashi of the bright fortnight (Pradosha vrat context).
+purnima	Purnima	पूर्णिमा	MonthlyVratam|Purnima	lunar_month	0	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Full moon day (15th tithi of Shukla paksha).
+sankashti-chaturthi	Sankashti Chaturthi	सङ्कष्टी-चतुर्थी	MonthlyVratam|Sankashti	lunar_month	0	tithi	19	सूर्योदयः	puurvaviddha	nija_only		0	Krishna Chaturthi — monthly Ganesha Sankashti vrat (sunrise marking).
+ekadashi-krishna	Krishna Ekadashi	कृष्ण-एकादशी	MonthlyVratam|EkadashiVratam	lunar_month	0	tithi	26	सूर्योदयः	puurvaviddha	nija_only		0	Ekadashi (11th tithi) of the dark fortnight. Monthly Vishnu vrat observed at sunrise (Udaya / puurvaviddha).
+pradosha-krishna	Krishna Pradosha	कृष्ण-प्रदोषः	MonthlyVratam|Pradosha	lunar_month	0	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Trayodashi of the dark fortnight (Pradosha vrat context).
+amavasya	Amavasya	अमावास्या	MonthlyVratam|Amavasya	lunar_month	0	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	New moon day (30th tithi / Krishna Chaturdashi end).
+rama-navami	Rama Navami	राम-नवमी	Annual|Rama	lunar_month	1	tithi	9	सूर्योदयः	puurvaviddha	nija_only		0	Chaitra Shukla Navami — birth anniversary of Lord Rama.
+hanuman-jayanti	Hanuman Jayanti	हनुमान्-जयन्ती	Annual|Hanuman	lunar_month	1	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Chaitra Purnima — Hanuman Jayanti (North Indian common observance; regional variants exist).
+akshaya-tritiya	Akshaya Tritiya	अक्षय-तृतीया	Annual	lunar_month	2	tithi	3	सूर्योदयः	puurvaviddha	nija_only		0	Vaishakha Shukla Tritiya.
+narasimha-jayanti	Narasimha Jayanti	नरसिंह-जयन्ती	Annual|Vishnu	lunar_month	2	tithi	14	सूर्योदयः	puurvaviddha	nija_only		0	Vaishakha Shukla Chaturdashi — Narasimha Jayanti.
+guru-purnima	Guru Purnima	गुरु-पूर्णिमा	Annual|Guru	lunar_month	4	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Ashadha Purnima — Vyasa / Guru Purnima.
+krishna-janmashtami	Krishna Janmashtami	कृष्ण-जन्माष्टमी	Annual|Krishna|Janmashtami	lunar_month	5	tithi	23	सूर्योदयः	puurvaviddha	nija_only		0	Shravana Krishna Ashtami (classical amanta / Drik Chandramasa). Nepal civic speech often says Bhadra; engine uses amanta. Civil day by sunrise tithi; Nishita puja is separate muhurta. Matches Drik Delhi 2026-09-04.
+ganesh-chaturthi	Ganesh Chaturthi	गणेश-चतुर्थी	Annual|Ganesha	lunar_month	6	tithi	4	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Chaturthi — Ganesh Chaturthi / Vinayaka Chaturthi.
+radhashtami	Radhashtami	राधाष्टमी	Annual|Radha	lunar_month	6	tithi	8	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Ashtami — Radha Ashtami.
+anant-chaturdashi	Anant Chaturdashi	अनन्त-चतुर्दशी	Annual	lunar_month	6	tithi	14	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Chaturdashi — Anant Chaturdashi.
+sharad-navaratri-pratipada	Sharad Navaratri Pratipada	शरद्-नवरात्र-प्रतिपदा	Annual|Navaratri	lunar_month	7	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Pratipada — Sharad Navaratri begins.
+maha-navami	Maha Navami	महा-नवमी	Annual|Navaratri|Durga	lunar_month	7	tithi	9	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Navami — Maha Navami.
+vijayadashami	Vijayadashami	विजयदशमी	Annual|Navaratri|Durga	lunar_month	7	tithi	10	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Dashami — Vijayadashami / Dussehra.
+sharad-purnima	Sharad Purnima	शरद्-पूर्णिमा	Annual|Purnima	lunar_month	7	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Purnima — Sharad / Kojagiri Purnima.
+karva-chauth	Karva Chauth	करवा-चौथ	Annual	lunar_month	8	tithi	19	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Chaturthi — Karva Chauth (ritual often at moonrise; matched at sunrise for civil day).
+diwali	Diwali	दीपावली	Annual|Diwali	lunar_month	8	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Amavasya — Diwali / Lakshmi Puja day (sunrise marking).
+govardhan-puja	Govardhan Puja	गोवर्धन-पूजा	Annual|Diwali	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Pratipada — Govardhan Puja / Annakut.
+bhai-dooj	Bhai Dooj	भाई-दूज	Annual|Diwali	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Dwitiya — Bhai Dooj / Bhau Beej.
+devutthana-ekadashi	Devutthana Ekadashi	देवुत्थान-एकादशी	Annual|EkadashiVratam	lunar_month	8	tithi	11	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Ekadashi — Prabodhini / Devutthana Ekadashi.
+maha-shivaratri	Maha Shivaratri	महा-शिवरात्रि	Annual|Shiva	lunar_month	11	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Magha Krishna Chaturdashi — Maha Shivaratri (sunrise civil day).
+holi-holika	Holi / Holika Dahan	होली|होलिका	Annual|Holi	lunar_month	12	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Phalguna Purnima — Holika Dahan / Holi eve.
+holi-color	Holi (Color)	रंग-होली	Annual|Holi	lunar_month	0		0				holi-holika	1	Day after Holika Dahan — Holi color play (relative +1).
+vaikuntha-ekadashi	Vaikuntha Ekadashi	वैकुण्ठ-एकादशी	Annual|EkadashiVratam	lunar_month	10	tithi	11	सूर्योदयः	puurvaviddha	nija_only		0	Pausha Shukla Ekadashi — Vaikuntha / Mokshada Ekadashi (common North Indian naming).
+swasthani-brata-arambha	Swasthani Brata Begins	स्वस्थानी-व्रत-आरम्भ	Annual|Nepal|Swasthani	lunar_month	10	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Pausha Shukla Purnima — Swasthani Brata begins (month-long reading/vrat until Magha Purnima).
+putrada-ekadashi	Putrada Ekadashi	पुत्रदा-एकादशी	Annual|EkadashiVratam	lunar_month	10	tithi	26	सूर्योदयः	puurvaviddha	nija_only		0	Pausha Krishna Ekadashi — Putrada Ekadashi.
+dahi-handi	Dahi Handi	दही-हण्डी	Annual|Krishna	lunar_month	0		0				krishna-janmashtami	1	Day after Janmashtami — Dahi Handi (relative +1; Maharashtra custom).
+chaitra-navaratri-pratipada	Chaitra Navaratri Pratipada	चैत्र-नवरात्र-प्रतिपदा	Annual|Navaratri	lunar_month	1	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Chaitra Shukla Pratipada — Vasanta / Chaitra Navaratri begins.
+nag-panchami	Nag Panchami	नाग-पञ्चमी	Annual|Nepal	lunar_month	5	tithi	5	सूर्योदयः	puurvaviddha	nija_only		0	Shravana Shukla Panchami — Nag Panchami (Nepali / North Indian).
+raksha-bandhan	Raksha Bandhan	रक्षा-बन्धन	Annual	lunar_month	5	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Shravana Purnima — Raksha Bandhan.
+janai-purnima	Janai Purnima	जनै-पूर्णिमा	Annual|Nepal	lunar_month	5	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Shravana Purnima — Janai Purnima (Nepali name for sacred-thread / Raksha Bandhan day).
+gai-jatra	Gai Jatra	गाई-जात्रा	Annual|Nepal|Kathmandu	lunar_month	0		0				janai-purnima	1	Day after Janai Purnima / Raksha Bandhan — Gai Jatra (Sa Paru; Bhadra Krishna Pratipada in Nepali naming).
+janmashtami-nishita	Janmashtami Nishita Marker	जन्माष्टमी-निशीथ	Annual|Krishna|Nishita	lunar_month	5	tithi	23	निशीथः	puurvaviddha	nija_only		0	Optional Nishita-kaala marker when Krishna Ashtami prevails at Nishita midpoint (may differ from sunrise civil day). Amanta month Shravana (5).
+basanta-panchami	Basanta Panchami	वसन्त-पञ्चमी	Annual|Nepal|Saraswati	lunar_month	11	tithi	5	सूर्योदयः	puurvaviddha	nija_only		0	Magha Shukla Panchami — Basanta / Vasant Panchami (Saraswati Puja; widely observed in Nepal).
+swasthani-brata-samapti	Swasthani Brata Ends	स्वस्थानी-व्रत-समाप्ति	Annual|Nepal|Swasthani	lunar_month	11	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Magha Shukla Purnima — Swasthani Brata concludes.
+haritalika-teej	Haritalika Teej	हरितालिका-तीज	Annual|Nepal|Teej	lunar_month	6	tithi	3	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Tritiya — Haritalika Teej (main fasting day for women in Nepal).
+teej-dar-khane	Teej Dar Khane	दर्-खाने	Annual|Nepal|Teej	lunar_month	0		0				haritalika-teej	-1	Day before Haritalika Teej — Dar Khane feast day (relative −1).
+rishi-panchami	Rishi Panchami	ऋषि-पञ्चमी	Annual|Nepal|Teej	lunar_month	6	tithi	5	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Panchami — Rishi Panchami (closing day of the Teej period).
+chaite-dashain	Chaite Dashain	चैते-दशैं	Annual|Nepal|Dashain	lunar_month	1	tithi	8	सूर्योदयः	puurvaviddha	nija_only		0	Chaitra Shukla Ashtami — Chaite Dashain (spring Dashain observance in Nepal).
+ghatasthapana	Ghatasthapana	घटस्थापना	Annual|Nepal|Dashain	lunar_month	7	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Pratipada — Ghatasthapana / Dashain begins (same tithi as Sharad Navaratri Pratipada).
+fulpati	Fulpati	फूलपाती	Annual|Nepal|Dashain	lunar_month	7	tithi	7	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Saptami — Fulpati (Dashain).
+maha-ashtami	Maha Ashtami	महा-अष्टमी	Annual|Nepal|Dashain|Navaratri	lunar_month	7	tithi	8	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Ashtami — Maha Ashtami (Dashain / Navaratri).
+tihar-laxmi-puja	Tihar Laxmi Puja	तिहार लक्ष्मी-पूजा	Annual|Nepal|Tihar	lunar_month	8	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Amavasya — Laxmi Puja / main Tihar lights day (same tithi as Diwali).
+kukur-tihar	Kukur Tihar	कुकुर-तिहार	Annual|Nepal|Tihar	lunar_month	8	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Chaturdashi — Kukur Tihar (dog worship day in Nepal; near Narak Chaturdashi).
+kaag-tihar	Kaag Tihar	काग-तिहार	Annual|Nepal|Tihar	lunar_month	8	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Trayodashi — Kaag Tihar / crow day (often aligned with Dhanteras timing).
+bhai-tika	Bhai Tika	भाई-टीका	Annual|Nepal|Tihar	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Dwitiya — Bhai Tika (Nepali sibling festival; same tithi as Bhai Dooj).
+chhath-parva	Chhath Parva	छठ-पर्व	Annual|Nepal	lunar_month	8	tithi	6	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Shashthi — Chhath Parva (sunrise civil-day marking; evening rituals are separate).
+kushe-aunsi	Kushe Aunsi	कुशे-औंसी	Annual|Nepal	lunar_month	6	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Amavasya — Kushe Aunsi (Father's Day in Nepal).
+mata-tirtha-aunsi	Mata Tirtha Aunsi	माता-तीर्थ-औंसी	Annual|Nepal	lunar_month	2	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Vaishakha Amavasya — Mata Tirtha Aunsi (Mother's Day in Nepal).
+bibaha-panchami	Bibaha Panchami	विवाह-पञ्चमी	Annual|Nepal	lunar_month	9	tithi	5	सूर्योदयः	puurvaviddha	nija_only		0	Margashirsha Shukla Panchami — Bibaha Panchami (Sita–Ram wedding observance; Janakpur).
+buddha-jayanti	Buddha Jayanti	बुद्ध-जयन्ती	Annual|Nepal|Buddha	lunar_month	2	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Vaishakha Purnima — Buddha Jayanti / Buddha Purnima (major Nepal public holiday).
+indra-jatra	Indra Jatra	इन्द्र-जात्रा	Annual|Nepal|Kathmandu	lunar_month	6	tithi	12	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Dwadashi — Indra Jatra / Yenya (Kathmandu Valley; chariot day often on this tithi).
+ghode-jatra	Ghode Jatra	घोडे-जात्रा	Annual|Nepal|Kathmandu	lunar_month	1	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Chaitra Krishna Amavasya — Ghode Jatra (Kathmandu horse festival). Falls in spring after Maha Shivaratri seasonally, but the tithi rule is Chaitra Aunsi (not Shivaratri day).
+mesha-sankranti	Baisakh Sankranti / Naya Barsha	मेष-सङ्क्रान्ति	Annual|Sankranti|Nepal	solar_sidereal_month	1	sankranti	1	सूर्योदयः	puurvaviddha	nija_only		0	Mesha sankranti — Baisakh begins / Nepali New Year (Naya Barsha); observed on the Udaya day (after-sunset ingress → next sunrise day).
+vrishabha-sankranti	Jestha Sankranti	वृषभ-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	2	sankranti	2	सूर्योदयः	puurvaviddha	nija_only		0	Vrishabha sankranti — Jestha solar month begins.
+mithuna-sankranti	Ashadh Sankranti	मिथुन-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	3	sankranti	3	सूर्योदयः	puurvaviddha	nija_only		0	Mithuna sankranti — Ashadh solar month begins.
+karka-sankranti	Saune Sankranti	कर्क-सङ्क्रान्ति	Annual|Sankranti|Nepal	solar_sidereal_month	4	sankranti	4	सूर्योदयः	puurvaviddha	nija_only		0	Karka sankranti — Saune / Shrawan solar month begins (Saune Sankranti).
+simha-sankranti	Bhadra Sankranti	सिंह-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	5	sankranti	5	सूर्योदयः	puurvaviddha	nija_only		0	Simha sankranti — Bhadra solar month begins.
+kanya-sankranti	Ashwin Sankranti	कन्या-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	6	sankranti	6	सूर्योदयः	puurvaviddha	nija_only		0	Kanya sankranti — Ashwin / Asoj solar month begins.
+tula-sankranti	Kartik Sankranti	तुला-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	7	sankranti	7	सूर्योदयः	puurvaviddha	nija_only		0	Tula sankranti — Kartik solar month begins.
+vrischika-sankranti	Mangsir Sankranti	वृश्चिक-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	8	sankranti	8	सूर्योदयः	puurvaviddha	nija_only		0	Vrischika sankranti — Mangsir solar month begins.
+dhanu-sankranti	Poush Sankranti	धनु-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	9	sankranti	9	सूर्योदयः	puurvaviddha	nija_only		0	Dhanu sankranti — Poush solar month begins.
+makara-sankranti	Maghe Sankranti	मकर-सङ्क्रान्ति	Annual|Sankranti|Nepal	solar_sidereal_month	10	sankranti	10	सूर्योदयः	puurvaviddha	nija_only		0	Makara sankranti — Magh begins; Maghe Sankranti (also Makar Sankranti). After-sunset ingress is observed next sunrise day.
+kumbha-sankranti	Falgun Sankranti	कुम्भ-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	11	sankranti	11	सूर्योदयः	puurvaviddha	nija_only		0	Kumbha sankranti — Falgun solar month begins.
+meena-sankranti	Chaitra Sankranti	मीन-सङ्क्रान्ति	Annual|Sankranti	solar_sidereal_month	12	sankranti	12	सूर्योदयः	puurvaviddha	nija_only		0	Meena sankranti — Chaitra / Chait solar month begins.

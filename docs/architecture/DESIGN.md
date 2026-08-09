@@ -1,0 +1,104 @@
+# Panchang architecture — design decisions
+
+Companion to the PlantUML C4 (levels 1–3) and sequence diagrams in this folder.
+These decisions describe **what we intentionally chose**; do not reverse them casually.
+
+## How to render
+
+- **IDE:** PlantUML plugin; open any `.puml` (C4 files need network for the C4-PlantUML `!include` URLs, or vendor the includes locally).
+- **CLI:** `plantuml docs/architecture/*.puml` (Java PlantUML).
+- Structure diagrams use [C4-PlantUML](https://github.com/plantuml-stdlib/C4-PlantUML). Sequences use plain PlantUML.
+
+## System shape (see diagrams)
+
+| Diagram | Role |
+|---------|------|
+| [c1-context.puml](c1-context.puml) | Actors + external systems |
+| [c2-containers.puml](c2-containers.puml) | API process, file stores, offline CLIs |
+| [c3-api-components.puml](c3-api-components.puml) | HTTP / auth / services inside `cmd/api` |
+| [c3-domain-components.puml](c3-domain-components.puml) | Domain → ephemeris port → swe/fake |
+| [c3-bs-festivals.puml](c3-bs-festivals.puml) | Civil BS, adjustments study, festival catalog |
+| [seq-daily-panchang.puml](seq-daily-panchang.puml) | `/v1/panchang/daily` (+ festivals) |
+| [seq-places-search.puml](seq-places-search.puml) | Nominatim + tzf enrichment |
+| [seq-bs-calendar.puml](seq-bs-calendar.puml) | Civil convert vs offline generate/verify/adjust |
+
+---
+
+## Design decisions
+
+### 1. Ephemeris behind a port (ports/adapters)
+
+- **Decision:** Domain packages (`panchang`, `anga`, `sankranti`, `kundali`, …) depend only on `internal/ephemeris` interfaces. Swiss CGO lives solely in `internal/ephemeris/swe`.
+- **Why:** Keep astronomy logic testable without CGO; isolate AGPL/SE binding and build tags.
+- **Consequence:** Wire `swe` or `fake` in `cmd/api` (and tools), never from domain imports.
+- **Future:** Additional backends (e.g. pure Go) plug in as adapters without rewriting domain.
+
+### 2. Fake ephemeris by default
+
+- **Decision:** Default `go test` / bare `go run` use `internal/ephemeris/fake`. Local API smoke and production use `-tags swiss` + `SE_EPHE_PATH` via Podman/Docker (`REQUIRE_SWISS=true`). Optional `REQUIRE_SWISS` fails boot without Swiss.
+- **Why:** Fast CI and local smoke without native toolchain.
+- **Consequence:** Golden / Drik fidelity tests must opt into Swiss explicitly.
+- **Future:** Pin more Drik expect values under `testdata/drik/` once SE runs are stable.
+
+### 3. Auth outside the domain
+
+- **Decision:** OIDC M2M (`client_credentials`) validation in `internal/auth`, injected as HTTP middleware. Domain services are auth-free. Probes (`/live`, `/ready`, `/health`) stay unauthenticated.
+- **Why:** This API is BFF-facing; end-user sessions belong upstream.
+- **Consequence:** Do not forward end-user login tokens; use a confidential M2M client listed in `API_ALLOWED_CLIENTS`.
+- **Future:** A public BFF obtains tokens and calls `/v1` with `Authorization: Bearer`.
+
+### 4. Lat / lon / tz on every calculation
+
+- **Decision:** Calc endpoints always take location explicitly. `places` (Nominatim + embedded tzf) is enrichment only.
+- **Why:** Deterministic, cacheable requests; no hidden geocode on the hot path.
+- **Consequence:** Clients must copy lat/lon/timezone from search into panchang/kundali calls.
+- **Future:** Keep this contract even if a BFF caches place IDs.
+
+### 5. Nepali civil BS ≠ astronomy (forecast later)
+
+- **Decision:** AD↔BS conversion uses civil month-length tables (`data/bs/reference`, scheme `nepali_civil_table`) today. Sankranti-generated calendars and `adjustments.json` (civil − astro) support pattern study and a future **forecast** overlay; when official tables land, ingest and correct.
+- **Why:** Nepal civil BS is NPNS-style; Samiti data is often current-year only. Pure astronomy diverges on border days (~±1).
+- **Consequence:** Do not fold lunisolar/adhika into civil `bs`. Mark forecast vs pinned civil when forecast ships.
+- **Future:** `ApplyAdjustments(astro, pattern)` for years without official tables; patch reference when wrong.
+
+### 5b. Classical amanta Chandramasa (AD)
+
+- **Decision:** Daily `lunar_month` uses classical amanta (Sun rashi at defining new moon + adhika), scheme `amanta` — Drik amanta Chandramasa. Also expose `purnimanta_*` labels (Krishna paksha advances the name by one); Drik’s default day-page “Chandramasa” is often purnimanta for North India. Legacy `amanta_sun_sign` is fallback for frozen test doubles only.
+- **Why:** AD-first complete panchang; festival `month_number` uses **amanta** numbers.
+- **Consequence:** Janmashtami = amanta Shravana (5); civic “Bhadra” is the purnimanta label.
+### 6. Sankranti observance (Drik-style)
+
+- **Decision:** If nirayana Sun ingress falls after sunset, observance uses the next Udaya (sunrise) day. Saura month and sankranti-day festivals follow that rule.
+- **Why:** Align with Drik-class published practice used for Maghe/Saune/Baisakh-style markers.
+- **Consequence:** Festival `anga_type=sankranti` and daily `solar_month.is_sankranti_day` share one engine (`internal/sankranti`).
+- **Future:** Document any regional exceptions as explicit festival overrides, not silent engine forks.
+
+### 7. Festivals: curated catalog first
+
+- **Decision:** Prefer curated `data/festivals/festivals.tsv`. Load order TSV → SQLite → TOML. Adyatithi import is filtered and must preserve existing IDs. Default match at sunrise (Udaya = puurvaviddha civil day for curated rules); Nishita optional. Month calendars apply **vriddhi → first day** when consecutive sunrises share the target anga (`MatchCalendar`). `nija_only` / `adhika_only` honor amanta `Adhika`. Daily tithi/nak/yoga expose `ends_at`. Full multi-kaala / Smarta–Vaishnava school trees still deferred.
+- **Why:** Nepal-focused product quality over dumping an entire third-party catalog.
+- **Consequence:** New festivals are catalog edits (plus relative anchors like Gai Jatra), not one-off API hacks. Phase B goldens live under `testdata/drik/`.
+- **Future:** Ethnic/regional calendars stay out of core until rules are explicit; optional kshaya / school-specific priority trees.
+
+### 8. AGPL + NOTICE
+
+- **Decision:** Combined work is AGPL-3.0; network users must get source. `NOTICE` tracks Swiss Ephemeris, sonill BS tables (MIT), OSM/Nominatim, jyotisha/adyatithi, tzf, etc.
+- **Why:** SE free edition and project license obligations.
+- **Consequence:** Private forks that offer the API still owe source; keep attributions when adding data sources.
+- **Future:** Any new ephemeris or calendar data source needs a NOTICE update before merge.
+
+### 9. Known approximations
+
+- **Decision:** Eclipses prefer SE `when_*` when the adapter implements `EclipseFinder`; geometry remains the fake fallback. Shadbala is still first-pass (uchcha degree tweak only). Lagna uses `Ephemeris.Ascendant` (`houses_ex` on Swiss, approx on fake); Whole Sign houses unchanged. Match applies `north_indian_common` Nadi/Bhakoot cancellations.
+- **Why:** Ship Drik-closer lagna/eclipses/match without claiming full BPS shadbala.
+- **Consequence:** Check `lagna_source`, eclipse `source`, and match `*_cancelled` fields.
+- **Future:** Fuller BPS shadbala; more cancellation schools; local eclipse visibility.
+
+---
+
+## Non-goals (for now)
+
+- C4 Level 4 (code) diagrams
+- Applying civil−astro adjustments on the live AD↔BS path
+- Embedding lunisolar adhika māsa in the Nepali civil BS module
+- End-user OAuth on this service (BFF owns that)

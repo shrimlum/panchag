@@ -1,0 +1,514 @@
+package festival_test
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/shrimlum/panchang/internal/festival"
+)
+
+func loadCatalog(t *testing.T) *festival.Collection {
+	t.Helper()
+	col, err := festival.Load(festival.DefaultRulesPath(rulesDir(t)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return col
+}
+
+func TestMatchAllCatalogTithis(t *testing.T) {
+	col := loadCatalog(t)
+	wantByTithi := map[int]string{
+		11: "ekadashi-shukla",
+		13: "pradosha-shukla",
+		15: "purnima",
+		19: "sankashti-chaturthi",
+		26: "ekadashi-krishna",
+		28: "pradosha-krishna",
+		30: "amavasya",
+	}
+	monthly := 0
+	for _, r := range col.Rules {
+		if r.Timing.MonthNumber == 0 && r.Timing.AngaType == "tithi" && r.Timing.AnchorFestivalID == "" {
+			monthly++
+		}
+	}
+	if monthly < len(wantByTithi) {
+		t.Fatalf("monthly tithi rules=%d want >=%d (catalog=%d)", monthly, len(wantByTithi), len(col.Rules))
+	}
+	for tithi, id := range wantByTithi {
+		m := col.MatchDay(festival.DayAngas{TithiNumber: tithi})
+		found := false
+		for _, x := range m {
+			if x.ID == id {
+				found = true
+				if x.Anga != "tithi" {
+					t.Fatalf("tithi %d anga=%q", tithi, x.Anga)
+				}
+			}
+		}
+		if !found {
+			t.Fatalf("tithi %d: got %+v want %s", tithi, m, id)
+		}
+	}
+	// Non-festival bare tithi with no annual month still may match monthly only
+	if m := col.MatchDay(festival.DayAngas{TithiNumber: 7}); len(m) != 0 {
+		t.Fatalf("unexpected %+v", m)
+	}
+}
+
+func TestAnnualCatalogRowsMatch(t *testing.T) {
+	col := loadCatalog(t)
+	if len(col.Rules) < 50 {
+		t.Fatalf("catalog size=%d want >=50", len(col.Rules))
+	}
+	annual := 0
+	for _, r := range col.Rules {
+		if r.Timing.AnchorFestivalID != "" {
+			continue // relative — covered separately
+		}
+		if r.Timing.MonthNumber == 0 {
+			continue // monthly generics
+		}
+		annual++
+		t.Run(r.ID, func(t *testing.T) {
+			day := festival.DayAngas{
+				TithiNumber:     r.Timing.AngaNumber,
+				NakshatraNumber: r.Timing.AngaNumber,
+				YogaNumber:      r.Timing.AngaNumber,
+				LunarMonth:      r.Timing.MonthNumber,
+				SolarMonth:      r.Timing.MonthNumber,
+				WeekdayIndex:    r.Timing.AngaNumber - 1,
+			}
+			if day.WeekdayIndex < 0 {
+				day.WeekdayIndex = 0
+			}
+			if strings.EqualFold(r.Timing.AngaType, "sankranti") {
+				day.SankrantiInto = r.Timing.AngaNumber
+				day.SolarMonth = r.Timing.MonthNumber
+				if day.SolarMonth == 0 {
+					day.SolarMonth = r.Timing.AngaNumber
+				}
+			}
+			ctx := festival.DayContext{Sunrise: day, Nishita: day}
+			m := col.MatchDayContext(ctx)
+			found := false
+			for _, x := range m {
+				if x.ID == r.ID {
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Fatalf("rule did not match synthetic day; got %+v", m)
+			}
+		})
+	}
+	if annual < 20 {
+		t.Fatalf("annual rules=%d want >=20", annual)
+	}
+}
+
+func TestSwasthaniBrataPaushaToMaghaPurnima(t *testing.T) {
+	col := loadCatalog(t)
+	start := col.MatchDay(festival.DayAngas{TithiNumber: 15, LunarMonth: 10})
+	end := col.MatchDay(festival.DayAngas{TithiNumber: 15, LunarMonth: 11})
+	has := func(ms []festival.Match, id string) bool {
+		for _, m := range ms {
+			if m.ID == id {
+				return true
+			}
+		}
+		return false
+	}
+	if !has(start, "swasthani-brata-arambha") {
+		t.Fatalf("start %+v", start)
+	}
+	if !has(end, "swasthani-brata-samapti") {
+		t.Fatalf("end %+v", end)
+	}
+}
+
+func TestGaiJatraDayAfterJanaiPurnima(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"janai-purnima\tJanai Purnima\t\t\tlunar_month\t0\ttithi\t15\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+		"gai-jatra\tGai Jatra\t\t\t\t0\t\t0\t\t\t\tjanai-purnima\t1\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	days := []festival.DayContext{
+		{Sunrise: festival.DayAngas{TithiNumber: 15}},
+		{Sunrise: festival.DayAngas{TithiNumber: 16}},
+	}
+	cal := col.MatchCalendar(days)
+	if len(cal[0]) != 1 || cal[0][0].ID != "janai-purnima" {
+		t.Fatalf("purnima %+v", cal[0])
+	}
+	if len(cal[1]) != 1 || cal[1][0].ID != "gai-jatra" || cal[1][0].Anga != "relative" {
+		t.Fatalf("gai-jatra %+v", cal[1])
+	}
+}
+
+func TestIndraJatraBhadrapadaShuklaDwadashi(t *testing.T) {
+	col := loadCatalog(t)
+	m := col.MatchDay(festival.DayAngas{TithiNumber: 12, LunarMonth: 6})
+	found := false
+	for _, x := range m {
+		if x.ID == "indra-jatra" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("%+v", m)
+	}
+	m = col.MatchDay(festival.DayAngas{TithiNumber: 12, LunarMonth: 5})
+	for _, x := range m {
+		if x.ID == "indra-jatra" {
+			t.Fatalf("should not match wrong month: %+v", m)
+		}
+	}
+}
+
+func TestGhodeJatraChaitraAmavasya(t *testing.T) {
+	col := loadCatalog(t)
+	m := col.MatchDay(festival.DayAngas{TithiNumber: 30, LunarMonth: 1})
+	found := false
+	for _, x := range m {
+		if x.ID == "ghode-jatra" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("%+v", m)
+	}
+}
+
+func TestNegativeRelativeOffset(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"teej\tTeej\t\t\tlunar_month\t0\ttithi\t3\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+		"dar\tDar\t\t\t\t0\t\t0\t\t\t\tteej\t-1\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	days := []festival.DayContext{
+		{Sunrise: festival.DayAngas{TithiNumber: 2}},
+		{Sunrise: festival.DayAngas{TithiNumber: 3}},
+	}
+	cal := col.MatchCalendar(days)
+	if len(cal[1]) != 1 || cal[1][0].ID != "teej" {
+		t.Fatalf("day1 %+v", cal[1])
+	}
+	if len(cal[0]) != 1 || cal[0][0].ID != "dar" || cal[0][0].Anga != "relative" {
+		t.Fatalf("day0 (dar) %+v", cal[0])
+	}
+}
+
+func TestUnknownKaalaFallsBackToSunrise(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"odd-kaala\tOdd\t\t\tlunar_month\t0\ttithi\t11\tअपराह्णः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := col.MatchDay(festival.DayAngas{TithiNumber: 11})
+	if len(m) != 1 || m[0].ID != "odd-kaala" {
+		t.Fatalf("expected sunrise fallback %+v", m)
+	}
+}
+
+func TestMatchMonthScopedRule(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"janmashtami\tKrishna Janmashtami\t\tAnnual\tlunar_month\t5\ttithi\t23\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+		"ashtami-any\tKrishna Ashtami\t\tMonthly\tlunar_month\t0\ttithi\t23\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := loaded.MatchDay(festival.DayAngas{TithiNumber: 23, LunarMonth: 5})
+	if len(m) != 2 {
+		t.Fatalf("month 5: %+v", m)
+	}
+	m = loaded.MatchDay(festival.DayAngas{TithiNumber: 23, LunarMonth: 1})
+	if len(m) != 1 || m[0].ID != "ashtami-any" {
+		t.Fatalf("month 1: %+v", m)
+	}
+	m = loaded.MatchDay(festival.DayAngas{TithiNumber: 23, LunarMonth: 0})
+	if len(m) != 1 || m[0].ID != "ashtami-any" {
+		t.Fatalf("unknown month: %+v", m)
+	}
+}
+
+func TestMatchNakshatraAndSkipRelative(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"rohini-day\tRohini\t\t\tlunar_month\t0\tnakshatra\t4\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+		"day-after\tDay After\t\t\t\t0\t\t0\t\t\t\trohini-day\t1\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := col.MatchDay(festival.DayAngas{NakshatraNumber: 4})
+	if len(m) != 1 || m[0].ID != "rohini-day" || m[0].Anga != "nakshatra" {
+		t.Fatalf("%+v", m)
+	}
+	if _, ok := col.Get("day-after"); !ok {
+		t.Fatal("relative rule should still load")
+	}
+	// Calendar relative pass
+	days := []festival.DayContext{
+		{Sunrise: festival.DayAngas{NakshatraNumber: 4}},
+		{Sunrise: festival.DayAngas{NakshatraNumber: 5}},
+	}
+	cal := col.MatchCalendar(days)
+	if len(cal[0]) != 1 || cal[0][0].ID != "rohini-day" {
+		t.Fatalf("day0 %+v", cal[0])
+	}
+	if len(cal[1]) != 1 || cal[1][0].ID != "day-after" || cal[1][0].Anga != "relative" {
+		t.Fatalf("day1 %+v", cal[1])
+	}
+}
+
+func TestMatchNishitaKaala(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"nishita-ashtami\tNishita Ashtami\t\t\tlunar_month\t0\ttithi\t23\tनिशीथः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Sunrise Navami, Nishita Ashtami
+	m := col.MatchDayContext(festival.DayContext{
+		Sunrise: festival.DayAngas{TithiNumber: 24, LunarMonth: 6},
+		Nishita: festival.DayAngas{TithiNumber: 23, LunarMonth: 6},
+	})
+	if len(m) != 1 || m[0].ID != "nishita-ashtami" {
+		t.Fatalf("%+v", m)
+	}
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise: festival.DayAngas{TithiNumber: 24, LunarMonth: 6},
+		Nishita: festival.DayAngas{TithiNumber: 24, LunarMonth: 6},
+	})
+	if len(m) != 0 {
+		t.Fatalf("unexpected %+v", m)
+	}
+}
+
+func TestMatchSankrantiAnga(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"makara-sankranti\tMaghe Sankranti\t\t\tsolar_sidereal_month\t10\tsankranti\t10\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := col.MatchDay(festival.DayAngas{SolarMonth: 10, SankrantiInto: 10})
+	if len(m) != 1 || m[0].ID != "makara-sankranti" {
+		t.Fatalf("got %+v", m)
+	}
+	m = col.MatchDay(festival.DayAngas{SolarMonth: 10, SankrantiInto: 0})
+	if len(m) != 0 {
+		t.Fatalf("non-sankranti day should not match: %+v", m)
+	}
+}
+
+func TestMatchSolarSiderealMonth(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"makara-sankranti\tMakar Sankranti\t\t\tsolar_sidereal_month\t10\tday\t1\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Sunday=0 → anga day 1; solar month 10 = Makara
+	m := col.MatchDay(festival.DayAngas{SolarMonth: 10, WeekdayIndex: 0})
+	if len(m) != 1 || m[0].ID != "makara-sankranti" {
+		t.Fatalf("%+v", m)
+	}
+	m = col.MatchDay(festival.DayAngas{SolarMonth: 9, WeekdayIndex: 0})
+	if len(m) != 0 {
+		t.Fatalf("unexpected %+v", m)
+	}
+}
+
+func TestLoadTSVErrors(t *testing.T) {
+	dir := t.TempDir()
+	badHeader := filepath.Join(dir, "bad.tsv")
+	if err := os.WriteFile(badHeader, []byte("name_en\tfoo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := festival.LoadTSV(badHeader); err == nil {
+		t.Fatal("expected missing id error")
+	}
+
+	dup := filepath.Join(dir, "dup.tsv")
+	body := "id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en\n" +
+		"a\tA\t\t\tlunar_month\t0\ttithi\t1\t\t\t\t\t0\t\n" +
+		"a\tA2\t\t\tlunar_month\t0\ttithi\t2\t\t\t\t\t0\t\n"
+	if err := os.WriteFile(dup, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := festival.LoadTSV(dup); err == nil {
+		t.Fatal("expected duplicate id error")
+	}
+}
+
+func TestDumpIdentityTSVToSQLite(t *testing.T) {
+	src := loadCatalog(t)
+	dir := t.TempDir()
+	tsv := filepath.Join(dir, "festivals.tsv")
+	db := filepath.Join(dir, "festivals.db")
+	if err := festival.WriteTSV(tsv, src); err != nil {
+		t.Fatal(err)
+	}
+	fromTSV, err := festival.LoadTSV(tsv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := festival.WriteSQLite(db, fromTSV); err != nil {
+		t.Fatal(err)
+	}
+	fromDB, err := festival.LoadSQLite(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fromDB.Rules) != len(src.Rules) {
+		t.Fatalf("db=%d src=%d", len(fromDB.Rules), len(src.Rules))
+	}
+	for _, r := range src.Rules {
+		got, ok := fromDB.Get(r.ID)
+		if !ok {
+			t.Fatalf("missing %s", r.ID)
+		}
+		if got.Timing.AngaNumber != r.Timing.AngaNumber || got.DisplayName() != r.DisplayName() {
+			t.Fatalf("%s: got %+v want %+v", r.ID, got, r)
+		}
+	}
+}
+
+func TestAdhikaNijaOnly(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"nija-fest\tNija\t\t\tlunar_month\t0\ttithi\t11\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+		"adhika-fest\tAdhika\t\t\tlunar_month\t0\ttithi\t11\tसूर्योदयः\tpuurvaviddha\tadhika_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nijaDay := festival.DayAngas{TithiNumber: 11, LunarMonth: 5, Adhika: false}
+	adhikaDay := festival.DayAngas{TithiNumber: 11, LunarMonth: 5, Adhika: true}
+	nijaHits := map[string]bool{}
+	for _, m := range col.MatchDay(nijaDay) {
+		nijaHits[m.ID] = true
+	}
+	if !nijaHits["nija-fest"] || nijaHits["adhika-fest"] {
+		t.Fatalf("nija day hits=%v", nijaHits)
+	}
+	adhikaHits := map[string]bool{}
+	for _, m := range col.MatchDay(adhikaDay) {
+		adhikaHits[m.ID] = true
+	}
+	if adhikaHits["nija-fest"] || !adhikaHits["adhika-fest"] {
+		t.Fatalf("adhika day hits=%v", adhikaHits)
+	}
+}
+
+func TestPuurvaviddhaVriddhiFirstDayOnly(t *testing.T) {
+	col := festival.NewCollection()
+	if err := col.Add(festival.Rule{
+		ID: "ashtami-fest",
+		Names: map[string][]string{"en": {"Ashtami"}},
+		Timing: festival.Timing{AngaType: "tithi", AngaNumber: 23, Priority: "puurvaviddha", Kaala: "सूर्योदयः"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	first := festival.DayContext{Sunrise: festival.DayAngas{TithiNumber: 23}}
+	second := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 23},
+		PrevSunrise: festival.DayAngas{TithiNumber: 23},
+	}
+	if m := col.MatchDayContext(first); len(m) != 1 || m[0].ID != "ashtami-fest" {
+		t.Fatalf("first vriddhi day: %+v", m)
+	}
+	if m := col.MatchDayContext(second); len(m) != 0 {
+		t.Fatalf("second vriddhi day should skip: %+v", m)
+	}
+	cal := col.MatchCalendar([]festival.DayContext{
+		{Sunrise: festival.DayAngas{TithiNumber: 23}},
+		{Sunrise: festival.DayAngas{TithiNumber: 23}, PrevSunrise: festival.DayAngas{TithiNumber: 23}},
+	})
+	if len(cal[0]) != 1 || len(cal[1]) != 0 {
+		t.Fatalf("MatchCalendar vriddhi got day0=%+v day1=%+v", cal[0], cal[1])
+	}
+	// Explicit PrevSunrise still applies even when tithis match (non-static path via explicit prev).
+	// Auto-fill is skipped for all-identical calendars (fake eph); use mixed tithis:
+	mixed := col.MatchCalendar([]festival.DayContext{
+		{Sunrise: festival.DayAngas{TithiNumber: 22}},
+		{Sunrise: festival.DayAngas{TithiNumber: 23}},
+		{Sunrise: festival.DayAngas{TithiNumber: 23}},
+	})
+	if len(mixed[1]) != 1 || len(mixed[2]) != 0 {
+		t.Fatalf("auto vriddhi mixed got %+v %+v %+v", mixed[0], mixed[1], mixed[2])
+	}
+}

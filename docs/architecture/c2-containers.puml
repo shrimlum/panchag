@@ -1,0 +1,36 @@
+@startuml c2-containers
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Panchang — Containers (C2)
+
+Person(bff, "BFF / API consumer", "M2M client")
+Person(ops, "Ops / maintainer", "Offline tooling")
+
+System_Boundary(sys, "Panchang") {
+    Container(api, "API process", "Go, cmd/api", "HTTP server: panchang, festivals, kundali, BS convert, places; optional in-memory GET cache")
+    ContainerDb(bs_civil, "Civil BS tables", "JSON files", "data/bs/reference — AD↔BS source of truth")
+    ContainerDb(bs_study, "BS study artifacts", "JSON files", "data/bs/generated + adjustments.json (audit / pattern study)")
+    ContainerDb(fest_data, "Festival catalog", "TSV / SQLite / TOML", "data/festivals — curated rules")
+    Container(tools, "Offline tools", "Go CLIs", "bs-generate, bs-verify, bs-adjustments, festivals-import/dump")
+}
+
+System_Ext(idp, "OIDC IdP", "M2M JWT validation")
+System_Ext(nominatim, "Nominatim", "Place search")
+System_Ext(se_files, "Swiss Ephemeris files", "SE_EPHE_PATH")
+
+Rel(bff, api, "HTTPS /v1", "JSON + Bearer")
+Rel(api, idp, "Validate token", "JWKS")
+Rel(api, nominatim, "Search places", "HTTP")
+Rel(api, se_files, "Ephemeris (swiss build)", "CGO")
+Rel(api, bs_civil, "Load month lengths", "Read at boot / convert")
+Rel(api, fest_data, "Load festival rules", "Read at boot")
+Rel_D(api, bs_study, "Optional load adjustments summary", "Read")
+Rel(ops, tools, "Run generate / verify / adjust / import", "CLI")
+Rel(tools, se_files, "Generate BS from sankranti", "CGO + -tags swiss")
+Rel(tools, bs_civil, "Verify against civil", "Read")
+Rel(tools, bs_study, "Write generated + adjustments", "Write")
+Rel(tools, fest_data, "Import / dump catalog", "Read/Write")
+
+@enduml

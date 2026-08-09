@@ -1,0 +1,18 @@
+id = "ekadashi-shukla"
+tags = ["MonthlyVratam", "EkadashiVratam"]
+
+[timing]
+month_type = "lunar_month"
+month_number = 0
+anga_type = "tithi"
+anga_number = 11
+kaala = "सूर्योदयः"
+priority = "puurvaviddha"
+adhika_maasa_handling = "nija_only"
+
+[names]
+en = ["Shukla Ekadashi"]
+sa = ["शुक्ल-एकादशी"]
+
+[description]
+en = "Ekadashi (11th tithi) of the bright fortnight. Monthly Vishnu vrat observed at sunrise (Udaya / puurvaviddha)."

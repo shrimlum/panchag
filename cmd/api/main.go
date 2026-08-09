@@ -1,0 +1,224 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/joho/godotenv"
+	"github.com/shrimlum/panchang/internal/api"
+	"github.com/shrimlum/panchang/internal/auth"
+	"github.com/shrimlum/panchang/internal/bs"
+	"github.com/shrimlum/panchang/internal/cache"
+	"github.com/shrimlum/panchang/internal/config"
+	"github.com/shrimlum/panchang/internal/eclipse"
+	"github.com/shrimlum/panchang/internal/ephemeris"
+	"github.com/shrimlum/panchang/internal/ephemeris/fake"
+	"github.com/shrimlum/panchang/internal/ephemeris/swe"
+	"github.com/shrimlum/panchang/internal/festival"
+	"github.com/shrimlum/panchang/internal/kundali"
+	"github.com/shrimlum/panchang/internal/muhurta"
+	"github.com/shrimlum/panchang/internal/panchang"
+	"github.com/shrimlum/panchang/internal/places"
+	"github.com/shrimlum/panchang/internal/planets"
+	"github.com/shrimlum/panchang/internal/sankranti"
+	"github.com/shrimlum/panchang/internal/shadbala"
+	"github.com/shrimlum/panchang/internal/telemetry"
+)
+
+func main() {
+	_ = godotenv.Load() // optional local .env; real env wins
+
+	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	slog.SetDefault(log)
+
+	cfg, err := config.Load()
+	if err != nil {
+		log.Error("config", "err", err.Error())
+		os.Exit(1)
+	}
+	log.Info("starting", cfg.LogAttrs()...)
+
+	otelShutdown, err := telemetry.Setup(context.Background(), telemetry.Config{
+		Enabled:     cfg.OTelEnabled,
+		ServiceName: cfg.OTelServiceName,
+		Endpoint:    cfg.OTelEndpoint,
+		Insecure:    cfg.OTelInsecure,
+	})
+	if err != nil {
+		log.Error("otel", "err", err.Error())
+		os.Exit(1)
+	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := otelShutdown(ctx); err != nil {
+			log.Error("otel shutdown", "err", err.Error())
+		}
+	}()
+
+	eph, backend, err := openEphemeris(cfg)
+	if err != nil {
+		log.Error("ephemeris", "err", err.Error())
+		os.Exit(1)
+	}
+	defer func() { _ = eph.Close() }()
+
+	panchangSvc := &panchang.Service{Eph: eph}
+	sk := &sankranti.Service{Eph: eph}
+	panchangSvc.Sankranti = sk
+	festSvc, err := openFestival(cfg, panchangSvc)
+	if err != nil {
+		log.Error("festivals", "err", err.Error())
+		os.Exit(1)
+	}
+	placesSvc, err := openPlaces(cfg)
+	if err != nil {
+		log.Error("places", "err", err.Error())
+		os.Exit(1)
+	}
+
+	bsSvc, err := bs.LoadDefault(".")
+	if err != nil {
+		log.Warn("bs calendar disabled", "err", err.Error())
+	}
+
+	var validator auth.Validator
+	if !cfg.AuthDisabled {
+		validator, err = auth.NewOIDCValidator(auth.FromConfig(cfg))
+		if err != nil {
+			log.Error("auth", "err", err.Error())
+			os.Exit(1)
+		}
+	} else {
+		log.Warn("AUTH_DISABLED=true; /v1 is open (dev only)")
+	}
+
+	ready := func() error {
+		if !cfg.AuthDisabled && validator == nil {
+			return fmt.Errorf("auth not configured")
+		}
+		if cfg.RequireSwiss && backend != "swiss_ephemeris" {
+			return fmt.Errorf("swiss ephemeris required")
+		}
+		if festSvc == nil || festSvc.Rules == nil || len(festSvc.Rules.Rules) == 0 {
+			return fmt.Errorf("festival rules not loaded")
+		}
+		return nil
+	}
+
+	srv := api.NewServer(api.Deps{
+		Panchang:  panchangSvc,
+		Festival:  festSvc,
+		Muhurta:   &muhurta.Service{Eph: eph},
+		Planets:   &planets.Service{Eph: eph, Sankranti: sk},
+		Sankranti: sk,
+		BS:        bsSvc,
+		Eclipse:   &eclipse.Service{Eph: eph},
+		Kundali:   &kundali.Service{Eph: eph},
+		Places:    placesSvc,
+		Shadbala:  &shadbala.Service{Eph: eph},
+		Eph:       eph,
+		Cache:     openCache(cfg),
+		Opts: api.Options{
+			MaxBodyBytes:   cfg.MaxBodyBytes,
+			MaxInflight:    cfg.MaxInflight,
+			MaxRangeDays:   cfg.MaxRangeDays,
+			RequestTimeout: cfg.RequestTimeout,
+			Auth:           validator,
+			Ready:          ready,
+			Logger:         log,
+			OTelEnabled:    cfg.OTelEnabled,
+		},
+	})
+
+	httpSrv := &http.Server{
+		Addr:              cfg.HTTPAddr,
+		Handler:           srv.Handler,
+		ReadHeaderTimeout: cfg.ReadHeaderTimeout,
+		ReadTimeout:       cfg.ReadTimeout,
+		WriteTimeout:      cfg.WriteTimeout,
+		IdleTimeout:       cfg.IdleTimeout,
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		log.Info("listening", "addr", cfg.HTTPAddr, "ephemeris", backend, "festival_rules", len(festSvc.Rules.Rules))
+		errCh <- httpSrv.ListenAndServe()
+	}()
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+
+	select {
+	case err := <-errCh:
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Error("server", "err", err.Error())
+			os.Exit(1)
+		}
+	case sig := <-sigCh:
+		log.Info("shutdown signal", "signal", sig.String())
+		ctx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
+		defer cancel()
+		if err := httpSrv.Shutdown(ctx); err != nil {
+			log.Error("shutdown", "err", err.Error())
+			os.Exit(1)
+		}
+	}
+}
+
+func openCache(cfg config.Config) *cache.TTL {
+	if cfg.CacheTTL <= 0 {
+		return nil
+	}
+	return cache.NewTTL(cfg.CacheTTL, cfg.CacheMaxEntries)
+}
+
+func openPlaces(cfg config.Config) (*places.Service, error) {
+	tz, err := places.NewTZF()
+	if err != nil {
+		return nil, err
+	}
+	return &places.Service{
+		Geocoder: places.NewNominatim(cfg.NominatimUserAgent, cfg.NominatimTimeout),
+		Timezone: tz,
+	}, nil
+}
+
+func openFestival(cfg config.Config, p *panchang.Service) (*festival.Service, error) {
+	path := cfg.FestivalRules
+	if path == "" {
+		path = festival.DefaultRulesPath(cfg.FestivalRulesDir)
+	}
+	col, err := festival.Load(path)
+	if err != nil {
+		return nil, err
+	}
+	return &festival.Service{Rules: col, Panchang: p}, nil
+}
+
+func openEphemeris(cfg config.Config) (ephemeris.Ephemeris, string, error) {
+	path := cfg.SEEphePath
+	if path == "" {
+		if cfg.RequireSwiss {
+			return nil, "", fmt.Errorf("SE_EPHE_PATH required when REQUIRE_SWISS=true")
+		}
+		slog.Warn("SE_EPHE_PATH unset; using fake ephemeris (dev only)")
+		return fake.New(), "fake", nil
+	}
+	e, err := swe.Open(path)
+	if err != nil {
+		if cfg.RequireSwiss {
+			return nil, "", fmt.Errorf("swiss ephemeris: %w", err)
+		}
+		slog.Warn("swiss ephemeris unavailable; falling back to fake", "err", err.Error())
+		return fake.New(), "fake", nil
+	}
+	return e, "swiss_ephemeris", nil
+}

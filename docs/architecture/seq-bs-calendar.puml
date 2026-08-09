@@ -1,0 +1,71 @@
+@startuml seq-bs-calendar
+title Sequence — Civil BS conversion (runtime) + study pipeline (offline)
+
+actor BFF
+participant "api.Server" as API
+participant "auth" as Auth
+participant "bs.Service" as BS
+database "data/bs/reference\n(civil)" as Civil
+
+actor Ops
+participant "bs-generate" as Gen
+participant "sankranti + SE" as SE
+database "data/bs/generated" as Astro
+participant "bs-verify" as Ver
+participant "bs-adjustments" as Adj
+database "data/bs/adjustments.json" as Book
+
+== Runtime: AD ↔ BS (civil tables only) ==
+
+BFF -> API: GET /v1/calendar/ad-to-bs?date=YYYY-MM-DD
+API -> Auth: ValidateM2M
+Auth --> API: OK
+API -> BS: FromAD(date)
+BS -> Civil: month lengths (loaded at boot)
+Civil --> BS: calendar
+BS --> API: BS date (scheme=nepali_civil_table)
+API --> BFF: 200
+
+BFF -> API: GET /v1/calendar/bs-to-ad?bs=YYYY-MM-DD
+API -> BS: ToAD(bs)
+BS -> Civil: walk month lengths
+BS --> API: Gregorian date
+API --> BFF: 200
+
+note over BS, Civil
+  No ephemeris on the convert path.
+  Generated tables and ApplyAdjustments
+  are not used for API conversion today.
+end note
+
+BFF -> API: GET /v1/calendar/bs-adjustments
+API -> BS: Adjustments() summary
+BS --> API: civil−astro stats (if loaded)
+API --> BFF: 200
+
+== Offline: generate → verify → adjustments (study) ==
+
+Ops -> Gen: go run -tags swiss ./cmd/bs-generate
+Gen -> SE: sankranti month lengths
+SE --> Gen: lengths
+Gen -> Astro: write calendar-data.json
+
+Ops -> Ver: go run ./cmd/bs-verify
+Ver -> Astro: read generated
+Ver -> Civil: read reference
+Ver --> Ops: month-length / day agreement report
+
+Ops -> Adj: go run ./cmd/bs-adjustments
+Adj -> Astro: read
+Adj -> Civil: read
+Adj -> Book: write civil − astro deltas
+Adj --> Ops: summary (+1 / −1 counts)
+
+note over Ops, Book
+  Future: once the border-day pattern is
+  understood, ApplyAdjustments(astro, book)
+  may become a conversion source —
+  not enabled for API yet.
+end note
+
+@enduml

@@ -1,0 +1,46 @@
+@startuml seq-places-search
+title Sequence — GET /v1/places/search
+
+actor BFF
+participant "api.Server" as API
+participant "auth" as Auth
+participant "OIDC JWKS" as IdP
+participant "places.Service" as Places
+participant "Nominatim" as Nom
+participant "tzf (offline)" as TZF
+
+BFF -> API: GET /v1/places/search?q&limit\nAuthorization: Bearer
+API -> Auth: ValidateM2M(token)
+Auth -> IdP: JWKS / verify
+IdP --> Auth: OK
+Auth --> API: claims OK
+
+API -> Places: Search(q, limit)
+Places -> Nom: HTTP geocode
+Nom --> Places: candidates (lat, lon, display name)
+loop each result (or primary)
+  Places -> TZF: Timezone(lat, lon)
+  TZF --> Places: IANA timezone
+end
+Places --> API: places with lat/lon/timezone
+API --> BFF: 200
+
+note over BFF, TZF
+  Places is UX enrichment only.
+  Subsequent /v1/panchang/daily (etc.) must
+  pass lat/lon/tz explicitly — calc services
+  do not call Nominatim.
+end note
+
+== Related: offline timezone only ==
+
+BFF -> API: GET /v1/places/timezone?lat&lon
+API -> Auth: ValidateM2M
+Auth --> API: OK
+API -> Places: Timezone(lat, lon)
+Places -> TZF: Lookup
+TZF --> Places: IANA
+Places --> API: timezone
+API --> BFF: 200
+
+@enduml

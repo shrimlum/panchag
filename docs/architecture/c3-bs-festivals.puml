@@ -1,0 +1,50 @@
+@startuml c3-bs-festivals
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Civil BS & festivals — Components (C3)
+
+Container_Boundary(cal, "Calendars & observances") {
+    Component(bs_svc, "BS Service", "internal/bs", "FromAD / ToAD using civil tables")
+    Component(bs_cal, "Calendar tables", "internal/bs", "Month-length walk; scheme nepali_civil_table")
+    Component(bs_adj, "Adjustments", "internal/bs", "Compute/Apply civil−astro deltas (study)")
+    Component(fest_svc, "Festival Service", "internal/festival", "Match rules to day angas / sankranti")
+    Component(fest_load, "Catalog loader", "internal/festival", "Load order: TSV → DB → TOML")
+    Component(sankranti, "Sankranti", "internal/sankranti", "Solar-month festivals (Maghe, Saune, …)")
+    Component(panchang, "Panchang", "internal/panchang", "Sunrise angas for lunar festivals")
+
+    Component(gen, "bs-generate", "cmd/bs-generate", "Sankranti → generated calendar JSON")
+    Component(ver, "bs-verify", "cmd/bs-verify", "Compare generated vs civil")
+    Component(adj_cmd, "bs-adjustments", "cmd/bs-adjustments", "Write adjustments.json")
+}
+
+ContainerDb(ref, "reference/calendar-data.json", "Civil SoT", "NPNS-aligned public tables")
+ContainerDb(genf, "generated/calendar-data.json", "Astro study", "Sankranti-derived month lengths")
+ContainerDb(adjf, "adjustments.json", "Deltas", "civil − astro per month")
+ContainerDb(festf, "festivals.tsv (+ db)", "Rules", "Curated Nepal-focused catalog")
+
+Rel(bs_svc, bs_cal, "Convert")
+Rel(bs_cal, ref, "Read month lengths")
+Rel(bs_svc, bs_adj, "Optional summary for API")
+Rel(bs_adj, adjf, "Load book")
+Rel(fest_svc, fest_load, "Boot")
+Rel(fest_load, festf, "Load catalog")
+Rel(fest_svc, panchang, "Day angas")
+Rel(fest_svc, sankranti, "Sankranti-day festivals")
+
+Rel(gen, genf, "Write")
+Rel(ver, genf, "Read")
+Rel(ver, ref, "Read")
+Rel(adj_cmd, genf, "Read")
+Rel(adj_cmd, ref, "Read")
+Rel(adj_cmd, adjf, "Write")
+
+note bottom of bs_svc
+  Runtime conversion does NOT use
+  generated tables or ApplyAdjustments.
+  Astro + deltas are for pattern study
+  toward possible future self-tune.
+end note
+
+@enduml

@@ -1,0 +1,28 @@
+{
+  "version": "2",
+  "linters": {
+    "enable": [
+      "errcheck",
+      "govet",
+      "staticcheck",
+      "unused",
+      "ineffassign",
+      "revive"
+    ],
+    "settings": {
+      "revive": {
+        "rules": [
+          { "name": "blank-imports", "disabled": false },
+          { "name": "exported", "disabled": true },
+          { "name": "package-comments", "disabled": true },
+          { "name": "unused-parameter", "disabled": true },
+          { "name": "redefines-builtin-id", "disabled": true },
+          { "name": "increment-decrement", "disabled": true }
+        ]
+      }
+    }
+  },
+  "run": {
+    "timeout": "5m"
+  }
+}

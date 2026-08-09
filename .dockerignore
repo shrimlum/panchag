@@ -1,0 +1,17 @@
+# Ignore local noise; Swiss Ephemeris is fetched inside the image build.
+.git
+.github
+.env
+.env.*
+!.env.example
+bin/
+dist/
+*.test
+*.out
+.idea/
+.vscode/
+third_party/swisseph/
+docs/
+testdata/
+agent-transcripts/
+**/*_test.go
