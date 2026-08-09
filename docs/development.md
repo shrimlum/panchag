@@ -31,6 +31,7 @@ Swiss setup: [third_party/swisseph.README.md](../third_party/swisseph.README.md)
 
 ```bash
 go test ./...          # unit tests (fake ephemeris; no CGO)
+go test ./internal/api -run 'Handler|Smoke'   # full Handler stack (auth, inflight, body) + httptest smoke
 make swiss-test        # CGO + SE_EPHE_PATH (same idea as CI `swiss` job)
 make govulncheck
 ```
