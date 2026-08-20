@@ -164,26 +164,114 @@ func TestDrikGoldenSwiss(t *testing.T) {
 			if nishTol == 0 {
 				nishTol = 120 * time.Second
 			}
-			if f.Expect.NishitaStartLocal != "" || f.Expect.NishitaEndLocal != "" {
-				var nish *struct{ Start, End time.Time }
+			muhTol := time.Duration(f.Tolerances.MuhurtaSeconds) * time.Second
+			if muhTol == 0 {
+				muhTol = nishTol
+			}
+			yogaTol := time.Duration(f.Tolerances.YogaSeconds) * time.Second
+			if yogaTol == 0 {
+				yogaTol = muhTol
+			}
+			assertMuhurtaClock := func(name, startWant, endWant string) {
+				if startWant == "" && endWant == "" {
+					return
+				}
+				var w *struct{ Start, End time.Time }
 				for i := range res.Muhurtas {
-					if res.Muhurtas[i].Name == "Nishita" {
-						nish = &struct{ Start, End time.Time }{res.Muhurtas[i].Start, res.Muhurtas[i].End}
+					if res.Muhurtas[i].Name == name {
+						w = &struct{ Start, End time.Time }{res.Muhurtas[i].Start, res.Muhurtas[i].End}
 						break
 					}
 				}
-				if nish == nil {
-					t.Errorf("missing Nishita muhurta")
+				if w == nil {
+					t.Errorf("missing muhurta %q", name)
+					return
+				}
+				if startWant != "" {
+					if d := localClockDiff(t, w.Start, f.Location.Tz, startWant); d > muhTol {
+						t.Errorf("%s start delta %v > %v (got %v)", name, d, muhTol, w.Start.In(mustLoc(t, f.Location.Tz)))
+					}
+				}
+				if endWant != "" {
+					if d := localClockDiff(t, w.End, f.Location.Tz, endWant); d > muhTol {
+						t.Errorf("%s end delta %v > %v", name, d, muhTol)
+					}
+				}
+			}
+			assertMuhurtaClock("Nishita", f.Expect.NishitaStartLocal, f.Expect.NishitaEndLocal)
+			assertMuhurtaClock("Brahma Muhurta", f.Expect.BrahmaStartLocal, f.Expect.BrahmaEndLocal)
+			assertMuhurtaClock("Abhijit", f.Expect.AbhijitStartLocal, f.Expect.AbhijitEndLocal)
+			assertMuhurtaClock("Vijaya Muhurta", f.Expect.VijayaStartLocal, f.Expect.VijayaEndLocal)
+			assertMuhurtaClock("Dur Muhurtam", f.Expect.DurMuhurtamStart, f.Expect.DurMuhurtamEnd)
+
+			if f.Expect.SarvarthaStart != "" || f.Expect.SarvarthaEnd != "" {
+				var y *struct{ Start, End time.Time }
+				for i := range res.Yogas {
+					if res.Yogas[i].Name == "Sarvartha Siddhi Yoga" {
+						y = &struct{ Start, End time.Time }{res.Yogas[i].Start, res.Yogas[i].End}
+						break
+					}
+				}
+				if y == nil {
+					t.Errorf("missing Sarvartha Siddhi Yoga")
 				} else {
-					if f.Expect.NishitaStartLocal != "" {
-						if d := localClockDiff(t, nish.Start, f.Location.Tz, f.Expect.NishitaStartLocal); d > nishTol {
-							t.Errorf("nishita start delta %v > %v", d, nishTol)
+					if f.Expect.SarvarthaStart != "" {
+						if d := localClockDiff(t, y.Start, f.Location.Tz, f.Expect.SarvarthaStart); d > yogaTol {
+							t.Errorf("sarvartha start delta %v > %v", d, yogaTol)
 						}
 					}
-					if f.Expect.NishitaEndLocal != "" {
-						if d := localClockDiff(t, nish.End, f.Location.Tz, f.Expect.NishitaEndLocal); d > nishTol {
-							t.Errorf("nishita end delta %v > %v", d, nishTol)
+					if f.Expect.SarvarthaEnd != "" {
+						if d := localClockDiff(t, y.End, f.Location.Tz, f.Expect.SarvarthaEnd); d > yogaTol {
+							t.Errorf("sarvartha end delta %v > %v", d, yogaTol)
 						}
+					}
+				}
+			}
+			if f.Expect.AmritKalamStart != "" || f.Expect.AmritKalamEnd != "" {
+				var y *struct{ Start, End time.Time }
+				for i := range res.Yogas {
+					if res.Yogas[i].Name == "Amrit Kalam" {
+						y = &struct{ Start, End time.Time }{res.Yogas[i].Start, res.Yogas[i].End}
+						break
+					}
+				}
+				if y == nil {
+					t.Errorf("missing Amrit Kalam")
+				} else {
+					if f.Expect.AmritKalamStart != "" {
+						if d := localClockDiff(t, y.Start, f.Location.Tz, f.Expect.AmritKalamStart); d > yogaTol {
+							t.Errorf("amrit kalam start delta %v > %v (got %v)", d, yogaTol, y.Start.In(mustLoc(t, f.Location.Tz)))
+						}
+					}
+					if f.Expect.AmritKalamEnd != "" {
+						if d := localClockDiff(t, y.End, f.Location.Tz, f.Expect.AmritKalamEnd); d > yogaTol {
+							t.Errorf("amrit kalam end delta %v > %v", d, yogaTol)
+						}
+					}
+				}
+			}
+			if f.Expect.Panchak != nil || f.Expect.GandaMool != nil || f.Expect.Vinchudo != nil {
+				gotFlag := func(name string) (bool, bool) {
+					for _, fl := range res.DayFlags {
+						if fl.Name == name {
+							return fl.Active, true
+						}
+					}
+					return false, false
+				}
+				if f.Expect.Panchak != nil {
+					if active, ok := gotFlag("Panchak"); !ok || active != *f.Expect.Panchak {
+						t.Errorf("panchak got active=%v want %v", active, *f.Expect.Panchak)
+					}
+				}
+				if f.Expect.GandaMool != nil {
+					if active, ok := gotFlag("Ganda Mool"); !ok || active != *f.Expect.GandaMool {
+						t.Errorf("ganda mool got active=%v want %v", active, *f.Expect.GandaMool)
+					}
+				}
+				if f.Expect.Vinchudo != nil {
+					if active, ok := gotFlag("Vinchudo"); !ok || active != *f.Expect.Vinchudo {
+						t.Errorf("vinchudo got active=%v want %v", active, *f.Expect.Vinchudo)
 					}
 				}
 			}

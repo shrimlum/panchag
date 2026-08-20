@@ -156,10 +156,9 @@ func (c *Client) rise(loc domain.Location, after domain.JulianDay, body, rsmi C.
 	geopos := []C.double{C.double(loc.Longitude), C.double(loc.Latitude), C.double(loc.Altitude)}
 	var tret [10]C.double
 	serr := make([]C.char, 256)
-	// epheflag: Swiss Ephemeris files only.
 	epheflag := C.int32(C.SEFLG_SWIEPH)
-	// rsmi: rise/set mode. Default = upper limb + refraction (matches Drik / newspapers).
-	// Hindu middle-limb would be: rsmi | SE_BIT_HINDU_RISING (bits go on rsmi, not epheflag).
+	// Default rsmi = upper limb + refraction (newspaper / Drik-class).
+	// Hindu middle-limb: rsmi | SE_BIT_HINDU_RISING.
 	rc := C.swe_rise_trans(
 		C.double(after),
 		body,
@@ -167,8 +166,8 @@ func (c *Client) rise(loc domain.Location, after domain.JulianDay, body, rsmi C.
 		epheflag,
 		rsmi,
 		&geopos[0],
-		1013.25, // standard sea-level pressure (hPa)
-		15,      // typical air temperature (°C); 0°C default underestimates refraction timing
+		1013.25, // hPa; sea-level standard
+		15,      // °C; swe default 0°C underestimates refraction timing
 		&tret[0],
 		&serr[0],
 	)

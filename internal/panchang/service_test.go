@@ -34,8 +34,11 @@ func TestDailyWithFake(t *testing.T) {
 	if len(res.Planets) != 9 {
 		t.Fatalf("planets=%d", len(res.Planets))
 	}
-	if len(res.Muhurtas) != 6 {
+	if len(res.Muhurtas) < 6 {
 		t.Fatalf("muhurtas=%d", len(res.Muhurtas))
+	}
+	if len(res.Yogas) == 0 && len(res.DayFlags) == 0 {
+		t.Fatal("expected yogas or day_flags")
 	}
 	if res.Moonrise == nil || res.Moonset == nil {
 		t.Fatal("expected moonrise/moonset")

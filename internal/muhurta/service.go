@@ -18,18 +18,22 @@ type Service struct {
 type DailyRequest struct {
 	Location domain.Location
 	Date     time.Time
-	Ayanamsa ephemeris.Ayanamsa // reserved for future kaala refinements
+	Ayanamsa ephemeris.Ayanamsa
 }
 
-// DailyResult bundles core muhurtas, choghadiya, and hora.
+// DailyResult bundles core muhurtas, choghadiya, hora, and day yogas.
 type DailyResult struct {
-	Date       string           `json:"date"`
-	Timezone   string           `json:"timezone"`
-	Sunrise    time.Time        `json:"sunrise"`
-	Sunset     time.Time        `json:"sunset"`
-	Core       []Window         `json:"core"`
-	Choghadiya []ChoghadiyaSlot `json:"choghadiya"`
-	Hora       []HoraSlot       `json:"hora"`
+	Date         string           `json:"date"`
+	Timezone     string           `json:"timezone"`
+	Sunrise      time.Time        `json:"sunrise"`
+	Sunset       time.Time        `json:"sunset"`
+	SunriseLocal string           `json:"sunrise_local,omitempty"`
+	SunsetLocal  string           `json:"sunset_local,omitempty"`
+	Core         []Window         `json:"core"`
+	Choghadiya   []ChoghadiyaSlot `json:"choghadiya"`
+	Hora         []HoraSlot       `json:"hora"`
+	Yogas        []YogaWindow     `json:"yogas"`
+	DayFlags     []DayFlag        `json:"day_flags"`
 }
 
 // Daily returns muhurta tables for a civil date.
@@ -37,7 +41,6 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	if s.Eph == nil {
 		return nil, fmt.Errorf("muhurta: nil ephemeris")
 	}
-	_ = req.Ayanamsa
 	if err := ephemeris.ValidateLocation(req.Location); err != nil {
 		return nil, err
 	}
@@ -66,17 +69,46 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	if err != nil {
 		return nil, fmt.Errorf("next sunrise: %w", err)
 	}
+	prevY, prevM, prevD := time.Date(y, m, d, 0, 0, 0, 0, locTZ).AddDate(0, 0, -1).Date()
+	prevStart, err := ephemeris.CivilDateStartJD(prevY, int(prevM), prevD, tz)
+	if err != nil {
+		return nil, err
+	}
+	prevSunriseJD, err := s.Eph.Sunrise(ctx, req.Location, prevStart)
+	if err != nil {
+		return nil, fmt.Errorf("prev sunrise: %w", err)
+	}
+	prevSunsetJD, err := s.Eph.Sunset(ctx, req.Location, prevSunriseJD)
+	if err != nil {
+		return nil, fmt.Errorf("prev sunset: %w", err)
+	}
+
 	sunrise := ephemeris.JulianDayToTime(sunriseJD)
 	sunset := ephemeris.JulianDayToTime(sunsetJD)
 	nextSunrise := ephemeris.JulianDayToTime(nextSunriseJD)
+	prevSunset := ephemeris.JulianDayToTime(prevSunsetJD)
 	wd := sunrise.In(locTZ).Weekday()
-	return &DailyResult{
+
+	aya := req.Ayanamsa
+	if aya == 0 {
+		aya = ephemeris.AyanamsaLahiri
+	}
+	bundle, err := ComputeDailyBundle(ctx, s.Eph, req.Location, sunrise, sunset, prevSunset, nextSunrise, wd, aya)
+	if err != nil {
+		return nil, err
+	}
+
+	res := &DailyResult{
 		Date:       fmt.Sprintf("%04d-%02d-%02d", y, m, d),
 		Timezone:   tz,
 		Sunrise:    sunrise,
 		Sunset:     sunset,
-		Core:       Core(sunrise, sunset, wd, nextSunrise),
+		Core:       bundle.Core,
 		Choghadiya: Choghadiya(sunrise, sunset, nextSunrise, wd),
 		Hora:       Hora(sunrise, sunset, nextSunrise, wd),
-	}, nil
+		Yogas:      bundle.Yogas,
+		DayFlags:   bundle.DayFlags,
+	}
+	AnnotateLocalClocks(res, locTZ)
+	return res, nil
 }

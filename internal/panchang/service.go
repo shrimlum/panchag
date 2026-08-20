@@ -48,9 +48,13 @@ type DailyResult struct {
 	Ayanamsa    string           `json:"ayanamsa"`
 	Sunrise     time.Time        `json:"sunrise"`
 	Sunset      time.Time        `json:"sunset"`
-	NextSunrise time.Time        `json:"next_sunrise"`
-	Moonrise    *time.Time       `json:"moonrise,omitempty"`
-	Moonset     *time.Time       `json:"moonset,omitempty"`
+	SunriseLocal  string           `json:"sunrise_local,omitempty"`
+	SunsetLocal   string           `json:"sunset_local,omitempty"`
+	NextSunrise   time.Time        `json:"next_sunrise"`
+	Moonrise      *time.Time       `json:"moonrise,omitempty"`
+	Moonset       *time.Time       `json:"moonset,omitempty"`
+	MoonriseLocal string           `json:"moonrise_local,omitempty"`
+	MoonsetLocal  string           `json:"moonset_local,omitempty"`
 	Tithi       anga.Tithi       `json:"tithi"`
 	Nakshatra   anga.Nakshatra   `json:"nakshatra"`
 	Yoga        anga.Yoga        `json:"yoga"`
@@ -61,6 +65,8 @@ type DailyResult struct {
 	NextSankranti *sankranti.Ingress   `json:"next_sankranti,omitempty"`
 	Planets       []PlanetView         `json:"planets"`
 	Muhurtas      []muhurta.Window     `json:"muhurtas"`
+	Yogas         []muhurta.YogaWindow `json:"yogas"`
+	DayFlags      []muhurta.DayFlag    `json:"day_flags"`
 }
 
 var allBodies = []ephemeris.Body{
@@ -110,6 +116,21 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	sunset := ephemeris.JulianDayToTime(sunsetJD)
 	nextSunrise := ephemeris.JulianDayToTime(nextSunriseJD)
 
+	prevY, prevM, prevD := time.Date(y, m, d, 0, 0, 0, 0, locTZ).AddDate(0, 0, -1).Date()
+	prevStart, err := ephemeris.CivilDateStartJD(prevY, int(prevM), prevD, tz)
+	if err != nil {
+		return nil, err
+	}
+	prevSunriseJD, err := s.Eph.Sunrise(ctx, req.Location, prevStart)
+	if err != nil {
+		return nil, fmt.Errorf("prev sunrise: %w", err)
+	}
+	prevSunsetJD, err := s.Eph.Sunset(ctx, req.Location, prevSunriseJD)
+	if err != nil {
+		return nil, fmt.Errorf("prev sunset: %w", err)
+	}
+	prevSunset := ephemeris.JulianDayToTime(prevSunsetJD)
+
 	// Udaya panchang: angas evaluated at sunrise.
 	pos, err := s.Eph.Positions(ctx, sunriseJD, req.Ayanamsa, []ephemeris.Body{ephemeris.Sun, ephemeris.Moon})
 	if err != nil {
@@ -158,7 +179,10 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	}
 
 	localWeekday := sunrise.In(locTZ).Weekday()
-	muhurtas := muhurta.Core(sunrise, sunset, localWeekday, nextSunrise)
+	bundle, err := muhurta.ComputeDailyBundle(ctx, s.Eph, req.Location, sunrise, sunset, prevSunset, nextSunrise, localWeekday, req.Ayanamsa)
+	if err != nil {
+		return nil, fmt.Errorf("muhurta: %w", err)
+	}
 
 	var moonrise, moonset *time.Time
 	if mrJD, err := s.Eph.Moonrise(ctx, req.Location, sunriseJD); err == nil {
@@ -174,28 +198,34 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	if sk == nil {
 		sk = &sankranti.Service{Eph: s.Eph}
 	}
-	prevY, prevM, prevD := time.Date(y, m, d, 0, 0, 0, 0, locTZ).AddDate(0, 0, -1).Date()
-	prevStart, err := ephemeris.CivilDateStartJD(prevY, int(prevM), prevD, tz)
-	if err != nil {
-		return nil, err
-	}
-	prevSunriseJD, err := s.Eph.Sunrise(ctx, req.Location, prevStart)
-	if err != nil {
-		return nil, fmt.Errorf("prev sunrise: %w", err)
-	}
-	prevSunsetJD, err := s.Eph.Sunset(ctx, req.Location, prevSunriseJD)
-	if err != nil {
-		return nil, fmt.Errorf("prev sunset: %w", err)
-	}
 	civilDate := time.Date(y, m, d, 0, 0, 0, 0, locTZ)
 	dayInfo, err := sk.DayInfo(ctx, req.Location, req.Ayanamsa, civilDate, sankranti.DayWindows{
 		Sunrise:     sunrise,
 		Sunset:      sunset,
 		NextSunrise: nextSunrise,
-		PrevSunset:  ephemeris.JulianDayToTime(prevSunsetJD),
+		PrevSunset:  prevSunset,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("sankranti: %w", err)
+	}
+
+	muhurtas := bundle.Core
+	for i := range muhurtas {
+		muhurtas[i].StartLocal = domain.FormatLocalClock12(muhurtas[i].Start, locTZ)
+		muhurtas[i].EndLocal = domain.FormatLocalClock12(muhurtas[i].End, locTZ)
+	}
+	yogas := bundle.Yogas
+	for i := range yogas {
+		yogas[i].StartLocal = domain.FormatLocalClock12(yogas[i].Start, locTZ)
+		yogas[i].EndLocal = domain.FormatLocalClock12(yogas[i].End, locTZ)
+	}
+
+	var moonriseLocal, moonsetLocal string
+	if moonrise != nil {
+		moonriseLocal = domain.FormatLocalClock12(*moonrise, locTZ)
+	}
+	if moonset != nil {
+		moonsetLocal = domain.FormatLocalClock12(*moonset, locTZ)
 	}
 
 	return &DailyResult{
@@ -206,9 +236,13 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 		Ayanamsa:      req.Ayanamsa.String(),
 		Sunrise:       sunrise,
 		Sunset:        sunset,
+		SunriseLocal:  domain.FormatLocalClock12(sunrise, locTZ),
+		SunsetLocal:   domain.FormatLocalClock12(sunset, locTZ),
 		NextSunrise:   nextSunrise,
 		Moonrise:      moonrise,
 		Moonset:       moonset,
+		MoonriseLocal: moonriseLocal,
+		MoonsetLocal:  moonsetLocal,
 		Tithi:         tithi,
 		Nakshatra:     nak,
 		Yoga:          yoga,
@@ -219,5 +253,7 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 		NextSankranti: dayInfo.NextSankranti,
 		Planets:       planets,
 		Muhurtas:      muhurtas,
+		Yogas:         yogas,
+		DayFlags:      bundle.DayFlags,
 	}, nil
 }

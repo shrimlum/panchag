@@ -19,7 +19,7 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 | `GET` | `/v1/panchang/daily` | Daily panchang (`lat`, `lon`, `tz`, `date`) |
 | `GET` | `/v1/festivals` | Festivals for a day |
 | `GET` | `/v1/festivals/month` | Month calendar with festivals |
-| `GET` | `/v1/muhurta/daily` | Muhurtas, Choghadiya, Hora |
+| `GET` | `/v1/muhurta/daily` | Core muhurtas, Choghadiya (+ vela flags), Hora, day yogas / flags |
 | `GET` | `/v1/events` | Planetary ingress / stations / sankranti (`from`, `to`) |
 | `GET` | `/v1/sankranti` | Next nirayana Sun sankranti |
 | `GET` | `/v1/calendar/ad-to-bs` | Gregorian → Bikram Sambat |
@@ -36,7 +36,25 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 | `POST` | `/v1/ashtakavarga` | Bhinnashtakavarga + Sarvashtakavarga |
 | `POST` | `/v1/match` | Ashta Koota 36-guna match |
 
-Daily panchang responses include `solar_month` and `next_sankranti` when available.
+Daily panchang responses include `solar_month`, `next_sankranti`, `muhurtas`, `yogas`, and `day_flags` when available.
+
+### Muhurta daily (`GET /v1/muhurta/daily`)
+
+Query: `lat`, `lon`, `tz`, `date` (optional `ayanamsa`).
+
+| Field | Contents |
+|-------|----------|
+| `sunrise` / `sunset` | Exact UTC instants |
+| `sunrise_local` / `sunset_local` | Nearest-minute local clocks (Drik-style; do not truncate raw times) |
+| `core` | Rahu/Yamaganda/Gulika, Brahma (14th night muhurta), Pratah/Sayahna Sandhya, Abhijit, Vijaya, Dur Muhurtam, Godhuli, Nishita — each with `start_time`/`end_time` plus rounded `start_local`/`end_local` |
+| `choghadiya` | 8 day + 8 night slots; optional `vaar_vela`, `kaal_vela`, `kaal_ratri`; includes `*_local` |
+| `hora` | 24 planetary hours from sunrise; includes `*_local` |
+| `yogas` | Timed windows: Sarvartha Siddhi, Ravi Yoga, Amrit Kalam; includes `*_local` |
+| `day_flags` | Panchak, Ganda Mool, Vinchudo (`active` bool) |
+
+Minute clocks use **round-to-nearest** (≥30s up), not truncation — so `19:42:58` displays as `7:43 PM`.
+
+`/v1/panchang/daily` mirrors the same muhurta/yoga fields as `muhurtas`, `yogas`, and `day_flags`.
 
 ### Kundali / birth body example
 

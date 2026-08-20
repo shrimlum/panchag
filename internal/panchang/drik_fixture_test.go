@@ -28,6 +28,21 @@ type drikFixture struct {
 		MoonsetLocal       string   `json:"moonset_local"`
 		NishitaStartLocal  string   `json:"nishita_start_local"`
 		NishitaEndLocal    string   `json:"nishita_end_local"`
+		BrahmaStartLocal   string   `json:"brahma_start_local"`
+		BrahmaEndLocal     string   `json:"brahma_end_local"`
+		AbhijitStartLocal  string   `json:"abhijit_start_local"`
+		AbhijitEndLocal    string   `json:"abhijit_end_local"`
+		VijayaStartLocal   string   `json:"vijaya_start_local"`
+		VijayaEndLocal     string   `json:"vijaya_end_local"`
+		DurMuhurtamStart   string   `json:"dur_muhurtam_start_local"`
+		DurMuhurtamEnd     string   `json:"dur_muhurtam_end_local"`
+		SarvarthaStart     string   `json:"sarvartha_siddhi_start_local"`
+		SarvarthaEnd       string   `json:"sarvartha_siddhi_end_local"`
+		AmritKalamStart    string   `json:"amrit_kalam_start_local"`
+		AmritKalamEnd      string   `json:"amrit_kalam_end_local"`
+		Panchak            *bool    `json:"panchak"`
+		GandaMool          *bool    `json:"ganda_mool"`
+		Vinchudo           *bool    `json:"vinchudo"`
 		TithiNumber        int      `json:"tithi_number"`
 		TithiEndsLocal     string   `json:"tithi_ends_local"`
 		NakshatraNumber    int      `json:"nakshatra_number"`
@@ -52,6 +67,8 @@ type drikFixture struct {
 		MoonriseSeconds int `json:"moonrise_seconds"`
 		MoonsetSeconds  int `json:"moonset_seconds"`
 		NishitaSeconds  int `json:"nishita_seconds"`
+		MuhurtaSeconds  int `json:"muhurta_seconds"`
+		YogaSeconds     int `json:"yoga_seconds"`
 		AngaEndSeconds  int `json:"anga_end_seconds"`
 		AngaNumberSlack int `json:"anga_number_slack"`
 	} `json:"tolerances"`
@@ -102,7 +119,7 @@ func loadDrikFixtures(t *testing.T) []drikFixture {
 
 func TestDrikFixturesLoad(t *testing.T) {
 	fs := loadDrikFixtures(t)
-	if len(fs) < 3 {
-		t.Fatalf("expected ≥3 fixtures (Delhi×2 + Kathmandu), got %d", len(fs))
+	if len(fs) < 4 {
+		t.Fatalf("expected ≥4 fixtures, got %d", len(fs))
 	}
 }

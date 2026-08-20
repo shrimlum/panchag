@@ -16,10 +16,11 @@ For each fixture city/date we assert (when `expect` fields are set):
 | Chandramasa | `lunar_month` amanta + `purnimanta_*` labels |
 | Adhika | `lunar_month.adhika` |
 | Saura month / sankranti day | `solar_month` |
-| Nishita + core muhurtas | `muhurtas` |
+| Nishita + core muhurtas | `muhurtas` (Brahma, Vijaya, Godhuli, Sandhya, Dur Muhurtam, …) |
+| Day yogas / flags | `yogas` (Sarvartha Siddhi, Ravi Yoga, Amrit Kalam), `day_flags` (Panchak, Ganda Mool, Vinchudo) |
 | Festival Gregorian day | `festival.Service` (Udaya / puurvaviddha) |
 
-**Intentional omissions (not Phase B failures):** full Smarta–Vaishnava multi-kaala trees; hora table; BPS shadbala; ethnic calendars.
+**Intentional omissions (not Phase B failures):** full Smarta–Vaishnava multi-kaala trees; Udaya Lagna / Panchaka Rahita tables; BPS shadbala; ethnic calendars. Hora is on `/v1/muhurta/daily` only.
 
 ## Format
 

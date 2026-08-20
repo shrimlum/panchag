@@ -1,0 +1,47 @@
+{
+  "id": "chicago_2026-08-20",
+  "source": "Drik Panchang day page Chicago geoname 4887398, 2026-08-20",
+  "captured_at": "2026-08-20",
+  "location": {
+    "name": "Chicago, IL, United States",
+    "lat": 41.8781,
+    "lon": -87.6298,
+    "tz": "America/Chicago",
+    "alt": 0
+  },
+  "date": "2026-08-20",
+  "ayanamsa": "lahiri",
+  "expect": {
+    "sunrise_local": "06:04:00",
+    "sunset_local": "19:43:00",
+    "tithi_number": 8,
+    "nakshatra_number": 17,
+    "yoga_number": 26,
+    "vara_english": "Thursday",
+    "brahma_start_local": "04:42:00",
+    "brahma_end_local": "05:23:00",
+    "abhijit_start_local": "12:26:00",
+    "abhijit_end_local": "13:21:00",
+    "vijaya_start_local": "15:10:00",
+    "vijaya_end_local": "16:05:00",
+    "nishita_start_local": "00:33:00",
+    "nishita_end_local": "01:15:00",
+    "dur_muhurtam_start_local": "10:37:00",
+    "dur_muhurtam_end_local": "11:32:00",
+    "sarvartha_siddhi_start_local": "06:04:00",
+    "sarvartha_siddhi_end_local": "01:23:00",
+    "amrit_kalam_start_local": "13:47:00",
+    "amrit_kalam_end_local": "15:34:00",
+    "panchak": false,
+    "ganda_mool": false,
+    "vinchudo": true
+  },
+  "tolerances": {
+    "sunrise_seconds": 90,
+    "sunset_seconds": 90,
+    "muhurta_seconds": 120,
+    "yoga_seconds": 180,
+    "anga_number_slack": 0
+  },
+  "notes": "Phase muhurta+yoga parity. Nishita end is next civil day 01:15. Sarvartha ends 01:23 next day. Times from Drik with ±90–120s SE tolerance."
+}

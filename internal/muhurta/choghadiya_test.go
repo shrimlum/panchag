@@ -27,6 +27,15 @@ func TestChoghadiyaAndHora(t *testing.T) {
 	if dayCount != 8 {
 		t.Fatalf("day slots=%d", dayCount)
 	}
+	if !ch[6].KaalVela {
+		t.Fatal("expected kaal_vela on day index 6")
+	}
+	if !ch[7].VaarVela {
+		t.Fatal("expected vaar_vela on day index 7")
+	}
+	if !ch[8+4].KaalRatri {
+		t.Fatal("expected kaal_ratri on night index 4")
+	}
 	h := muhurta.Hora(sr, ss, ns, time.Wednesday)
 	if len(h) != 24 {
 		t.Fatalf("hora len=%d", len(h))

@@ -4,17 +4,18 @@ import "time"
 
 // HoraSlot is one planetary hour (hora).
 type HoraSlot struct {
-	Index  int       `json:"index"` // 1–24 from sunrise
-	Lord   string    `json:"lord"`
-	Start  time.Time `json:"start_time"`
-	End    time.Time `json:"end_time"`
-	DayHora bool     `json:"day_hora"` // true if within sunrise–sunset
+	Index      int       `json:"index"` // 1–24 from sunrise
+	Lord       string    `json:"lord"`
+	Start      time.Time `json:"start_time"`
+	End        time.Time `json:"end_time"`
+	StartLocal string    `json:"start_local,omitempty"`
+	EndLocal   string    `json:"end_local,omitempty"`
+	DayHora    bool      `json:"day_hora"`
 }
 
-// Planetary hour lords cycle (Chaldean order).
+// Chaldean order of planetary hour lords.
 var horaLords = []string{"Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"}
 
-// Weekday → first day-hora lord (classical).
 var dayLord = map[time.Weekday]string{
 	time.Sunday:    "Sun",
 	time.Monday:    "Moon",

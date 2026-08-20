@@ -21,12 +21,16 @@ type ChoghadiyaSlot struct {
 	Kind         ChoghadiyaKind `json:"kind"`
 	Start        time.Time      `json:"start_time"`
 	End          time.Time      `json:"end_time"`
+	StartLocal   string         `json:"start_local,omitempty"`
+	EndLocal     string         `json:"end_local,omitempty"`
 	Daytime      bool           `json:"daytime"`
 	Inauspicious bool           `json:"inauspicious"`
 	Auspicious   bool           `json:"auspicious"`
+	VaarVela     bool           `json:"vaar_vela,omitempty"`
+	KaalVela     bool           `json:"kaal_vela,omitempty"`
+	KaalRatri    bool           `json:"kaal_ratri,omitempty"`
 }
 
-// Day choghadiya sequences by weekday (8 slots from sunrise).
 var dayChoghadiyaSeq = map[time.Weekday][8]ChoghadiyaKind{
 	time.Sunday:    {ChoghadiyaUdveg, ChoghadiyaChal, ChoghadiyaLabh, ChoghadiyaAmrit, ChoghadiyaKaal, ChoghadiyaShubh, ChoghadiyaRog, ChoghadiyaUdveg},
 	time.Monday:    {ChoghadiyaAmrit, ChoghadiyaKaal, ChoghadiyaShubh, ChoghadiyaRog, ChoghadiyaUdveg, ChoghadiyaChal, ChoghadiyaLabh, ChoghadiyaAmrit},
@@ -37,7 +41,6 @@ var dayChoghadiyaSeq = map[time.Weekday][8]ChoghadiyaKind{
 	time.Saturday:  {ChoghadiyaKaal, ChoghadiyaShubh, ChoghadiyaRog, ChoghadiyaUdveg, ChoghadiyaChal, ChoghadiyaLabh, ChoghadiyaAmrit, ChoghadiyaKaal},
 }
 
-// Night choghadiya sequences by weekday (8 slots from sunset).
 var nightChoghadiyaSeq = map[time.Weekday][8]ChoghadiyaKind{
 	time.Sunday:    {ChoghadiyaShubh, ChoghadiyaAmrit, ChoghadiyaChal, ChoghadiyaRog, ChoghadiyaKaal, ChoghadiyaLabh, ChoghadiyaUdveg, ChoghadiyaShubh},
 	time.Monday:    {ChoghadiyaChal, ChoghadiyaRog, ChoghadiyaKaal, ChoghadiyaLabh, ChoghadiyaUdveg, ChoghadiyaShubh, ChoghadiyaAmrit, ChoghadiyaChal},
@@ -54,8 +57,8 @@ func choghadiyaFlags(k ChoghadiyaKind) (auspicious, inauspicious bool) {
 		return true, false
 	case ChoghadiyaUdveg, ChoghadiyaKaal, ChoghadiyaRog:
 		return false, true
-	default: // Chal — neutral/movable
-		return false, false
+	default:
+		return false, false // Chal — neutral
 	}
 }
 
@@ -68,10 +71,12 @@ func Choghadiya(sunrise, sunset, nextSunrise time.Time, weekday time.Weekday) []
 	for i, iv := range dayParts {
 		k := daySeq[i]
 		aus, inaus := choghadiyaFlags(k)
-		out = append(out, ChoghadiyaSlot{
+		slot := ChoghadiyaSlot{
 			Name: string(k), Kind: k, Start: iv.Start, End: iv.End,
 			Daytime: true, Auspicious: aus, Inauspicious: inaus,
-		})
+			KaalVela: i == 6, VaarVela: i == 7,
+		}
+		out = append(out, slot)
 	}
 	nightSeq := nightChoghadiyaSeq[weekday]
 	for i, iv := range nightParts {
@@ -80,6 +85,7 @@ func Choghadiya(sunrise, sunset, nextSunrise time.Time, weekday time.Weekday) []
 		out = append(out, ChoghadiyaSlot{
 			Name: string(k), Kind: k, Start: iv.Start, End: iv.End,
 			Daytime: false, Auspicious: aus, Inauspicious: inaus,
+			KaalRatri: i == 4,
 		})
 	}
 	return out
