@@ -8,14 +8,16 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris"
 )
 
-// DailyBundle is core muhurtas plus day yogas for one sunrise panchang day.
+// DailyBundle is core muhurtas plus day yogas and extended tables for one sunrise day.
 type DailyBundle struct {
-	Core     []Window
-	Yogas    []YogaWindow
-	DayFlags []DayFlag
+	Core           []Window
+	Yogas          []YogaWindow
+	DayFlags       []DayFlag
+	UdayaLagna     []LagnaWindow
+	PanchakaRahita []PanchakaRahitaWindow
 }
 
-// ComputeDailyBundle runs Core + DayYogas for a sunrise day.
+// ComputeDailyBundle runs Core + DayYogas + Udaya Lagna + Panchaka Rahita.
 func ComputeDailyBundle(
 	ctx context.Context,
 	eph ephemeris.Ephemeris,
@@ -29,5 +31,15 @@ func ComputeDailyBundle(
 	if err != nil {
 		return DailyBundle{}, err
 	}
-	return DailyBundle{Core: core, Yogas: yogas, DayFlags: flags}, nil
+	lagna, err := UdayaLagna(ctx, eph, loc, sunrise, nextSunrise, aya, 2*time.Minute)
+	if err != nil {
+		return DailyBundle{}, err
+	}
+	return DailyBundle{
+		Core:           core,
+		Yogas:          yogas,
+		DayFlags:       flags,
+		UdayaLagna:     lagna,
+		PanchakaRahita: PanchakaRahita(sunrise, sunset, weekday),
+	}, nil
 }

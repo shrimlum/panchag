@@ -19,7 +19,9 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 | `GET` | `/v1/panchang/daily` | Daily panchang (`lat`, `lon`, `tz`, `date`) |
 | `GET` | `/v1/festivals` | Festivals for a day |
 | `GET` | `/v1/festivals/month` | Month calendar with festivals |
-| `GET` | `/v1/muhurta/daily` | Core muhurtas, Choghadiya (+ vela flags), Hora, day yogas / flags |
+| `GET` | `/v1/muhurta/daily` | Core muhurtas, Choghadiya (+ vela flags), Hora, day yogas / flags, Udaya Lagna, Panchaka Rahita |
+| `GET` | `/v1/muhurta/for` | Ranked auspicious windows for a purpose (`purpose=buy_home\|…`) |
+| `GET` | `/v1/muhurta/purposes` | List supported electional purposes and required params |
 | `GET` | `/v1/events` | Planetary ingress / stations / sankranti (`from`, `to`) |
 | `GET` | `/v1/sankranti` | Next nirayana Sun sankranti |
 | `GET` | `/v1/calendar/ad-to-bs` | Gregorian → Bikram Sambat |
@@ -49,12 +51,44 @@ Query: `lat`, `lon`, `tz`, `date` (optional `ayanamsa`).
 | `core` | Rahu/Yamaganda/Gulika, Brahma (14th night muhurta), Pratah/Sayahna Sandhya, Abhijit, Vijaya, Dur Muhurtam, Godhuli, Nishita — each with `start_time`/`end_time` plus rounded `start_local`/`end_local` |
 | `choghadiya` | 8 day + 8 night slots; optional `vaar_vela`, `kaal_vela`, `kaal_ratri`; includes `*_local` |
 | `hora` | 24 planetary hours from sunrise; includes `*_local` |
-| `yogas` | Timed windows: Sarvartha Siddhi, Ravi Yoga, Amrit Kalam; includes `*_local` |
+| `yogas` | Timed windows: Sarvartha Siddhi, Ravi Yoga, Amrit Kalam, timed Ganda Mool; includes `*_local` |
 | `day_flags` | Panchak, Ganda Mool, Vinchudo (`active` bool) |
+| `udaya_lagna` | Rising-sign spans sunrise→next sunrise |
+| `panchaka_rahita` | Weekday rahita daytime slots (8-part table) |
+| `tarabalam` / `chandrabalam` | Optional when `birth_nakshatra` / `birth_rashi` query params set |
+
+### Muhurta for purpose (`GET /v1/muhurta/for`)
+
+Nepali Choghadiya-centric electional scoring for activities.
+
+Query: `lat`, `lon`, `tz`, `date`, **`purpose`** (required), optional `birth_nakshatra` (1–27), `birth_rashi` (1–12), **`birth_date`** (`YYYY-MM-DD`, required for `namkaran`), `ayanamsa`.
+
+Discover purpose IDs via `GET /v1/muhurta/purposes` (see [`data/electional/purposes.tsv`](../data/electional/purposes.tsv) for the full catalog). Notable gated purposes:
+
+- **`marriage` / `engagement`** — calendar gates (forbidden lunar months, tithis, adhika; marriage also rejects Panchak)
+- **`namkaran`** — requires `birth_date`; only life days **11 or 12** (birth day = day 1 in `tz`)
+- **`medical`** — tagged `cultural_optional` (soft flag; scoring unchanged)
+
+Response fields:
+
+| Field | Meaning |
+|-------|---------|
+| `eligible` | Whether calendar gates passed for this civil date |
+| `gate_reasons` | Why the day was rejected (when `eligible` is false) |
+| `tags` | Purpose metadata (e.g. `cultural_optional`) |
+| `life_day` | Computed life day when `birth_date` is provided |
+| `expected_dates` | Suggested civil dates for allowed life days (Namkaran helper) |
+| `windows` | Ranked intervals with `score`, `matched_rules`, choghadiya/hora/lagna context |
+
+Scoring prefers Amrit/Shubh/Labh, subtracts Rahu/Yamaganda/Gulika/Dur and velas, boosts Abhijit/Vijaya/Amrit Kalam/etc., optional Tara filter.
+
+### Muhurta purposes (`GET /v1/muhurta/purposes`)
+
+Returns `{ "purposes": [{ "id", "name_en", "tags", "required_params", "description" }, …] }` for client discovery.
 
 Minute clocks use **round-to-nearest** (≥30s up), not truncation — so `19:42:58` displays as `7:43 PM`.
 
-`/v1/panchang/daily` mirrors the same muhurta/yoga fields as `muhurtas`, `yogas`, and `day_flags`.
+`/v1/panchang/daily` mirrors core muhurta/yoga fields as `muhurtas`, `yogas`, and `day_flags`.
 
 ### Kundali / birth body example
 

@@ -504,3 +504,95 @@ func TestPuurvaviddhaVriddhiFirstDayOnly(t *testing.T) {
 		t.Fatalf("auto vriddhi mixed got %+v %+v %+v", mixed[0], mixed[1], mixed[2])
 	}
 }
+
+func matchIDs(m []festival.Match) map[string]bool {
+	out := map[string]bool{}
+	for _, x := range m {
+		out[x.ID] = true
+	}
+	return out
+}
+
+func TestHariyaliVsHaritalika(t *testing.T) {
+	col := loadCatalog(t)
+	shravana := col.MatchDay(festival.DayAngas{LunarMonth: 5, TithiNumber: 3})
+	ids := matchIDs(shravana)
+	if !ids["hariyali-teej"] {
+		t.Fatalf("Shravana Tritiya missing hariyali-teej: %+v", shravana)
+	}
+	if ids["haritalika-teej"] {
+		t.Fatalf("Haritalika must not match Shravana: %+v", shravana)
+	}
+	bhadra := col.MatchDay(festival.DayAngas{LunarMonth: 6, TithiNumber: 3})
+	ids = matchIDs(bhadra)
+	if !ids["haritalika-teej"] {
+		t.Fatalf("Bhadrapada Tritiya missing haritalika-teej: %+v", bhadra)
+	}
+	if ids["hariyali-teej"] {
+		t.Fatalf("Hariyali must not match Bhadrapada: %+v", bhadra)
+	}
+}
+
+func TestGovardhanAliases(t *testing.T) {
+	col := loadCatalog(t)
+	m := col.MatchDay(festival.DayAngas{LunarMonth: 8, TithiNumber: 1})
+	ids := matchIDs(m)
+	for _, id := range []string{"govardhan-puja", "goru-tihar", "mha-puja"} {
+		if !ids[id] {
+			t.Fatalf("Kartika Shukla Pratipada missing %s: %+v", id, m)
+		}
+	}
+}
+
+func TestFulpatiAndMahaSaptami(t *testing.T) {
+	col := loadCatalog(t)
+	m := col.MatchDay(festival.DayAngas{LunarMonth: 7, TithiNumber: 7})
+	ids := matchIDs(m)
+	if !ids["fulpati"] || !ids["maha-saptami"] {
+		t.Fatalf("Ashwin Shukla Saptami want fulpati+maha-saptami: %+v", m)
+	}
+}
+
+func TestSauneAndMaghSombar(t *testing.T) {
+	col := loadCatalog(t)
+	// Monday = WeekdayIndex 1 (anga_number 2)
+	sauneMon := col.MatchDay(festival.DayAngas{SolarMonth: 4, WeekdayIndex: 1})
+	if !matchIDs(sauneMon)["saune-sombar"] {
+		t.Fatalf("Saun Monday missing saune-sombar: %+v", sauneMon)
+	}
+	sauneTue := col.MatchDay(festival.DayAngas{SolarMonth: 4, WeekdayIndex: 2})
+	if matchIDs(sauneTue)["saune-sombar"] {
+		t.Fatalf("Saun Tuesday must not match saune-sombar: %+v", sauneTue)
+	}
+	bhadraMon := col.MatchDay(festival.DayAngas{SolarMonth: 5, WeekdayIndex: 1})
+	if matchIDs(bhadraMon)["saune-sombar"] {
+		t.Fatalf("Bhadra Monday must not match saune-sombar: %+v", bhadraMon)
+	}
+	maghMon := col.MatchDay(festival.DayAngas{SolarMonth: 10, WeekdayIndex: 1})
+	if !matchIDs(maghMon)["magh-sombar"] {
+		t.Fatalf("Magh Monday missing magh-sombar: %+v", maghMon)
+	}
+	poushMon := col.MatchDay(festival.DayAngas{SolarMonth: 9, WeekdayIndex: 1})
+	if matchIDs(poushMon)["magh-sombar"] {
+		t.Fatalf("Poush Monday must not match magh-sombar: %+v", poushMon)
+	}
+}
+
+func TestBatchABCatalogIDsPresent(t *testing.T) {
+	col := loadCatalog(t)
+	want := []string{
+		"hariyali-teej", "balachaturdashi", "yomari-punhi", "gita-jayanti",
+		"sithinakha", "gathamuga", "gunla-arambha", "maha-saptami",
+		"goru-tihar", "mha-puja", "dhanteras", "naraka-chaturdashi", "shree-panchami",
+		"saune-sombar", "magh-sombar",
+	}
+	have := map[string]bool{}
+	for _, r := range col.Rules {
+		have[r.ID] = true
+	}
+	for _, id := range want {
+		if !have[id] {
+			t.Fatalf("catalog missing id %s (rules=%d)", id, len(col.Rules))
+		}
+	}
+}

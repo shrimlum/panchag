@@ -8,6 +8,7 @@ import (
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/cache"
 	"github.com/shrimlum/panchang/internal/eclipse"
+	"github.com/shrimlum/panchang/internal/electional"
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/festival"
 	"github.com/shrimlum/panchang/internal/kundali"
@@ -23,8 +24,9 @@ import (
 type Deps struct {
 	Panchang  *panchang.Service
 	Festival  *festival.Service
-	Muhurta   *muhurta.Service
-	Planets   *planets.Service
+	Muhurta    *muhurta.Service
+	Electional *electional.Service
+	Planets    *planets.Service
 	Sankranti *sankranti.Service
 	BS        *bs.Service
 	Eclipse   *eclipse.Service
@@ -61,6 +63,8 @@ func NewServer(d Deps) *Server {
 	s.Mux.HandleFunc("GET /v1/festivals", s.handleFestivalsDay)
 	s.Mux.HandleFunc("GET /v1/festivals/month", s.handleFestivalsMonth)
 	s.Mux.HandleFunc("GET /v1/muhurta/daily", s.handleMuhurtaDaily)
+	s.Mux.HandleFunc("GET /v1/muhurta/for", s.handleMuhurtaFor)
+	s.Mux.HandleFunc("GET /v1/muhurta/purposes", s.handleMuhurtaPurposes)
 	s.Mux.HandleFunc("GET /v1/events", s.handleEvents)
 	s.Mux.HandleFunc("GET /v1/sankranti", s.handleSankranti)
 	s.Mux.HandleFunc("GET /v1/calendar/ad-to-bs", s.handleAdToBS)

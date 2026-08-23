@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/shrimlum/panchang/internal/domain"
@@ -71,6 +72,25 @@ func parseLocQuery(r *http.Request) (locQuery, error) {
 		Date:     date,
 		Ayanamsa: aya,
 	}, nil
+}
+
+func parseBirthAngaQuery(r *http.Request) (nak, rashi int) {
+	q := r.URL.Query()
+	nak, _ = strconv.Atoi(q.Get("birth_nakshatra"))
+	rashi, _ = strconv.Atoi(q.Get("birth_rashi"))
+	return nak, rashi
+}
+
+func parseBirthDateQuery(r *http.Request) (time.Time, error) {
+	s := strings.TrimSpace(r.URL.Query().Get("birth_date"))
+	if s == "" {
+		return time.Time{}, nil
+	}
+	t, err := time.Parse("2006-01-02", s)
+	if err != nil {
+		return time.Time{}, errString("birth_date must be YYYY-MM-DD")
+	}
+	return t, nil
 }
 
 // parseGregorianYearMonth reads year and month=1..12 from the query string.

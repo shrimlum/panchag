@@ -31,19 +31,20 @@ func testServerOpts(t *testing.T, opts api.Options) *api.Server {
 	srv := testServer(t)
 	// Rebuild with same deps but custom options (NewServer copies Opts from Deps).
 	return api.NewServer(api.Deps{
-		Panchang:  srv.Deps.Panchang,
-		Festival:  srv.Deps.Festival,
-		Muhurta:   srv.Deps.Muhurta,
-		Planets:   srv.Deps.Planets,
-		Sankranti: srv.Deps.Sankranti,
-		BS:        srv.Deps.BS,
-		Eclipse:   srv.Deps.Eclipse,
-		Kundali:   srv.Deps.Kundali,
-		Places:    srv.Deps.Places,
-		Shadbala:  srv.Deps.Shadbala,
-		Eph:       srv.Deps.Eph,
-		Cache:     srv.Deps.Cache,
-		Opts:      opts,
+		Panchang:   srv.Deps.Panchang,
+		Festival:   srv.Deps.Festival,
+		Muhurta:    srv.Deps.Muhurta,
+		Electional: srv.Deps.Electional,
+		Planets:    srv.Deps.Planets,
+		Sankranti:  srv.Deps.Sankranti,
+		BS:         srv.Deps.BS,
+		Eclipse:    srv.Deps.Eclipse,
+		Kundali:    srv.Deps.Kundali,
+		Places:     srv.Deps.Places,
+		Shadbala:   srv.Deps.Shadbala,
+		Eph:        srv.Deps.Eph,
+		Cache:      srv.Deps.Cache,
+		Opts:       opts,
 	})
 }
 
@@ -101,7 +102,7 @@ func TestHandlerMaxInflight(t *testing.T) {
 	base := testServer(t)
 	srv := api.NewServer(api.Deps{
 		Panchang: base.Deps.Panchang, Festival: base.Deps.Festival,
-		Muhurta: base.Deps.Muhurta, Planets: base.Deps.Planets,
+		Muhurta: base.Deps.Muhurta, Electional: base.Deps.Electional, Planets: base.Deps.Planets,
 		Sankranti: base.Deps.Sankranti, BS: base.Deps.BS,
 		Eclipse: base.Deps.Eclipse, Kundali: base.Deps.Kundali,
 		Shadbala: base.Deps.Shadbala, Eph: base.Deps.Eph,

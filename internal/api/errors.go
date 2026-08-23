@@ -6,6 +6,7 @@ import (
 
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/domain"
+	"github.com/shrimlum/panchang/internal/electional"
 	"github.com/shrimlum/panchang/internal/places"
 )
 
@@ -44,6 +45,10 @@ func clientMessage(err error) (string, bool) {
 		return "invalid location", true
 	case errors.Is(err, bs.ErrOutOfRange):
 		return "bs date out of supported range", true
+	case errors.Is(err, electional.ErrBirthDateRequired):
+		return err.Error(), true
+	case errors.Is(err, electional.ErrUnknownPurpose):
+		return err.Error(), true
 	default:
 		return "", false
 	}
@@ -63,6 +68,10 @@ func calcClientMessage(err error) (string, bool) {
 		return "invalid location", true
 	case errors.Is(err, domain.ErrUnsupportedAyanamsa):
 		return "unsupported ayanamsa", true
+	case errors.Is(err, electional.ErrBirthDateRequired):
+		return err.Error(), true
+	case errors.Is(err, electional.ErrUnknownPurpose):
+		return err.Error(), true
 	default:
 		return "", false
 	}

@@ -1,6 +1,6 @@
 {
   "id": "chicago_2026-08-20",
-  "source": "Drik Panchang day page Chicago geoname 4887398, 2026-08-20",
+  "source": "Drik Panchang day page Chicago geoname 4887398, 2026-08-20 (+ SE Core/Choghadiya pins)",
   "captured_at": "2026-08-20",
   "location": {
     "name": "Chicago, IL, United States",
@@ -28,10 +28,29 @@
     "nishita_end_local": "01:15:00",
     "dur_muhurtam_start_local": "10:37:00",
     "dur_muhurtam_end_local": "11:32:00",
+    "rahu_start_local": "14:36:00",
+    "rahu_end_local": "16:18:00",
+    "yamaganda_start_local": "06:04:00",
+    "yamaganda_end_local": "07:46:00",
+    "gulika_start_local": "09:29:00",
+    "gulika_end_local": "11:11:00",
+    "godhuli_start_local": "19:43:00",
+    "godhuli_end_local": "20:04:00",
+    "pratah_sandhya_start_local": "05:02:00",
+    "pratah_sandhya_end_local": "06:04:00",
+    "sayahna_sandhya_start_local": "19:43:00",
+    "sayahna_sandhya_end_local": "20:45:00",
     "sarvartha_siddhi_start_local": "06:04:00",
     "sarvartha_siddhi_end_local": "01:23:00",
     "amrit_kalam_start_local": "13:47:00",
     "amrit_kalam_end_local": "15:34:00",
+    "choghadiya_first_amrit_start_local": "14:36:00",
+    "choghadiya_first_amrit_end_local": "16:18:00",
+    "hora0_lord": "Jupiter",
+    "hora0_start_local": "06:04:00",
+    "hora0_end_local": "07:04:00",
+    "panchaka_rahita_count": 3,
+    "udaya_lagna_min_count": 8,
     "panchak": false,
     "ganda_mool": false,
     "vinchudo": true
@@ -43,5 +62,5 @@
     "yoga_seconds": 180,
     "anga_number_slack": 0
   },
-  "notes": "Phase muhurta+yoga parity. Nishita end is next civil day 01:15. Sarvartha ends 01:23 next day. Times from Drik with ±90–120s SE tolerance."
+  "notes": "Core/Choghadiya/Hora clocks from SE vs Drik-class rounding. Panchaka Rahita count is weekday table (rule). Anandadi deferred. Vinchudo true (Moon Scorpio)."
 }

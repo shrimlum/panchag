@@ -15,6 +15,7 @@ import (
 	"github.com/shrimlum/panchang/internal/auth"
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/eclipse"
+	"github.com/shrimlum/panchang/internal/electional"
 	"github.com/shrimlum/panchang/internal/ephemeris/fake"
 	"github.com/shrimlum/panchang/internal/festival"
 	"github.com/shrimlum/panchang/internal/kundali"
@@ -50,17 +51,23 @@ func testServerWithEph(t *testing.T, eph *fake.Ephemeris) *api.Server {
 	if err != nil {
 		t.Fatal(err)
 	}
+	electCat, err := electional.LoadTSV(filepath.Join(repoRoot, "data", "electional", "purposes.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	muhSvc := &muhurta.Service{Eph: eph}
 	return api.NewServer(api.Deps{
-		Panchang:  ps,
-		Festival:  &festival.Service{Rules: col, Panchang: ps},
-		Muhurta:   &muhurta.Service{Eph: eph},
-		Planets:   &planets.Service{Eph: eph, Sankranti: sk},
-		Sankranti: sk,
-		BS:        bsSvc,
-		Eclipse:   &eclipse.Service{Eph: eph},
-		Kundali:   &kundali.Service{Eph: eph},
-		Shadbala:  &shadbala.Service{Eph: eph},
-		Eph:       eph,
+		Panchang:   ps,
+		Festival:   &festival.Service{Rules: col, Panchang: ps},
+		Muhurta:    muhSvc,
+		Electional: &electional.Service{Daily: muhSvc, Panchang: ps, Catalog: electCat},
+		Planets:    &planets.Service{Eph: eph, Sankranti: sk},
+		Sankranti:  sk,
+		BS:         bsSvc,
+		Eclipse:    &eclipse.Service{Eph: eph},
+		Kundali:    &kundali.Service{Eph: eph},
+		Shadbala:   &shadbala.Service{Eph: eph},
+		Eph:        eph,
 		Places: &places.Service{
 			Geocoder: places.FakeGeocoder{Results: []places.Place{{
 				DisplayName: "New Delhi, India", Latitude: 28.6139, Longitude: 77.209,
@@ -207,6 +214,92 @@ func TestMuhurtaDaily(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("missing Nishita in core %+v", body.Core)
+	}
+}
+
+func TestMuhurtaFor(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/for?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05&purpose=buy_vehicle", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Purpose  string `json:"purpose"`
+		Eligible bool   `json:"eligible"`
+		Windows  []struct {
+			Score int `json:"score"`
+		} `json:"windows"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Purpose != "buy_vehicle" || !body.Eligible {
+		t.Fatalf("%+v", body)
+	}
+	_ = body.Windows
+}
+
+func TestMuhurtaForMedicalTag(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/for?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05&purpose=medical", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Tags []string `json:"tags"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.Tags) != 1 || body.Tags[0] != "cultural_optional" {
+		t.Fatalf("tags=%v", body.Tags)
+	}
+}
+
+func TestMuhurtaForNamkaranRequiresBirthDate(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/for?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-11&purpose=namkaran", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 400 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+}
+
+func TestMuhurtaPurposes(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet, "/v1/muhurta/purposes", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Purposes []struct {
+			ID string `json:"id"`
+		} `json:"purposes"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.Purposes) < 25 {
+		t.Fatalf("purposes=%d", len(body.Purposes))
+	}
+	found := false
+	for _, p := range body.Purposes {
+		if p.ID == "namkaran" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("missing namkaran")
 	}
 }
 

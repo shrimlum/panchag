@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/shrimlum/panchang/internal/cache"
 	"github.com/shrimlum/panchang/internal/config"
 	"github.com/shrimlum/panchang/internal/eclipse"
+	"github.com/shrimlum/panchang/internal/electional"
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/ephemeris/fake"
 	"github.com/shrimlum/panchang/internal/ephemeris/swe"
@@ -77,6 +79,13 @@ func main() {
 		log.Error("festivals", "err", err.Error())
 		os.Exit(1)
 	}
+	muhurtaSvc := &muhurta.Service{Eph: eph}
+	electCat, err := openElectional(cfg)
+	if err != nil {
+		log.Error("electional", "err", err.Error())
+		os.Exit(1)
+	}
+	electSvc := &electional.Service{Daily: muhurtaSvc, Panchang: panchangSvc, Catalog: electCat}
 	placesSvc, err := openPlaces(cfg)
 	if err != nil {
 		log.Error("places", "err", err.Error())
@@ -113,18 +122,19 @@ func main() {
 	}
 
 	srv := api.NewServer(api.Deps{
-		Panchang:  panchangSvc,
-		Festival:  festSvc,
-		Muhurta:   &muhurta.Service{Eph: eph},
-		Planets:   &planets.Service{Eph: eph, Sankranti: sk},
-		Sankranti: sk,
-		BS:        bsSvc,
-		Eclipse:   &eclipse.Service{Eph: eph},
-		Kundali:   &kundali.Service{Eph: eph},
-		Places:    placesSvc,
-		Shadbala:  &shadbala.Service{Eph: eph},
-		Eph:       eph,
-		Cache:     openCache(cfg),
+		Panchang:   panchangSvc,
+		Festival:   festSvc,
+		Muhurta:    muhurtaSvc,
+		Electional: electSvc,
+		Planets:    &planets.Service{Eph: eph, Sankranti: sk},
+		Sankranti:  sk,
+		BS:         bsSvc,
+		Eclipse:    &eclipse.Service{Eph: eph},
+		Kundali:    &kundali.Service{Eph: eph},
+		Places:     placesSvc,
+		Shadbala:   &shadbala.Service{Eph: eph},
+		Eph:        eph,
+		Cache:      openCache(cfg),
 		Opts: api.Options{
 			MaxBodyBytes:   cfg.MaxBodyBytes,
 			MaxInflight:    cfg.MaxInflight,
@@ -200,6 +210,18 @@ func openFestival(cfg config.Config, p *panchang.Service) (*festival.Service, er
 		return nil, err
 	}
 	return &festival.Service{Rules: col, Panchang: p}, nil
+}
+
+func openElectional(_ config.Config) (*electional.Catalog, error) {
+	path := os.Getenv("ELECTIONAL_RULES")
+	if path == "" {
+		dir := os.Getenv("ELECTIONAL_RULES_DIR")
+		if dir == "" {
+			dir = "data/electional"
+		}
+		path = filepath.Join(dir, "purposes.tsv")
+	}
+	return electional.LoadTSV(path)
 }
 
 func openEphemeris(cfg config.Config) (ephemeris.Ephemeris, string, error) {

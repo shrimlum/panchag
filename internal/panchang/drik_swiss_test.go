@@ -14,6 +14,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/ephemeris/swe"
 	"github.com/shrimlum/panchang/internal/festival"
+	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
 )
 
@@ -30,6 +31,7 @@ func TestDrikGoldenSwiss(t *testing.T) {
 	}
 	defer eph.Close()
 	svc := &panchang.Service{Eph: eph}
+	muhSvc := &muhurta.Service{Eph: eph}
 	festCol := loadFestivalCatalog(t)
 	festSvc := &festival.Service{Rules: festCol, Panchang: svc}
 
@@ -203,6 +205,94 @@ func TestDrikGoldenSwiss(t *testing.T) {
 			assertMuhurtaClock("Abhijit", f.Expect.AbhijitStartLocal, f.Expect.AbhijitEndLocal)
 			assertMuhurtaClock("Vijaya Muhurta", f.Expect.VijayaStartLocal, f.Expect.VijayaEndLocal)
 			assertMuhurtaClock("Dur Muhurtam", f.Expect.DurMuhurtamStart, f.Expect.DurMuhurtamEnd)
+			assertMuhurtaClock("Rahu Kalam", f.Expect.RahuStartLocal, f.Expect.RahuEndLocal)
+			assertMuhurtaClock("Yamaganda", f.Expect.YamagandaStart, f.Expect.YamagandaEnd)
+			assertMuhurtaClock("Gulika", f.Expect.GulikaStartLocal, f.Expect.GulikaEndLocal)
+			assertMuhurtaClock("Godhuli Muhurta", f.Expect.GodhuliStartLocal, f.Expect.GodhuliEndLocal)
+			assertMuhurtaClock("Pratah Sandhya", f.Expect.PratahStartLocal, f.Expect.PratahEndLocal)
+			assertMuhurtaClock("Sayahna Sandhya", f.Expect.SayahnaStartLocal, f.Expect.SayahnaEndLocal)
+
+			needMuhurtaSvc := f.Expect.ChogAmritStart != "" || f.Expect.Hora0Lord != "" ||
+				f.Expect.PanchakaRahitaCount > 0 || f.Expect.UdayaLagnaMinCount > 0 ||
+				f.Expect.GandaMoolStartLocal != ""
+			var muhRes *muhurta.DailyResult
+			if needMuhurtaSvc {
+				var err error
+				muhRes, err = muhSvc.Daily(context.Background(), muhurta.DailyRequest{
+					Location: loc, Date: date, Ayanamsa: aya,
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if muhRes != nil {
+				if f.Expect.ChogAmritStart != "" || f.Expect.ChogAmritEnd != "" {
+					var hit bool
+					for _, c := range muhRes.Choghadiya {
+						if c.Daytime && c.Kind == muhurta.ChoghadiyaAmrit {
+							if f.Expect.ChogAmritStart != "" {
+								if d := localClockDiff(t, c.Start, f.Location.Tz, f.Expect.ChogAmritStart); d > muhTol {
+									t.Errorf("choghadiya amrit start delta %v", d)
+								}
+							}
+							if f.Expect.ChogAmritEnd != "" {
+								if d := localClockDiff(t, c.End, f.Location.Tz, f.Expect.ChogAmritEnd); d > muhTol {
+									t.Errorf("choghadiya amrit end delta %v", d)
+								}
+							}
+							hit = true
+							break
+						}
+					}
+					if !hit {
+						t.Errorf("missing daytime Amrit choghadiya")
+					}
+				}
+				if f.Expect.Hora0Lord != "" && len(muhRes.Hora) > 0 {
+					if muhRes.Hora[0].Lord != f.Expect.Hora0Lord {
+						t.Errorf("hora0 lord got %q want %q", muhRes.Hora[0].Lord, f.Expect.Hora0Lord)
+					}
+					if f.Expect.Hora0StartLocal != "" {
+						if d := localClockDiff(t, muhRes.Hora[0].Start, f.Location.Tz, f.Expect.Hora0StartLocal); d > muhTol {
+							t.Errorf("hora0 start delta %v", d)
+						}
+					}
+					if f.Expect.Hora0EndLocal != "" {
+						if d := localClockDiff(t, muhRes.Hora[0].End, f.Location.Tz, f.Expect.Hora0EndLocal); d > muhTol {
+							t.Errorf("hora0 end delta %v", d)
+						}
+					}
+				}
+				if f.Expect.PanchakaRahitaCount > 0 && len(muhRes.PanchakaRahita) != f.Expect.PanchakaRahitaCount {
+					t.Errorf("panchaka_rahita count got %d want %d", len(muhRes.PanchakaRahita), f.Expect.PanchakaRahitaCount)
+				}
+				if f.Expect.UdayaLagnaMinCount > 0 && len(muhRes.UdayaLagna) < f.Expect.UdayaLagnaMinCount {
+					t.Errorf("udaya_lagna count got %d want >=%d", len(muhRes.UdayaLagna), f.Expect.UdayaLagnaMinCount)
+				}
+				if f.Expect.GandaMoolStartLocal != "" || f.Expect.GandaMoolEndLocal != "" {
+					var y *struct{ Start, End time.Time }
+					for i := range muhRes.Yogas {
+						if muhRes.Yogas[i].Name == "Ganda Mool" {
+							y = &struct{ Start, End time.Time }{muhRes.Yogas[i].Start, muhRes.Yogas[i].End}
+							break
+						}
+					}
+					if y == nil {
+						t.Errorf("missing timed Ganda Mool")
+					} else {
+						if f.Expect.GandaMoolStartLocal != "" {
+							if d := localClockDiff(t, y.Start, f.Location.Tz, f.Expect.GandaMoolStartLocal); d > yogaTol {
+								t.Errorf("ganda mool start delta %v", d)
+							}
+						}
+						if f.Expect.GandaMoolEndLocal != "" {
+							if d := localClockDiff(t, y.End, f.Location.Tz, f.Expect.GandaMoolEndLocal); d > yogaTol {
+								t.Errorf("ganda mool end delta %v", d)
+							}
+						}
+					}
+				}
+			}
 
 			if f.Expect.SarvarthaStart != "" || f.Expect.SarvarthaEnd != "" {
 				var y *struct{ Start, End time.Time }

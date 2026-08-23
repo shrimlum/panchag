@@ -29,4 +29,12 @@ func AnnotateLocalClocks(res *DailyResult, loc *time.Location) {
 		res.Yogas[i].StartLocal = domain.FormatLocalClock12(res.Yogas[i].Start, loc)
 		res.Yogas[i].EndLocal = domain.FormatLocalClock12(res.Yogas[i].End, loc)
 	}
+	for i := range res.UdayaLagna {
+		res.UdayaLagna[i].StartLocal = domain.FormatLocalClock12(res.UdayaLagna[i].Start, loc)
+		res.UdayaLagna[i].EndLocal = domain.FormatLocalClock12(res.UdayaLagna[i].End, loc)
+	}
+	for i := range res.PanchakaRahita {
+		res.PanchakaRahita[i].StartLocal = domain.FormatLocalClock12(res.PanchakaRahita[i].Start, loc)
+		res.PanchakaRahita[i].EndLocal = domain.FormatLocalClock12(res.PanchakaRahita[i].End, loc)
+	}
 }

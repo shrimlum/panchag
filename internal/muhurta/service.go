@@ -16,24 +16,30 @@ type Service struct {
 
 // DailyRequest is input for muhurta calculation.
 type DailyRequest struct {
-	Location domain.Location
-	Date     time.Time
-	Ayanamsa ephemeris.Ayanamsa
+	Location       domain.Location
+	Date           time.Time
+	Ayanamsa       ephemeris.Ayanamsa
+	BirthNakshatra int // optional 1–27 for tarabalam
+	BirthRashi     int // optional 1–12 for chandrabalam
 }
 
-// DailyResult bundles core muhurtas, choghadiya, hora, and day yogas.
+// DailyResult bundles core muhurtas, choghadiya, hora, yogas, and extended tables.
 type DailyResult struct {
-	Date         string           `json:"date"`
-	Timezone     string           `json:"timezone"`
-	Sunrise      time.Time        `json:"sunrise"`
-	Sunset       time.Time        `json:"sunset"`
-	SunriseLocal string           `json:"sunrise_local,omitempty"`
-	SunsetLocal  string           `json:"sunset_local,omitempty"`
-	Core         []Window         `json:"core"`
-	Choghadiya   []ChoghadiyaSlot `json:"choghadiya"`
-	Hora         []HoraSlot       `json:"hora"`
-	Yogas        []YogaWindow     `json:"yogas"`
-	DayFlags     []DayFlag        `json:"day_flags"`
+	Date           string                 `json:"date"`
+	Timezone       string                 `json:"timezone"`
+	Sunrise        time.Time              `json:"sunrise"`
+	Sunset         time.Time              `json:"sunset"`
+	SunriseLocal   string                 `json:"sunrise_local,omitempty"`
+	SunsetLocal    string                 `json:"sunset_local,omitempty"`
+	Core           []Window               `json:"core"`
+	Choghadiya     []ChoghadiyaSlot       `json:"choghadiya"`
+	Hora           []HoraSlot             `json:"hora"`
+	Yogas          []YogaWindow           `json:"yogas"`
+	DayFlags       []DayFlag              `json:"day_flags"`
+	UdayaLagna     []LagnaWindow          `json:"udaya_lagna,omitempty"`
+	PanchakaRahita []PanchakaRahitaWindow `json:"panchaka_rahita,omitempty"`
+	Tarabalam      *TaraResult            `json:"tarabalam,omitempty"`
+	Chandrabalam   *ChandraBalamResult    `json:"chandrabalam,omitempty"`
 }
 
 // Daily returns muhurta tables for a civil date.
@@ -99,16 +105,37 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	}
 
 	res := &DailyResult{
-		Date:       fmt.Sprintf("%04d-%02d-%02d", y, m, d),
-		Timezone:   tz,
-		Sunrise:    sunrise,
-		Sunset:     sunset,
-		Core:       bundle.Core,
-		Choghadiya: Choghadiya(sunrise, sunset, nextSunrise, wd),
-		Hora:       Hora(sunrise, sunset, nextSunrise, wd),
-		Yogas:      bundle.Yogas,
-		DayFlags:   bundle.DayFlags,
+		Date:           fmt.Sprintf("%04d-%02d-%02d", y, m, d),
+		Timezone:       tz,
+		Sunrise:        sunrise,
+		Sunset:         sunset,
+		Core:           bundle.Core,
+		Choghadiya:     Choghadiya(sunrise, sunset, nextSunrise, wd),
+		Hora:           Hora(sunrise, sunset, nextSunrise, wd),
+		Yogas:          bundle.Yogas,
+		DayFlags:       bundle.DayFlags,
+		UdayaLagna:     bundle.UdayaLagna,
+		PanchakaRahita: bundle.PanchakaRahita,
 	}
+
+	if req.BirthNakshatra > 0 || req.BirthRashi > 0 {
+		pos, err := s.Eph.Positions(ctx, sunriseJD, aya, []ephemeris.Body{ephemeris.Moon})
+		if err == nil && len(pos) > 0 {
+			if req.BirthNakshatra > 0 {
+				tr := NakshatraNumberFromLon(pos[0].Longitude)
+				if tara, err := Tarabalam(req.BirthNakshatra, tr); err == nil {
+					res.Tarabalam = &tara
+				}
+			}
+			if req.BirthRashi > 0 {
+				tr := RashiNumberFromLon(pos[0].Longitude)
+				if cb, err := Chandrabalam(req.BirthRashi, tr); err == nil {
+					res.Chandrabalam = &cb
+				}
+			}
+		}
+	}
+
 	AnnotateLocalClocks(res, locTZ)
 	return res, nil
 }

@@ -16,11 +16,15 @@ For each fixture city/date we assert (when `expect` fields are set):
 | Chandramasa | `lunar_month` amanta + `purnimanta_*` labels |
 | Adhika | `lunar_month.adhika` |
 | Saura month / sankranti day | `solar_month` |
-| Nishita + core muhurtas | `muhurtas` (Brahma, Vijaya, Godhuli, Sandhya, Dur Muhurtam, …) |
-| Day yogas / flags | `yogas` (Sarvartha Siddhi, Ravi Yoga, Amrit Kalam), `day_flags` (Panchak, Ganda Mool, Vinchudo) |
+| Nishita + core muhurtas | `muhurtas` (Brahma, Vijaya, Godhuli, Sandhya, Rahu, Yamaganda, Gulika, Dur, …) |
+| Day yogas / flags | `yogas` (Sarvartha, Ravi, Amrit, timed Ganda Mool), `day_flags` |
+| Choghadiya / Hora sample | via `muhurta.Service` when fixture sets choghadiya/hora expects |
+| Udaya Lagna / Panchaka Rahita | muhurta daily tables (rahita = weekday rule table) |
 | Festival Gregorian day | `festival.Service` (Udaya / puurvaviddha) |
 
-**Intentional omissions (not Phase B failures):** full Smarta–Vaishnava multi-kaala trees; Udaya Lagna / Panchaka Rahita tables; BPS shadbala; ethnic calendars. Hora is on `/v1/muhurta/daily` only.
+**Intentional omissions (not Phase B failures):** full Smarta–Vaishnava multi-kaala trees; Anandadi yogas; BPS shadbala; ethnic calendars; Nepal Sambat jatras.
+
+**Rule-verified (not always on Drik UI):** Tarabalam/Chandrabalam tables; electional purpose scoring (`/v1/muhurta/for`).
 
 ## Format
 
@@ -31,11 +35,9 @@ JSON files in this directory (`*.json`):
 | `location` | lat/lon/tz used for the API request |
 | `date` | civil `YYYY-MM-DD` |
 | `expect.sunrise_local` / `sunset_local` | `HH:MM:SS` in location timezone |
-| `expect.tithi_number` | 1–30 at sunrise (udaya) |
-| `expect.*_ends_local` | anga end clock (optional) |
-| `expect.nakshatra_number` / `yoga_number` / `karana_name` | Udaya angas |
-| `expect.lunar_month_number` / `purnimanta_number` / `adhika` | Chandramasa |
-| `expect.solar_month_number` / `is_sankranti_day` | saura month |
+| `expect.*_start_local` / `*_end_local` | muhurta / yoga / choghadiya clocks |
+| `expect.panchaka_rahita_count` | expected rahita window count |
+| `expect.udaya_lagna_min_count` | minimum rising-sign spans |
 | `expect.festivals` | catalog ids that must match that civil day |
 | `tolerances.*_seconds` | allowed absolute error |
 

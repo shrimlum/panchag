@@ -36,10 +36,31 @@ type drikFixture struct {
 		VijayaEndLocal     string   `json:"vijaya_end_local"`
 		DurMuhurtamStart   string   `json:"dur_muhurtam_start_local"`
 		DurMuhurtamEnd     string   `json:"dur_muhurtam_end_local"`
+		RahuStartLocal     string   `json:"rahu_start_local"`
+		RahuEndLocal       string   `json:"rahu_end_local"`
+		YamagandaStart     string   `json:"yamaganda_start_local"`
+		YamagandaEnd       string   `json:"yamaganda_end_local"`
+		GulikaStartLocal   string   `json:"gulika_start_local"`
+		GulikaEndLocal     string   `json:"gulika_end_local"`
+		GodhuliStartLocal  string   `json:"godhuli_start_local"`
+		GodhuliEndLocal    string   `json:"godhuli_end_local"`
+		PratahStartLocal   string   `json:"pratah_sandhya_start_local"`
+		PratahEndLocal     string   `json:"pratah_sandhya_end_local"`
+		SayahnaStartLocal  string   `json:"sayahna_sandhya_start_local"`
+		SayahnaEndLocal    string   `json:"sayahna_sandhya_end_local"`
 		SarvarthaStart     string   `json:"sarvartha_siddhi_start_local"`
 		SarvarthaEnd       string   `json:"sarvartha_siddhi_end_local"`
 		AmritKalamStart    string   `json:"amrit_kalam_start_local"`
 		AmritKalamEnd      string   `json:"amrit_kalam_end_local"`
+		ChogAmritStart     string   `json:"choghadiya_first_amrit_start_local"`
+		ChogAmritEnd       string   `json:"choghadiya_first_amrit_end_local"`
+		Hora0Lord          string   `json:"hora0_lord"`
+		Hora0StartLocal    string   `json:"hora0_start_local"`
+		Hora0EndLocal      string   `json:"hora0_end_local"`
+		PanchakaRahitaCount int     `json:"panchaka_rahita_count"`
+		GandaMoolStartLocal string  `json:"ganda_mool_start_local"`
+		GandaMoolEndLocal   string  `json:"ganda_mool_end_local"`
+		UdayaLagnaMinCount  int     `json:"udaya_lagna_min_count"`
 		Panchak            *bool    `json:"panchak"`
 		GandaMool          *bool    `json:"ganda_mool"`
 		Vinchudo           *bool    `json:"vinchudo"`

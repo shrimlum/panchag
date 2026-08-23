@@ -87,6 +87,8 @@ func DayYogas(
 		yogas = append(yogas, ak)
 	}
 
+	yogas = append(yogas, gandaMoolWindows(ctx, eph, sunrise, nextSunrise, sunriseJD, aya)...)
+
 	_, moonSign := anga.SignFromLongitude(moonLon)
 	flags := []DayFlag{
 		{Name: "Panchak", Active: panchakNakshatras[nak.Number]},
@@ -94,6 +96,37 @@ func DayYogas(
 		{Name: "Vinchudo", Active: moonSign == "Scorpio", Note: vinchudoNote(moonSign)},
 	}
 	return yogas, flags, nil
+}
+
+// gandaMoolWindows emits timed intervals while Moon occupies Ganda Mool nakshatras
+// during the sunrise→nextSunrise day (keeps DayFlag for udaya-active convenience).
+func gandaMoolWindows(
+	ctx context.Context,
+	eph ephemeris.Ephemeris,
+	sunrise, nextSunrise time.Time,
+	sampleJD domain.JulianDay,
+	aya ephemeris.Ayanamsa,
+) []YogaWindow {
+	var out []YogaWindow
+	for _, seg := range moonNakshatraSegments(ctx, eph, nextSunrise, sampleJD, aya) {
+		nakNum := seg.nakIdx0 + 1
+		if !gandaMoolNakshatras[nakNum] {
+			continue
+		}
+		start, end := seg.start, seg.end
+		if start.Before(sunrise) {
+			start = sunrise
+		}
+		if end.After(nextSunrise) {
+			end = nextSunrise
+		}
+		if end.After(start) {
+			out = append(out, YogaWindow{
+				Name: "Ganda Mool", Start: start, End: end, Auspicious: false,
+			})
+		}
+	}
+	return out
 }
 
 func sarvarthaActive(wd time.Weekday, nakNumber int) bool {
