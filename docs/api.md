@@ -29,7 +29,7 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 | `GET` | `/v1/calendar/bs/year` | BS year overview |
 | `GET` | `/v1/calendar/bs/month` | BS month grid |
 | `GET` | `/v1/calendar/bs-adjustments` | Civil−astro adjustment summary |
-| `GET` | `/v1/eclipses` | Approximate solar/lunar eclipses |
+| `GET` | `/v1/eclipses` | Solar/lunar eclipses (SE preferred) + Sutak / viewing |
 | `GET` | `/v1/places/search` | Geocode + timezone (`q`) |
 | `GET` | `/v1/places/timezone` | Offline IANA timezone (`lat`, `lon`) |
 | `POST` | `/v1/kundali` | Birth chart (Whole Sign), dignity, optional vargas/dasha |
@@ -81,6 +81,21 @@ Response fields:
 | `windows` | Ranked intervals with `score`, `matched_rules`, choghadiya/hora/lagna context |
 
 Scoring prefers Amrit/Shubh/Labh, subtracts Rahu/Yamaganda/Gulika/Dur and velas, boosts Abhijit/Vijaya/Amrit Kalam/etc., optional Tara filter.
+
+### Eclipses (`GET /v1/eclipses`)
+
+Query: `from`, `to` (required), optional `ayanamsa`, optional `lat` / `lon` / `tz`, optional `visible_only=true`.
+
+Prefers Swiss `when_*` (`source: "se"`); geometry fallback when the adapter is not an `EclipseFinder`.
+
+| Field | Contents |
+|-------|----------|
+| `kind` / `type` / `peak_time` | Solar or lunar; classification; UTC peak |
+| `source` | `se` or `geometry` |
+| `local` | When place set: visibility, magnitude, alts, `contacts` (first…fourth + local clocks) |
+| `sutak` | `drik_common`: solar **12h** / lunar **9h** before first contact → end contact; `applies` is local visibility when place set, else true. Omitted without contacts |
+| `moon_sign` | Sidereal Moon rashi at peak (`number` 1–12, `name`) |
+| `viewing` | `drik_common`: solar never allowed; lunar allowed; `favourable` follows local visibility when place set |
 
 ### Muhurta purposes (`GET /v1/muhurta/purposes`)
 

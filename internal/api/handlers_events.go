@@ -56,12 +56,25 @@ func (s *Server) handleEclipses(w http.ResponseWriter, r *http.Request) {
 		s.writeRequestErr(w, err)
 		return
 	}
+	loc, _, err := parseOptionalLocQuery(r)
+	if err != nil {
+		s.writeRequestErr(w, err)
+		return
+	}
+	visibleOnly := parseBoolQuery(r, "visible_only")
 	list, err := s.Deps.Eclipse.Find(r.Context(), eclipse.FindRequest{
 		From: from, To: to.Add(24*time.Hour - time.Second), Ayanamsa: aya,
+		Location: loc, VisibleOnly: visibleOnly,
 	})
 	if err != nil {
 		s.writeCalcErr(w, "eclipses", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"from": fromStr, "to": toStr, "eclipses": list})
+	resp := map[string]any{"from": fromStr, "to": toStr, "eclipses": list}
+	if loc != nil {
+		resp["location"] = map[string]any{
+			"lat": loc.Latitude, "lon": loc.Longitude, "timezone": loc.Timezone,
+		}
+	}
+	writeJSON(w, http.StatusOK, resp)
 }

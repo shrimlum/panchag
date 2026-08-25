@@ -10,6 +10,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/shrimlum/panchang/internal/domain"
 	"github.com/shrimlum/panchang/internal/ephemeris"
 )
 
@@ -21,13 +22,35 @@ const (
 	KindLunar Kind = "lunar"
 )
 
-// Eclipse is an eclipse event.
+// Type is the eclipse classification.
+type Type string
+
+const (
+	TypeTotal     Type = "total"
+	TypeAnnular   Type = "annular"
+	TypeHybrid    Type = "hybrid"
+	TypePartial   Type = "partial"
+	TypePenumbral Type = "penumbral"
+	TypeNone      Type = "none"
+)
+
+// Eclipse is an eclipse event for API responses.
 type Eclipse struct {
-	Kind      Kind      `json:"kind"`
-	Time      time.Time `json:"time"`
-	Longitude float64   `json:"longitude,omitempty"`
-	Detail    string    `json:"detail"`
-	Source    string    `json:"source,omitempty"` // se | geometry
+	Kind      Kind       `json:"kind"`
+	Type      Type       `json:"type"`
+	PeakTime  time.Time  `json:"peak_time"`
+	PeakLocal string     `json:"peak_local,omitempty"`
+	Longitude float64    `json:"longitude,omitempty"`
+	Detail    string     `json:"detail,omitempty"`
+	Source    string     `json:"source,omitempty"` // se | geometry
+	Partial   bool       `json:"partial,omitempty"`
+	Total     bool       `json:"total,omitempty"`
+	Annular   bool       `json:"annular,omitempty"`
+	Penumbral bool       `json:"penumbral,omitempty"`
+	Local     *LocalView `json:"local,omitempty"`
+	Sutak     *Sutak     `json:"sutak,omitempty"`
+	MoonSign  *MoonSign  `json:"moon_sign,omitempty"`
+	Viewing   *Viewing   `json:"viewing,omitempty"`
 }
 
 // Service scans for eclipses.
@@ -37,10 +60,12 @@ type Service struct {
 
 // FindRequest searches [From, To] for eclipses.
 type FindRequest struct {
-	From     time.Time
-	To       time.Time
-	Ayanamsa ephemeris.Ayanamsa
-	Step     time.Duration // geometry fallback only
+	From        time.Time
+	To          time.Time
+	Ayanamsa    ephemeris.Ayanamsa
+	Location    *domain.Location // optional observer
+	VisibleOnly bool             // when Location set, drop non-visible
+	Step        time.Duration    // geometry fallback only
 }
 
 // Find returns eclipses in the range.
@@ -51,22 +76,34 @@ func (s *Service) Find(ctx context.Context, req FindRequest) ([]Eclipse, error) 
 	if !req.To.After(req.From) {
 		return nil, fmt.Errorf("eclipse: empty range")
 	}
+	tz := ""
+	hasLoc := req.Location != nil
+	if hasLoc {
+		tz = req.Location.Timezone
+	}
 	if finder, ok := s.Eph.(ephemeris.EclipseFinder); ok {
-		from := ephemeris.TimeToJulianDay(req.From.UTC())
-		to := ephemeris.TimeToJulianDay(req.To.UTC())
-		evs, err := finder.FindEclipses(ctx, from, to)
+		search := ephemeris.EclipseSearch{
+			From: ephemeris.TimeToJulianDay(req.From.UTC()),
+			To:   ephemeris.TimeToJulianDay(req.To.UTC()),
+		}
+		if req.Location != nil {
+			loc := *req.Location
+			search.Location = &loc
+		}
+		evs, err := finder.FindEclipses(ctx, search)
 		if err != nil {
 			return nil, err
 		}
 		out := make([]Eclipse, 0, len(evs))
 		for _, e := range evs {
-			out = append(out, Eclipse{
-				Kind: Kind(e.Kind), Time: e.Peak, Longitude: e.Longitude,
-				Detail: e.Detail, Source: "se",
-			})
+			ev := eventFromSE(e, tz)
+			if err := enrichCultural(ctx, s.Eph, &ev, e.Contacts, req.Ayanamsa, tz, hasLoc); err != nil {
+				return nil, err
+			}
+			out = append(out, ev)
 		}
-		sort.Slice(out, func(i, j int) bool { return out[i].Time.Before(out[j].Time) })
-		return out, nil
+		sort.Slice(out, func(i, j int) bool { return out[i].PeakTime.Before(out[j].PeakTime) })
+		return filterVisible(out, req.VisibleOnly), nil
 	}
 	return s.findGeometry(ctx, req)
 }
@@ -106,24 +143,34 @@ func (s *Service) findGeometry(ctx context.Context, req FindRequest) ([]Eclipse,
 			if crossedZero(prevElong, elong) {
 				if nearNode(sun, rahu, 18) {
 					out = append(out, Eclipse{
-						Kind: KindSolar, Time: t, Longitude: sun,
+						Kind: KindSolar, Type: TypePartial, PeakTime: t, Longitude: sun,
 						Detail: "Approximate solar eclipse (new moon near node)",
-						Source: "geometry",
+						Source: "geometry", Partial: true,
 					})
 				}
 			}
 			if crossedValue(prevElong, elong, 180) {
 				if nearNode(moon, rahu, 18) || nearNode(moon, ephemeris.Norm360(rahu+180), 18) {
 					out = append(out, Eclipse{
-						Kind: KindLunar, Time: t, Longitude: moon,
+						Kind: KindLunar, Type: TypePartial, PeakTime: t, Longitude: moon,
 						Detail: "Approximate lunar eclipse (full moon near node)",
-						Source: "geometry",
+						Source: "geometry", Partial: true,
 					})
 				}
 			}
 		}
 		prevElong = elong
 		havePrev = true
+	}
+	tz := ""
+	hasLoc := req.Location != nil
+	if hasLoc {
+		tz = req.Location.Timezone
+	}
+	for i := range out {
+		if err := enrichCultural(ctx, s.Eph, &out[i], ephemeris.EclipseContacts{}, req.Ayanamsa, tz, hasLoc); err != nil {
+			return nil, err
+		}
 	}
 	return out, nil
 }

@@ -89,10 +89,10 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 
 ### 9. Known approximations
 
-- **Decision:** Eclipses prefer SE `when_*` when the adapter implements `EclipseFinder`; geometry remains the fake fallback. Shadbala is still first-pass (uchcha degree tweak only). Lagna uses `Ephemeris.Ascendant` (`houses_ex` on Swiss, approx on fake); Whole Sign houses unchanged. Match applies `north_indian_common` Nadi/Bhakoot cancellations.
-- **Why:** Ship Drik-closer lagna/eclipses/match without claiming full BPS shadbala.
-- **Consequence:** Check `lagna_source`, eclipse `source`, and match `*_cancelled` fields.
-- **Future:** Fuller BPS shadbala; more cancellation schools; local eclipse visibility.
+- **Decision:** Eclipses prefer SE `when_*` when the adapter implements `EclipseFinder`; geometry remains the fake fallback. Global SE contacts are plumbed for Sutak without a place; local contacts win when the eclipse is locally visible. Sutak / viewing / moon-sign enrichment uses scheme `drik_common` (solar Sutak lead 12h, lunar 9h; solar viewing never allowed; lunar viewing favourable when visible if place set). Shadbala is still first-pass (uchcha degree tweak only). Lagna uses `Ephemeris.Ascendant` (`houses_ex` on Swiss, approx on fake); Whole Sign houses unchanged. Match applies `north_indian_common` Nadi/Bhakoot cancellations.
+- **Why:** Ship Drik-closer lagna/eclipses/match without claiming full BPS shadbala or inventing per-rashi grahan phala.
+- **Consequence:** Check `lagna_source`, eclipse `source`, eclipse `sutak.scheme` / `viewing.scheme`, and match `*_cancelled` fields. Sutak is omitted when first/end contacts are missing (geometry path).
+- **Future:** Fuller BPS shadbala; more cancellation schools; varna-based Sutak lengths and janma-rashi grahan phala as new scheme ids (not silent forks).
 
 ### 10. HTTP package layout (same package, split by concern)
 

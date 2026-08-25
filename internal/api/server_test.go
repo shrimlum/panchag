@@ -303,6 +303,71 @@ func TestMuhurtaPurposes(t *testing.T) {
 	}
 }
 
+func TestEclipsesGlobal(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/eclipses?from=2026-01-01&to=2026-12-31", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		From     string `json:"from"`
+		Eclipses []struct {
+			Kind     string `json:"kind"`
+			Type     string `json:"type"`
+			PeakTime string `json:"peak_time"`
+			Source   string `json:"source"`
+			MoonSign *struct {
+				Number int    `json:"number"`
+				Name   string `json:"name"`
+			} `json:"moon_sign"`
+			Viewing *struct {
+				Scheme     string `json:"scheme"`
+				Allowed    bool   `json:"allowed"`
+				Favourable bool   `json:"favourable"`
+			} `json:"viewing"`
+		} `json:"eclipses"`
+		Location any `json:"location"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.From != "2026-01-01" || body.Location != nil {
+		t.Fatalf("%+v", body)
+	}
+	for _, e := range body.Eclipses {
+		if e.MoonSign == nil || e.MoonSign.Number < 1 {
+			t.Fatalf("moon_sign missing: %+v", e)
+		}
+		if e.Viewing == nil || e.Viewing.Scheme == "" {
+			t.Fatalf("viewing missing: %+v", e)
+		}
+	}
+}
+
+func TestEclipsesWithLocation(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/eclipses?from=2026-01-01&to=2026-12-31&lat=28.61&lon=77.21&tz=Asia/Kolkata", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Location map[string]any `json:"location"`
+		Eclipses []any          `json:"eclipses"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Location == nil {
+		t.Fatal("expected location in response")
+	}
+}
+
 func TestFestivalsDayAnnual(t *testing.T) {
 	// Frozen longitudes: classical amanta falls back to sun-sign proxy.
 	// Sun in Cancer (sign 4) → Shravana (5); elong 270° → Krishna Ashtami.

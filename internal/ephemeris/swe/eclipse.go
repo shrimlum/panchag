@@ -13,33 +13,52 @@ import "C"
 import (
 	"context"
 	"fmt"
+	"math"
 
 	"github.com/shrimlum/panchang/internal/domain"
 	"github.com/shrimlum/panchang/internal/ephemeris"
 )
 
-// FindEclipses implements ephemeris.EclipseFinder using SE when_glob / when APIs.
-func (c *Client) FindEclipses(ctx context.Context, from, to domain.JulianDay) ([]ephemeris.EclipseEvent, error) {
-	if float64(to) <= float64(from) {
+// FindEclipses implements ephemeris.EclipseFinder using SE when_glob / when / when_loc APIs.
+func (c *Client) FindEclipses(ctx context.Context, req ephemeris.EclipseSearch) ([]ephemeris.EclipseEvent, error) {
+	if float64(req.To) <= float64(req.From) {
 		return nil, fmt.Errorf("swe: empty eclipse range")
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	var out []ephemeris.EclipseEvent
-	sol, err := c.findSolar(ctx, from, to)
+	sol, err := c.findSolarGlobal(ctx, req.From, req.To)
 	if err != nil {
 		return nil, err
 	}
 	out = append(out, sol...)
-	lun, err := c.findLunar(ctx, from, to)
+	lun, err := c.findLunarGlobal(ctx, req.From, req.To)
 	if err != nil {
 		return nil, err
 	}
 	out = append(out, lun...)
+
+	if req.Location != nil {
+		geo := geopos(*req.Location)
+		for i := range out {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			loc, ok := c.enrichLocal(out[i], geo)
+			if ok {
+				out[i].Local = loc
+			}
+		}
+	}
 	return out, nil
 }
 
-func (c *Client) findSolar(ctx context.Context, from, to domain.JulianDay) ([]ephemeris.EclipseEvent, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+func geopos(loc domain.Location) [3]C.double {
+	return [3]C.double{C.double(loc.Longitude), C.double(loc.Latitude), C.double(loc.Altitude)}
+}
+
+func (c *Client) findSolarGlobal(ctx context.Context, from, to domain.JulianDay) ([]ephemeris.EclipseEvent, error) {
 	var out []ephemeris.EclipseEvent
 	t := from
 	tret := make([]C.double, 10)
@@ -50,12 +69,7 @@ func (c *Client) findSolar(ctx context.Context, from, to domain.JulianDay) ([]ep
 			return nil, err
 		}
 		rc := C.swe_sol_eclipse_when_glob(
-			C.double(t),
-			ifl,
-			C.int32(C.SE_ECL_ALLTYPES_SOLAR),
-			&tret[0],
-			0,
-			&serr[0],
+			C.double(t), ifl, C.int32(C.SE_ECL_ALLTYPES_SOLAR), &tret[0], 0, &serr[0],
 		)
 		if rc < 0 {
 			break
@@ -64,22 +78,15 @@ func (c *Client) findSolar(ctx context.Context, from, to domain.JulianDay) ([]ep
 		if float64(peak) > float64(to) {
 			break
 		}
-		detail := solarEclipseDetail(int(rc))
-		out = append(out, ephemeris.EclipseEvent{
-			Kind:    ephemeris.EclipseSolar,
-			Peak:    ephemeris.JulianDayToTime(peak),
-			Detail:  detail,
-			Partial: rc&C.SE_ECL_PARTIAL != 0,
-			Total:   rc&C.SE_ECL_TOTAL != 0 || rc&C.SE_ECL_ANNULAR != 0 || rc&C.SE_ECL_ANNULAR_TOTAL != 0,
-		})
+		ev := buildSolarEvent(int(rc), peak)
+		ev.Contacts = contactsFromTret(tret)
+		out = append(out, ev)
 		t = peak + domain.JulianDay(1)
 	}
 	return out, nil
 }
 
-func (c *Client) findLunar(ctx context.Context, from, to domain.JulianDay) ([]ephemeris.EclipseEvent, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+func (c *Client) findLunarGlobal(ctx context.Context, from, to domain.JulianDay) ([]ephemeris.EclipseEvent, error) {
 	var out []ephemeris.EclipseEvent
 	t := from
 	tret := make([]C.double, 10)
@@ -90,12 +97,7 @@ func (c *Client) findLunar(ctx context.Context, from, to domain.JulianDay) ([]ep
 			return nil, err
 		}
 		rc := C.swe_lun_eclipse_when(
-			C.double(t),
-			ifl,
-			C.int32(C.SE_ECL_ALLTYPES_LUNAR),
-			&tret[0],
-			0,
-			&serr[0],
+			C.double(t), ifl, C.int32(C.SE_ECL_ALLTYPES_LUNAR), &tret[0], 0, &serr[0],
 		)
 		if rc < 0 {
 			break
@@ -104,41 +106,196 @@ func (c *Client) findLunar(ctx context.Context, from, to domain.JulianDay) ([]ep
 		if float64(peak) > float64(to) {
 			break
 		}
-		detail := lunarEclipseDetail(int(rc))
-		out = append(out, ephemeris.EclipseEvent{
-			Kind:    ephemeris.EclipseLunar,
-			Peak:    ephemeris.JulianDayToTime(peak),
-			Detail:  detail,
-			Partial: rc&C.SE_ECL_PARTIAL != 0 || rc&C.SE_ECL_PENUMBRAL != 0,
-			Total:   rc&C.SE_ECL_TOTAL != 0,
-		})
+		ev := buildLunarEvent(int(rc), peak)
+		ev.Contacts = contactsFromTret(tret)
+		out = append(out, ev)
 		t = peak + domain.JulianDay(1)
 	}
 	return out, nil
 }
 
-func solarEclipseDetail(rc int) string {
+func buildSolarEvent(rc int, peak domain.JulianDay) ephemeris.EclipseEvent {
+	typ, partial, total, annular, penumbral := mapSolarFlags(rc)
+	return ephemeris.EclipseEvent{
+		Kind: ephemeris.EclipseSolar, Type: typ, Peak: ephemeris.JulianDayToTime(peak),
+		Partial: partial, Total: total, Annular: annular, Penumbral: penumbral,
+		Detail: solarDetail(typ),
+	}
+}
+
+func buildLunarEvent(rc int, peak domain.JulianDay) ephemeris.EclipseEvent {
+	typ, partial, total, annular, penumbral := mapLunarFlags(rc)
+	return ephemeris.EclipseEvent{
+		Kind: ephemeris.EclipseLunar, Type: typ, Peak: ephemeris.JulianDayToTime(peak),
+		Partial: partial, Total: total, Annular: annular, Penumbral: penumbral,
+		Detail: lunarDetail(typ),
+	}
+}
+
+func (c *Client) enrichLocal(ev ephemeris.EclipseEvent, geo [3]C.double) (*ephemeris.EclipseLocal, bool) {
+	peakJD := ephemeris.TimeToJulianDay(ev.Peak.UTC())
+	attr := make([]C.double, 20)
+	serr := make([]C.char, 256)
+	ifl := C.int32(C.SEFLG_SWIEPH)
+
+	var rc C.int32
+	if ev.Kind == ephemeris.EclipseSolar {
+		rc = C.swe_sol_eclipse_how(C.double(peakJD), ifl, &geo[0], &attr[0], &serr[0])
+	} else {
+		rc = C.swe_lun_eclipse_how(C.double(peakJD), ifl, &geo[0], &attr[0], &serr[0])
+	}
+
+	var typ ephemeris.EclipseType
+	var magnitude, obscuration, sunAlt, moonAlt float64
+	if rc >= 0 {
+		if ev.Kind == ephemeris.EclipseSolar {
+			typ, _, _, _, _ = mapSolarFlags(int(rc))
+			magnitude = float64(attr[0])
+			obscuration = float64(attr[2])
+			sunAlt = float64(attr[5])
+		} else {
+			typ, _, _, _, _ = mapLunarFlags(int(rc))
+			magnitude = float64(attr[0])
+			moonAlt = float64(attr[3])
+			if typ == ephemeris.EclipseTypePenumbral && magnitude == 0 {
+				magnitude = float64(attr[1])
+			}
+		}
+	} else {
+		typ = ephemeris.EclipseTypeNone
+	}
+
+	contacts := ephemeris.EclipseContacts{Max: ev.Peak}
+	tret := make([]C.double, 10)
+	locAttr := make([]C.double, 20)
+	var locRC C.int32
+	start := peakJD - domain.JulianDay(1)
+	if ev.Kind == ephemeris.EclipseSolar {
+		locRC = C.swe_sol_eclipse_when_loc(C.double(start), ifl, &geo[0], &tret[0], &locAttr[0], 0, &serr[0])
+	} else {
+		locRC = C.swe_lun_eclipse_when_loc(C.double(start), ifl, &geo[0], &tret[0], &locAttr[0], 0, &serr[0])
+	}
+	if locRC >= 0 {
+		localPeak := domain.JulianDay(tret[0])
+		if math.Abs(float64(localPeak-peakJD)) <= 1.5 {
+			contacts = contactsFromTret(tret)
+			contacts.Max = ephemeris.JulianDayToTime(localPeak)
+			if rc < 0 {
+				if ev.Kind == ephemeris.EclipseSolar {
+					typ, _, _, _, _ = mapSolarFlags(int(locRC))
+					magnitude = float64(locAttr[0])
+					obscuration = float64(locAttr[2])
+					sunAlt = float64(locAttr[5])
+				} else {
+					typ, _, _, _, _ = mapLunarFlags(int(locRC))
+					magnitude = float64(locAttr[0])
+					moonAlt = float64(locAttr[3])
+				}
+			}
+		}
+	}
+
+	visible := false
+	if locRC >= 0 {
+		localPeak := domain.JulianDay(tret[0])
+		if math.Abs(float64(localPeak-peakJD)) <= 1.5 {
+			visible = true
+			if typ == ephemeris.EclipseTypeNone {
+				typ = ev.Type
+			}
+		}
+	}
+	if rc >= 0 && typ != ephemeris.EclipseTypeNone {
+		visible = true
+	}
+	if ev.Kind == ephemeris.EclipseSolar {
+		visible = visible && sunAlt > 0
+	}
+
+	return &ephemeris.EclipseLocal{
+		Visible: visible, Type: typ, Magnitude: magnitude,
+		Obscuration: obscuration, SunAlt: sunAlt, MoonAlt: moonAlt, Contacts: contacts,
+	}, true
+}
+
+func contactsFromTret(tret []C.double) ephemeris.EclipseContacts {
+	c := ephemeris.EclipseContacts{Max: ephemeris.JulianDayToTime(domain.JulianDay(tret[0]))}
+	if tret[1] > 0 {
+		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[1]))
+		c.First = &t
+	}
+	if tret[2] > 0 {
+		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[2]))
+		c.Second = &t
+	}
+	if tret[3] > 0 {
+		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[3]))
+		c.Third = &t
+	}
+	if tret[4] > 0 {
+		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[4]))
+		c.Fourth = &t
+	}
+	return c
+}
+
+func mapSolarFlags(rc int) (ephemeris.EclipseType, bool, bool, bool, bool) {
+	hybrid := rc&int(C.SE_ECL_ANNULAR_TOTAL) != 0
+	annular := rc&int(C.SE_ECL_ANNULAR) != 0
+	total := rc&int(C.SE_ECL_TOTAL) != 0
+	partial := rc&int(C.SE_ECL_PARTIAL) != 0
 	switch {
-	case rc&int(C.SE_ECL_TOTAL) != 0:
+	case hybrid:
+		return ephemeris.EclipseTypeHybrid, true, true, true, false
+	case total:
+		return ephemeris.EclipseTypeTotal, true, true, false, false
+	case annular:
+		return ephemeris.EclipseTypeAnnular, true, true, true, false
+	case partial:
+		return ephemeris.EclipseTypePartial, true, false, false, false
+	default:
+		return ephemeris.EclipseTypeNone, false, false, false, false
+	}
+}
+
+func mapLunarFlags(rc int) (ephemeris.EclipseType, bool, bool, bool, bool) {
+	total := rc&int(C.SE_ECL_TOTAL) != 0
+	partial := rc&int(C.SE_ECL_PARTIAL) != 0
+	penumbral := rc&int(C.SE_ECL_PENUMBRAL) != 0
+	switch {
+	case total:
+		return ephemeris.EclipseTypeTotal, true, true, false, false
+	case partial:
+		return ephemeris.EclipseTypePartial, true, false, false, false
+	case penumbral:
+		return ephemeris.EclipseTypePenumbral, false, false, false, true
+	default:
+		return ephemeris.EclipseTypeNone, false, false, false, false
+	}
+}
+
+func solarDetail(typ ephemeris.EclipseType) string {
+	switch typ {
+	case ephemeris.EclipseTypeTotal:
 		return "Total solar eclipse (SE)"
-	case rc&int(C.SE_ECL_ANNULAR) != 0:
+	case ephemeris.EclipseTypeAnnular:
 		return "Annular solar eclipse (SE)"
-	case rc&int(C.SE_ECL_ANNULAR_TOTAL) != 0:
+	case ephemeris.EclipseTypeHybrid:
 		return "Hybrid solar eclipse (SE)"
-	case rc&int(C.SE_ECL_PARTIAL) != 0:
+	case ephemeris.EclipseTypePartial:
 		return "Partial solar eclipse (SE)"
 	default:
 		return "Solar eclipse (SE)"
 	}
 }
 
-func lunarEclipseDetail(rc int) string {
-	switch {
-	case rc&int(C.SE_ECL_TOTAL) != 0:
+func lunarDetail(typ ephemeris.EclipseType) string {
+	switch typ {
+	case ephemeris.EclipseTypeTotal:
 		return "Total lunar eclipse (SE)"
-	case rc&int(C.SE_ECL_PARTIAL) != 0:
+	case ephemeris.EclipseTypePartial:
 		return "Partial lunar eclipse (SE)"
-	case rc&int(C.SE_ECL_PENUMBRAL) != 0:
+	case ephemeris.EclipseTypePenumbral:
 		return "Penumbral lunar eclipse (SE)"
 	default:
 		return "Lunar eclipse (SE)"

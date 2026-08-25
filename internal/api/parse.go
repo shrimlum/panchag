@@ -93,6 +93,42 @@ func parseBirthDateQuery(r *http.Request) (time.Time, error) {
 	return t, nil
 }
 
+// parseOptionalLocQuery returns observer location when lat and lon are both present.
+func parseOptionalLocQuery(r *http.Request) (*domain.Location, bool, error) {
+	q := r.URL.Query()
+	latStr := q.Get("lat")
+	lonStr := q.Get("lon")
+	if latStr == "" && lonStr == "" {
+		return nil, false, nil
+	}
+	if latStr == "" || lonStr == "" {
+		return nil, false, errString("lat and lon must be provided together")
+	}
+	lat, err := strconv.ParseFloat(latStr, 64)
+	if err != nil {
+		return nil, false, errString("lat must be float")
+	}
+	lon, err := strconv.ParseFloat(lonStr, 64)
+	if err != nil {
+		return nil, false, errString("lon must be float")
+	}
+	tz := q.Get("tz")
+	if tz == "" {
+		tz = "UTC"
+	}
+	alt, _ := strconv.ParseFloat(q.Get("alt"), 64)
+	loc := domain.Location{Latitude: lat, Longitude: lon, Altitude: alt, Timezone: tz}
+	if err := ephemeris.ValidateLocation(loc); err != nil {
+		return nil, false, err
+	}
+	return &loc, true, nil
+}
+
+func parseBoolQuery(r *http.Request, key string) bool {
+	v := strings.ToLower(strings.TrimSpace(r.URL.Query().Get(key)))
+	return v == "1" || v == "true" || v == "yes"
+}
+
 // parseGregorianYearMonth reads year and month=1..12 from the query string.
 func parseGregorianYearMonth(r *http.Request) (year int, month time.Month, err error) {
 	year, err = strconv.Atoi(r.URL.Query().Get("year"))
