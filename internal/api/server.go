@@ -22,9 +22,9 @@ import (
 
 // Deps aggregates application services for HTTP wiring.
 type Deps struct {
-	Panchang  *panchang.Service
+	Panchang  panchang.DailyComputer
 	Festival  *festival.Service
-	Muhurta    *muhurta.Service
+	Muhurta    muhurta.DailyComputer
 	Electional *electional.Service
 	Planets    *planets.Service
 	Sankranti *sankranti.Service
@@ -64,6 +64,7 @@ func NewServer(d Deps) *Server {
 	s.Mux.HandleFunc("GET /v1/festivals/month", s.handleFestivalsMonth)
 	s.Mux.HandleFunc("GET /v1/muhurta/daily", s.handleMuhurtaDaily)
 	s.Mux.HandleFunc("GET /v1/muhurta/for", s.handleMuhurtaFor)
+	s.Mux.HandleFunc("GET /v1/muhurta/month", s.handleMuhurtaMonth)
 	s.Mux.HandleFunc("GET /v1/muhurta/purposes", s.handleMuhurtaPurposes)
 	s.Mux.HandleFunc("GET /v1/events", s.handleEvents)
 	s.Mux.HandleFunc("GET /v1/sankranti", s.handleSankranti)

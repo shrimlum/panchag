@@ -14,6 +14,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/shrimlum/panchang/internal/domain"
 	"github.com/shrimlum/panchang/internal/ephemeris"
@@ -79,7 +80,8 @@ func (c *Client) findSolarGlobal(ctx context.Context, from, to domain.JulianDay)
 			break
 		}
 		ev := buildSolarEvent(int(rc), peak)
-		ev.Contacts = contactsFromTret(tret)
+		// when_glob: tret[2]=begin, tret[3]=end, tret[4]/[5]=totality
+		ev.Contacts = contactsFromSolarGlobalTret(tret)
 		out = append(out, ev)
 		t = peak + domain.JulianDay(1)
 	}
@@ -107,7 +109,7 @@ func (c *Client) findLunarGlobal(ctx context.Context, from, to domain.JulianDay)
 			break
 		}
 		ev := buildLunarEvent(int(rc), peak)
-		ev.Contacts = contactsFromTret(tret)
+		ev.Contacts = contactsFromLunarTret(tret)
 		out = append(out, ev)
 		t = peak + domain.JulianDay(1)
 	}
@@ -178,7 +180,11 @@ func (c *Client) enrichLocal(ev ephemeris.EclipseEvent, geo [3]C.double) (*ephem
 	if locRC >= 0 {
 		localPeak := domain.JulianDay(tret[0])
 		if math.Abs(float64(localPeak-peakJD)) <= 1.5 {
-			contacts = contactsFromTret(tret)
+			if ev.Kind == ephemeris.EclipseSolar {
+				contacts = contactsFromSolarLocalTret(tret)
+			} else {
+				contacts = contactsFromLunarTret(tret)
+			}
 			contacts.Max = ephemeris.JulianDayToTime(localPeak)
 			if rc < 0 {
 				if ev.Kind == ephemeris.EclipseSolar {
@@ -218,25 +224,50 @@ func (c *Client) enrichLocal(ev ephemeris.EclipseEvent, geo [3]C.double) (*ephem
 	}, true
 }
 
-func contactsFromTret(tret []C.double) ephemeris.EclipseContacts {
+// contactsFromSolarLocalTret maps swe_sol_eclipse_when_loc tret:
+// [1]=first, [2]=second, [3]=third, [4]=fourth contact.
+func contactsFromSolarLocalTret(tret []C.double) ephemeris.EclipseContacts {
 	c := ephemeris.EclipseContacts{Max: ephemeris.JulianDayToTime(domain.JulianDay(tret[0]))}
-	if tret[1] > 0 {
-		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[1]))
-		c.First = &t
-	}
-	if tret[2] > 0 {
-		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[2]))
-		c.Second = &t
-	}
-	if tret[3] > 0 {
-		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[3]))
-		c.Third = &t
-	}
-	if tret[4] > 0 {
-		t := ephemeris.JulianDayToTime(domain.JulianDay(tret[4]))
-		c.Fourth = &t
-	}
+	c.First = jdPtr(tret, 1)
+	c.Second = jdPtr(tret, 2)
+	c.Third = jdPtr(tret, 3)
+	c.Fourth = jdPtr(tret, 4)
 	return c
+}
+
+// contactsFromSolarGlobalTret maps swe_sol_eclipse_when_glob tret:
+// [2]=eclipse begin, [3]=eclipse end, [4]/[5]=totality.
+func contactsFromSolarGlobalTret(tret []C.double) ephemeris.EclipseContacts {
+	c := ephemeris.EclipseContacts{Max: ephemeris.JulianDayToTime(domain.JulianDay(tret[0]))}
+	c.First = jdPtr(tret, 2)
+	c.Fourth = jdPtr(tret, 3)
+	c.Second = jdPtr(tret, 4)
+	c.Third = jdPtr(tret, 5)
+	return c
+}
+
+// contactsFromLunarTret maps swe_lun_eclipse_when / when_loc tret into
+// First/Fourth = umbral (partial) begin/end (Drik "Lunar Eclipse Starts/Ends"),
+// Second/Third = totality begin/end.
+// SE layout: [2]=partial begin, [3]=partial end, [4]=totality begin, [5]=totality end,
+// [6]=penumbral begin, [7]=penumbral end (not mapped into API contacts).
+func contactsFromLunarTret(tret []C.double) ephemeris.EclipseContacts {
+	c := ephemeris.EclipseContacts{Max: ephemeris.JulianDayToTime(domain.JulianDay(tret[0]))}
+	c.First = jdPtr(tret, 2)
+	c.Fourth = jdPtr(tret, 3)
+	c.Second = jdPtr(tret, 4)
+	c.Third = jdPtr(tret, 5)
+	c.PenumbralFirst = jdPtr(tret, 6)
+	c.PenumbralFourth = jdPtr(tret, 7)
+	return c
+}
+
+func jdPtr(tret []C.double, i int) *time.Time {
+	if i < 0 || i >= len(tret) || tret[i] <= 0 {
+		return nil
+	}
+	t := ephemeris.JulianDayToTime(domain.JulianDay(tret[i]))
+	return &t
 }
 
 func mapSolarFlags(rc int) (ephemeris.EclipseType, bool, bool, bool, bool) {

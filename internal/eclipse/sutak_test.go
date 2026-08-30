@@ -14,12 +14,15 @@ func TestComputeSutakSolar12h(t *testing.T) {
 	if s == nil {
 		t.Fatal("expected sutak")
 	}
-	if s.Scheme != eclipse.SchemeDrikCommon || !s.Applies {
+	if s.Scheme != eclipse.SchemeTraditional || !s.Applies {
 		t.Fatalf("%+v", s)
 	}
 	wantStart := first.Add(-12 * time.Hour)
 	if !s.Start.Equal(wantStart) || !s.End.Equal(end) {
 		t.Fatalf("start=%v end=%v", s.Start, s.End)
+	}
+	if s.Relaxed == nil || !s.Relaxed.Start.Equal(first.Add(-3*time.Hour)) {
+		t.Fatalf("relaxed=%+v", s.Relaxed)
 	}
 }
 
@@ -33,6 +36,9 @@ func TestComputeSutakLunar9h(t *testing.T) {
 	wantStart := first.Add(-9 * time.Hour)
 	if !s.Start.Equal(wantStart) || !s.End.Equal(end) {
 		t.Fatalf("start=%v end=%v", s.Start, s.End)
+	}
+	if s.Relaxed == nil || !s.Relaxed.Start.Equal(first.Add(-3*time.Hour)) {
+		t.Fatalf("relaxed=%+v", s.Relaxed)
 	}
 }
 

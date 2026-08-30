@@ -16,6 +16,8 @@ import (
 	"github.com/shrimlum/panchang/internal/auth"
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/cache"
+	"github.com/shrimlum/panchang/internal/computecache"
+	computecacheredis "github.com/shrimlum/panchang/internal/computecache/redis"
 	"github.com/shrimlum/panchang/internal/config"
 	"github.com/shrimlum/panchang/internal/eclipse"
 	"github.com/shrimlum/panchang/internal/electional"
@@ -71,21 +73,43 @@ func main() {
 	}
 	defer func() { _ = eph.Close() }()
 
-	panchangSvc := &panchang.Service{Eph: eph}
+	panchangBase := &panchang.Service{Eph: eph}
 	sk := &sankranti.Service{Eph: eph}
-	panchangSvc.Sankranti = sk
-	festSvc, err := openFestival(cfg, panchangSvc)
+	panchangBase.Sankranti = sk
+
+	computeCache, redisStore, err := openComputeCache(cfg, log)
+	if err != nil {
+		log.Warn("compute cache disabled", "err", err.Error())
+	}
+	defer func() {
+		if redisStore != nil {
+			_ = redisStore.Close()
+		}
+	}()
+
+	var panchangPort panchang.Backend = panchangBase
+	var panchangHTTP panchang.DailyComputer = panchangBase
+	if computeCache != nil {
+		cached := &panchang.CachedService{Service: panchangBase, Cache: computeCache}
+		panchangPort = cached
+		panchangHTTP = cached
+	}
+
+	festSvc, err := openFestival(cfg, panchangPort)
 	if err != nil {
 		log.Error("festivals", "err", err.Error())
 		os.Exit(1)
 	}
-	muhurtaSvc := &muhurta.Service{Eph: eph}
+	muhurtaBase := &muhurta.Service{Eph: eph}
+	var muhurtaPort muhurta.DailyComputer = muhurtaBase
+	if computeCache != nil {
+		muhurtaPort = &muhurta.CachedService{Service: muhurtaBase, Cache: computeCache}
+	}
 	electCat, err := openElectional(cfg)
 	if err != nil {
 		log.Error("electional", "err", err.Error())
 		os.Exit(1)
 	}
-	electSvc := &electional.Service{Daily: muhurtaSvc, Panchang: panchangSvc, Catalog: electCat}
 	placesSvc, err := openPlaces(cfg)
 	if err != nil {
 		log.Error("places", "err", err.Error())
@@ -95,6 +119,14 @@ func main() {
 	bsSvc, err := bs.LoadDefault(".")
 	if err != nil {
 		log.Warn("bs calendar disabled", "err", err.Error())
+	}
+
+	electSvc := &electional.Service{
+		Daily: muhurtaPort, Panchang: panchangPort, Eph: eph, Catalog: electCat,
+		Eclipse: &eclipse.Service{Eph: eph},
+	}
+	if bsSvc != nil {
+		electSvc.BS = bsSvc
 	}
 
 	var validator auth.Validator
@@ -122,9 +154,9 @@ func main() {
 	}
 
 	srv := api.NewServer(api.Deps{
-		Panchang:   panchangSvc,
+		Panchang:   panchangHTTP,
 		Festival:   festSvc,
-		Muhurta:    muhurtaSvc,
+		Muhurta:    muhurtaPort,
 		Electional: electSvc,
 		Planets:    &planets.Service{Eph: eph, Sankranti: sk},
 		Sankranti:  sk,
@@ -189,6 +221,41 @@ func openCache(cfg config.Config) *cache.TTL {
 	return cache.NewTTL(cfg.CacheTTL, cfg.CacheMaxEntries)
 }
 
+func openComputeCache(cfg config.Config, log *slog.Logger) (*computecache.CacheAside, *computecacheredis.Store, error) {
+	if !cfg.ComputeCacheEnabled {
+		return nil, nil, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), cfg.RedisDialTimeout)
+	defer cancel()
+
+	var store *computecacheredis.Store
+	var err error
+	if addrs := computecacheredis.ParseAddrs(cfg.RedisClusterAddrs); len(addrs) > 0 {
+		store, err = computecacheredis.OpenCluster(ctx, addrs, cfg.RedisDialTimeout)
+		if err != nil {
+			return nil, nil, err
+		}
+		log.Info("compute cache", "backend", "redis-cluster", "nodes", len(addrs))
+	} else if cfg.RedisURL != "" {
+		store, err = computecacheredis.Open(ctx, cfg.RedisURL, cfg.RedisDialTimeout)
+		if err != nil {
+			return nil, nil, err
+		}
+		log.Info("compute cache", "backend", "redis")
+	} else {
+		return nil, nil, fmt.Errorf("compute cache enabled but REDIS_URL and REDIS_CLUSTER_ADDRS unset")
+	}
+	ttl := cfg.ComputeCacheTTL
+	if ttl <= 0 {
+		ttl = 24 * time.Hour
+	}
+	return &computecache.CacheAside{
+		Store: store,
+		Codec: computecache.MsgpackCodec{},
+		TTL:   ttl,
+	}, store, nil
+}
+
 func openPlaces(cfg config.Config) (*places.Service, error) {
 	tz, err := places.NewTZF()
 	if err != nil {
@@ -200,7 +267,7 @@ func openPlaces(cfg config.Config) (*places.Service, error) {
 	}, nil
 }
 
-func openFestival(cfg config.Config, p *panchang.Service) (*festival.Service, error) {
+func openFestival(cfg config.Config, p panchang.Backend) (*festival.Service, error) {
 	path := cfg.FestivalRules
 	if path == "" {
 		path = festival.DefaultRulesPath(cfg.FestivalRulesDir)

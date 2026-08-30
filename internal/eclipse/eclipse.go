@@ -49,8 +49,11 @@ type Eclipse struct {
 	Penumbral bool       `json:"penumbral,omitempty"`
 	Local     *LocalView `json:"local,omitempty"`
 	Sutak     *Sutak     `json:"sutak,omitempty"`
-	MoonSign  *MoonSign  `json:"moon_sign,omitempty"`
-	Viewing   *Viewing   `json:"viewing,omitempty"`
+	MoonSign      *MoonSign      `json:"moon_sign,omitempty"`
+	MoonNakshatra *MoonNakshatra `json:"moon_nakshatra,omitempty"`
+	SunSign       *MoonSign      `json:"sun_sign,omitempty"`
+	RashiImpacts  *RashiImpacts  `json:"rashi_impacts,omitempty"`
+	Viewing       *Viewing       `json:"viewing,omitempty"`
 }
 
 // Service scans for eclipses.
@@ -77,8 +80,7 @@ func (s *Service) Find(ctx context.Context, req FindRequest) ([]Eclipse, error) 
 		return nil, fmt.Errorf("eclipse: empty range")
 	}
 	tz := ""
-	hasLoc := req.Location != nil
-	if hasLoc {
+	if req.Location != nil {
 		tz = req.Location.Timezone
 	}
 	if finder, ok := s.Eph.(ephemeris.EclipseFinder); ok {
@@ -97,7 +99,7 @@ func (s *Service) Find(ctx context.Context, req FindRequest) ([]Eclipse, error) 
 		out := make([]Eclipse, 0, len(evs))
 		for _, e := range evs {
 			ev := eventFromSE(e, tz)
-			if err := enrichCultural(ctx, s.Eph, &ev, e.Contacts, req.Ayanamsa, tz, hasLoc); err != nil {
+			if err := enrichCultural(ctx, s.Eph, &ev, e.Contacts, req.Ayanamsa, tz, req.Location != nil); err != nil {
 				return nil, err
 			}
 			out = append(out, ev)
@@ -163,12 +165,11 @@ func (s *Service) findGeometry(ctx context.Context, req FindRequest) ([]Eclipse,
 		havePrev = true
 	}
 	tz := ""
-	hasLoc := req.Location != nil
-	if hasLoc {
+	if req.Location != nil {
 		tz = req.Location.Timezone
 	}
 	for i := range out {
-		if err := enrichCultural(ctx, s.Eph, &out[i], ephemeris.EclipseContacts{}, req.Ayanamsa, tz, hasLoc); err != nil {
+		if err := enrichCultural(ctx, s.Eph, &out[i], ephemeris.EclipseContacts{}, req.Ayanamsa, tz, req.Location != nil); err != nil {
 			return nil, err
 		}
 	}

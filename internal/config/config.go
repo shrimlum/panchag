@@ -42,6 +42,12 @@ type Config struct {
 	CacheTTL        time.Duration
 	CacheMaxEntries int
 
+	RedisURL            string
+	RedisClusterAddrs   string
+	ComputeCacheEnabled bool
+	ComputeCacheTTL     time.Duration
+	RedisDialTimeout    time.Duration
+
 	FestivalRules    string
 	FestivalRulesDir string
 
@@ -136,6 +142,22 @@ func Load() (Config, error) {
 		c.CacheTTL = time.Duration(cacheSec) * time.Second
 	}
 
+	c.RedisURL = os.Getenv("REDIS_URL")
+	c.RedisClusterAddrs = os.Getenv("REDIS_CLUSTER_ADDRS")
+	if c.ComputeCacheEnabled, err = envBool("COMPUTE_CACHE_ENABLED", c.RedisURL != "" || c.RedisClusterAddrs != ""); err != nil {
+		return Config{}, err
+	}
+	computeSec, err := envInt("COMPUTE_CACHE_TTL_SECONDS", 86400)
+	if err != nil {
+		return Config{}, err
+	}
+	if computeSec > 0 {
+		c.ComputeCacheTTL = time.Duration(computeSec) * time.Second
+	}
+	if c.RedisDialTimeout, err = envSeconds("REDIS_DIAL_TIMEOUT_SECONDS", 2); err != nil {
+		return Config{}, err
+	}
+
 	c.APIAllowedClients = splitCSV(os.Getenv("API_ALLOWED_CLIENTS"))
 
 	// Sub==client default: true when gty claim is disabled (empty), else false.
@@ -199,6 +221,10 @@ func (c Config) LogAttrs() []any {
 		"max_inflight", c.MaxInflight,
 		"request_timeout", c.RequestTimeout.String(),
 		"cache_ttl", c.CacheTTL.String(),
+		"compute_cache_enabled", c.ComputeCacheEnabled,
+		"compute_cache_ttl", c.ComputeCacheTTL.String(),
+		"redis_url_set", c.RedisURL != "",
+		"redis_cluster_nodes", len(splitCSV(c.RedisClusterAddrs)),
 		"otel_enabled", c.OTelEnabled,
 		"otel_service", c.OTelServiceName,
 		"otel_endpoint", c.OTelEndpoint,

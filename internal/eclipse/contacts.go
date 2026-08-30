@@ -30,6 +30,11 @@ type ContactsDTO struct {
 	ThirdLocal  string     `json:"third_contact_local,omitempty"`
 	Fourth      *time.Time `json:"fourth_contact,omitempty"`
 	FourthLocal string     `json:"fourth_contact_local,omitempty"`
+	// Lunar penumbral phase (informational; Sutak uses umbral first/fourth).
+	PenumbralFirst       *time.Time `json:"penumbral_first_contact,omitempty"`
+	PenumbralFirstLocal  string     `json:"penumbral_first_contact_local,omitempty"`
+	PenumbralFourth      *time.Time `json:"penumbral_fourth_contact,omitempty"`
+	PenumbralFourthLocal string     `json:"penumbral_fourth_contact_local,omitempty"`
 }
 
 // mapLocal converts ephemeris local data to API DTO with optional local clocks.
@@ -56,6 +61,8 @@ func mapContacts(c ephemeris.EclipseContacts, loc *time.Location) ContactsDTO {
 	dto.Second, dto.SecondLocal = contactField(c.Second, loc)
 	dto.Third, dto.ThirdLocal = contactField(c.Third, loc)
 	dto.Fourth, dto.FourthLocal = contactField(c.Fourth, loc)
+	dto.PenumbralFirst, dto.PenumbralFirstLocal = contactField(c.PenumbralFirst, loc)
+	dto.PenumbralFourth, dto.PenumbralFourthLocal = contactField(c.PenumbralFourth, loc)
 	return dto
 }
 

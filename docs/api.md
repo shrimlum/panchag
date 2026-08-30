@@ -21,6 +21,7 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 | `GET` | `/v1/festivals/month` | Month calendar with festivals |
 | `GET` | `/v1/muhurta/daily` | Core muhurtas, Choghadiya (+ vela flags), Hora, day yogas / flags, Udaya Lagna, Panchaka Rahita |
 | `GET` | `/v1/muhurta/for` | Ranked auspicious windows for a purpose (`purpose=buy_home\|…`) |
+| `GET` | `/v1/muhurta/month` | Best eligible days in a Gregorian month for year-calendar purposes |
 | `GET` | `/v1/muhurta/purposes` | List supported electional purposes and required params |
 | `GET` | `/v1/events` | Planetary ingress / stations / sankranti (`from`, `to`) |
 | `GET` | `/v1/sankranti` | Next nirayana Sun sankranti |
@@ -56,31 +57,55 @@ Query: `lat`, `lon`, `tz`, `date` (optional `ayanamsa`).
 | `udaya_lagna` | Rising-sign spans sunrise→next sunrise |
 | `panchaka_rahita` | Weekday rahita daytime slots (8-part table) |
 | `tarabalam` / `chandrabalam` | Optional when `birth_nakshatra` / `birth_rashi` query params set |
+| `highlights` | Curated `auspicious`, `avoid`, raw `choghadiya_good`, and ranked `good_windows` (Amrit/Shubh/Labh minus Rahu/Yamaganda/Gulika/Dur/velas) |
+
+For generic intraday timing (travel, business, exams, etc.) use **`/v1/muhurta/daily`** — there is no separate purpose ID. Event-specific shastra uses **`/v1/muhurta/for?purpose=…`** (14 purposes; see catalog below).
 
 ### Muhurta for purpose (`GET /v1/muhurta/for`)
 
 Nepali Choghadiya-centric electional scoring for activities.
 
-Query: `lat`, `lon`, `tz`, `date`, **`purpose`** (required), optional `birth_nakshatra` (1–27), `birth_rashi` (1–12), **`birth_date`** (`YYYY-MM-DD`, required for `namkaran`), `ayanamsa`.
+Query: `lat`, `lon`, `tz`, `date`, **`purpose`** (required), optional `birth_nakshatra` (1–27), `birth_rashi` (1–12), **`birth_date`** (`YYYY-MM-DD`, required for `namkaran`), optional **`limit`** (1–20, default 10 windows), `ayanamsa`.
 
-Discover purpose IDs via `GET /v1/muhurta/purposes` (see [`data/electional/purposes.tsv`](../data/electional/purposes.tsv) for the full catalog). Notable gated purposes:
+Discover purpose IDs via `GET /v1/muhurta/purposes` (19 purposes in [`data/electional/purposes.tsv`](../data/electional/purposes.tsv)). Purposes include `category` (`major`) and `ui_mode` (`year_calendar`, `sanskara_day`, `daily`, `vrat`). Notable gated purposes:
 
-- **`marriage` / `engagement`** — calendar gates (forbidden lunar months, tithis, adhika; marriage also rejects Panchak)
+- **`marriage` (tier A)** — strictest: lunar month/tithi, adhika, panchak, Chaturmas, Guru/Shukra combust, **Pitru Paksha**, **eclipse Sutak**, weekday forbid, sunrise/window nakshatra, Vishti karana, 48 min window
+- **`griha_pravesh` (tier B)** — Chaturmas, combust, Pitru Paksha, eclipse Sutak, adhika, panchak, tithi forbid, window lagna/Vishti/combust gates, 48 min
+- **`buy_home` / `buy_vehicle` (tier C)** — Pitru Paksha, eclipse Sutak, Amavasya/Chaturdashi tithis; Vishti at window start; `buy_home` also rejects panchak days
+- **`engagement` (tier D)** — marriage-family month/tithi/adhika gates + Pitru/eclipse + window lagna/Vishti
+- **`annaprashan` / `namkaran` / `mundan` (tier D sanskara)** — allow-lists and/or life-day anchor; Pitru/eclipse; window Vishti/yoga
+- **`shiva_pooja`, `hom_havan`, `satya_narayan_pooja`, … (tier E ritual)** — Pitru/eclipse/Amavasya forbid + 48 min; calendar **boosts** on favorable weekday/tithi (`boost_*` columns)
+- **`application_submit`, `business_*`, `new_job`, `contract_signing` (tier F)** — Pitru/eclipse/Amavasya day forbid; favorable weekday/tithi/nakshatra **boost scores** without rejecting other days
+- **`buy_vehicle`** — slots starting at or after **21:00** local are dropped
 - **`namkaran`** — requires `birth_date`; only life days **11 or 12** (birth day = day 1 in `tz`)
-- **`medical`** — tagged `cultural_optional` (soft flag; scoring unchanged)
+
+Other removed IDs (`travel`, `exam`, `medical`, …) still use **`/v1/muhurta/daily`** only.
 
 Response fields:
 
 | Field | Meaning |
 |-------|---------|
 | `eligible` | Whether calendar gates passed for this civil date |
-| `gate_reasons` | Why the day was rejected (when `eligible` is false) |
+| `gate_reasons` | Why the day was rejected (e.g. `pitru_paksha forbidden`, `eclipse_sutak forbidden`, `chaturmas forbidden`) |
+| `category` / `ui_mode` | Purpose grouping for client routing |
 | `tags` | Purpose metadata (e.g. `cultural_optional`) |
 | `life_day` | Computed life day when `birth_date` is provided |
 | `expected_dates` | Suggested civil dates for allowed life days (Namkaran helper) |
-| `windows` | Ranked intervals with `score`, `matched_rules`, choghadiya/hora/lagna context |
+| `best_times` | Top 1–3 curated windows (subset of `windows`) |
+| `windows` | Full ranked intervals with `score`, `matched_rules`, choghadiya/hora/lagna context |
+| `notes` | e.g. no window meets minimum duration |
 
-Scoring prefers Amrit/Shubh/Labh, subtracts Rahu/Yamaganda/Gulika/Dur and velas, boosts Abhijit/Vijaya/Amrit Kalam/etc., optional Tara filter.
+Scoring prefers Amrit/Shubh/Labh, subtracts Rahu/Yamaganda/Gulika/Dur and velas, boosts Abhijit/Vijaya/Amrit Kalam/etc., optional Tara filter. Windows shorter than the purpose `min_window_minutes` are dropped (5 min default for year-calendar pages; 48 min for major rituals).
+
+### Muhurta month (`GET /v1/muhurta/month`)
+
+Rank best **days** in a Gregorian month for **`ui_mode=year_calendar`** purposes (`marriage`, `griha_pravesh`, `buy_home`, `buy_vehicle`).
+
+Query: `lat`, `lon`, `tz`, **`year`**, **`month`** (1–12), **`purpose`** (required), optional `birth_nakshatra`, `birth_rashi`, `birth_date`, **`limit`** (1–31, default 7 ranked days), `ayanamsa`.
+
+Returns `{ year, month, purpose, scanned_days, eligible_days, days: [{ date, tithi, nakshatra, best_score, best_time, window_count }] }`.
+
+Use `/v1/muhurta/for?date=…` after picking a day. Sanskara/daily/vrat purposes return **400** on this route.
 
 ### Eclipses (`GET /v1/eclipses`)
 
@@ -92,14 +117,17 @@ Prefers Swiss `when_*` (`source: "se"`); geometry fallback when the adapter is n
 |-------|----------|
 | `kind` / `type` / `peak_time` | Solar or lunar; classification; UTC peak |
 | `source` | `se` or `geometry` |
-| `local` | When place set: visibility, magnitude, alts, `contacts` (first…fourth + local clocks) |
-| `sutak` | `drik_common`: solar **12h** / lunar **9h** before first contact → end contact; `applies` is local visibility when place set, else true. Omitted without contacts |
+| `local` | When place set: visibility, magnitude, alts, `contacts` (first…fourth, optional lunar penumbral first/fourth + local clocks) |
+| `sutak` | `traditional`: solar **12h** / lunar **9h** before first (umbral) contact; `relaxed` kids/old/sick **3h**; ends at last contact. `applies` follows local visibility when place set. Omitted without contacts |
 | `moon_sign` | Sidereal Moon rashi at peak (`number` 1–12, `name`) |
-| `viewing` | `drik_common`: solar never allowed; lunar allowed; `favourable` follows local visibility when place set |
+| `moon_nakshatra` | Moon nakshatra at peak (`number`, `name`, `pada`, `lord`) |
+| `sun_sign` | Sidereal Sun rashi at peak |
+| `rashi_impacts` | All 12 birth moon-sign impacts (`beneficial_moon_signs`, `challenging_moon_signs`, `highly_activated_moon_signs`, `signs[]`) |
+| `viewing` | Ritual darshan: solar never `allowed`; lunar notes for visibility — use `local.visible` for geographic visibility |
 
 ### Muhurta purposes (`GET /v1/muhurta/purposes`)
 
-Returns `{ "purposes": [{ "id", "name_en", "tags", "required_params", "description" }, …] }` for client discovery.
+Returns `{ "purposes": [{ "id", "name_en", "category", "ui_mode", "drik_ref", "tags", "required_params", "description" }, …] }` for client discovery.
 
 Minute clocks use **round-to-nearest** (≥30s up), not truncation — so `19:42:58` displays as `7:43 PM`.
 

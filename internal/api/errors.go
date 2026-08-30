@@ -49,6 +49,8 @@ func clientMessage(err error) (string, bool) {
 		return err.Error(), true
 	case errors.Is(err, electional.ErrUnknownPurpose):
 		return err.Error(), true
+	case errors.Is(err, electional.ErrUnsupportedMonthPurpose):
+		return err.Error(), true
 	default:
 		return "", false
 	}
@@ -71,6 +73,8 @@ func calcClientMessage(err error) (string, bool) {
 	case errors.Is(err, electional.ErrBirthDateRequired):
 		return err.Error(), true
 	case errors.Is(err, electional.ErrUnknownPurpose):
+		return err.Error(), true
+	case errors.Is(err, electional.ErrUnsupportedMonthPurpose):
 		return err.Error(), true
 	default:
 		return "", false

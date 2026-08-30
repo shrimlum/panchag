@@ -36,11 +36,13 @@ type EclipseSearch struct {
 
 // EclipseContacts holds named contact instants (UTC).
 type EclipseContacts struct {
-	Max    time.Time
-	First  *time.Time
-	Second *time.Time
-	Third  *time.Time
-	Fourth *time.Time
+	Max             time.Time
+	First           *time.Time
+	Second          *time.Time
+	Third           *time.Time
+	Fourth          *time.Time
+	PenumbralFirst  *time.Time // lunar only (SE tret[6])
+	PenumbralFourth *time.Time // lunar only (SE tret[7])
 }
 
 // EclipseLocal is observer-specific visibility at peak.

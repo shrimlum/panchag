@@ -29,6 +29,7 @@ type DailyResult struct {
 	Timezone       string                 `json:"timezone"`
 	Sunrise        time.Time              `json:"sunrise"`
 	Sunset         time.Time              `json:"sunset"`
+	NextSunrise    time.Time              `json:"next_sunrise"`
 	SunriseLocal   string                 `json:"sunrise_local,omitempty"`
 	SunsetLocal    string                 `json:"sunset_local,omitempty"`
 	Core           []Window               `json:"core"`
@@ -40,6 +41,7 @@ type DailyResult struct {
 	PanchakaRahita []PanchakaRahitaWindow `json:"panchaka_rahita,omitempty"`
 	Tarabalam      *TaraResult            `json:"tarabalam,omitempty"`
 	Chandrabalam   *ChandraBalamResult    `json:"chandrabalam,omitempty"`
+	Highlights     Highlights             `json:"highlights,omitempty"`
 }
 
 // Daily returns muhurta tables for a civil date.
@@ -109,6 +111,7 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 		Timezone:       tz,
 		Sunrise:        sunrise,
 		Sunset:         sunset,
+		NextSunrise:    nextSunrise,
 		Core:           bundle.Core,
 		Choghadiya:     Choghadiya(sunrise, sunset, nextSunrise, wd),
 		Hora:           Hora(sunrise, sunset, nextSunrise, wd),
@@ -137,5 +140,6 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	}
 
 	AnnotateLocalClocks(res, locTZ)
+	res.Highlights = BuildHighlights(res)
 	return res, nil
 }

@@ -1,5 +1,5 @@
 # Minimal root Makefile for common workflows.
-.PHONY: test vet swiss-setup swiss-test run run-swiss docker-build compose-up compose-down smoke govulncheck
+.PHONY: test vet swiss-setup swiss-test run run-swiss docker-build compose-up compose-down compose-purge smoke govulncheck
 
 test:
 	go test ./...
@@ -27,6 +27,7 @@ run-otel:
 
 # Prefer Podman when available.
 COMPOSE ?= $(shell command -v podman >/dev/null 2>&1 && echo "podman compose" || echo "docker compose")
+CURL ?= curl -sf --connect-timeout 2 --max-time 10
 
 docker-build:
 	podman build -t panchang-api:local . 2>/dev/null || docker build -t panchang-api:local .
@@ -37,18 +38,26 @@ compose-up:
 compose-down:
 	$(COMPOSE) down
 
-# Local API smoke: Podman/Compose forces REQUIRE_SWISS=true (Swiss image).
-# Set AUTH_DISABLED=true in .env for /v1 without an IdP.
-smoke: compose-up
+# Stop stack, remove volumes, prune dangling images (saves disk before rebuild).
+compose-purge:
+	-$(COMPOSE) down -v --remove-orphans 2>/dev/null
+	@if command -v podman >/dev/null 2>&1; then \
+		podman image prune -af 2>/dev/null || true; \
+		podman builder prune -af 2>/dev/null || true; \
+	fi
+
+# Purge old containers/images then deploy fresh stack + smoke.
+smoke: compose-purge compose-up
 	@echo "waiting for API..."
 	@for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do \
-		curl -sf http://127.0.0.1:8080/live >/dev/null && break; \
+		$(CURL) http://127.0.0.1:8080/live >/dev/null && break; \
 		sleep 2; \
 	done
-	curl -sf http://127.0.0.1:8080/live | grep -q ok
-	curl -sf http://127.0.0.1:8080/ready | grep -q ready
-	curl -sf "http://127.0.0.1:8080/v1/license" | grep -q AGPL
-	curl -sf "http://127.0.0.1:8080/v1/panchang/daily?lat=27.7172&lon=85.324&tz=Asia/Kathmandu&date=2024-01-15" | grep -q tithi
+	$(CURL) http://127.0.0.1:8080/live | grep -q ok
+	$(CURL) http://127.0.0.1:8080/ready | grep -q ready
+	$(CURL) "http://127.0.0.1:8080/v1/license" | grep -q AGPL
+	$(CURL) "http://127.0.0.1:8080/v1/panchang/daily?lat=27.7172&lon=85.324&tz=Asia/Kathmandu&date=2024-01-15" | grep -q tithi
+	$(CURL) "http://127.0.0.1:8080/v1/muhurta/purposes" | grep -q application_submit
 	@echo "smoke ok (REQUIRE_SWISS enforced by compose)"
 
 govulncheck:

@@ -51,7 +51,7 @@ kukur-tihar	Kukur Tihar	कुकुर-तिहार	Annual|Nepal|Tihar	lunar
 kaag-tihar	Kaag Tihar	काग-तिहार	Annual|Nepal|Tihar	lunar_month	8	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Trayodashi — Kaag Tihar / crow day (often aligned with Dhanteras timing).
 bhai-tika	Bhai Tika	भाई-टीका	Annual|Nepal|Tihar	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Dwitiya — Bhai Tika (Nepali sibling festival; same tithi as Bhai Dooj).
 chhath-parva	Chhath Parva	छठ-पर्व	Annual|Nepal	lunar_month	8	tithi	6	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Shashthi — Chhath Parva (sunrise civil-day marking; evening rituals are separate).
-kushe-aunsi	Kushe Aunsi	कुशे-औंसी	Annual|Nepal	lunar_month	6	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Amavasya — Kushe Aunsi (Father's Day in Nepal).
+kushe-aunsi	Kushe Aunsi	कुशेऔंसी|बुवाको मुख हेर्ने	Annual|Nepal	lunar_month	6	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Amavasya — Kushe Aunsi (कुशेऔंसी); also बुवाको मुख हेर्ने (Father's Day in Nepal).
 mata-tirtha-aunsi	Mata Tirtha Aunsi	माता-तीर्थ-औंसी	Annual|Nepal	lunar_month	2	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Vaishakha Amavasya — Mata Tirtha Aunsi (Mother's Day in Nepal).
 bibaha-panchami	Bibaha Panchami	विवाह-पञ्चमी	Annual|Nepal	lunar_month	9	tithi	5	सूर्योदयः	puurvaviddha	nija_only		0	Margashirsha Shukla Panchami — Bibaha Panchami (Sita–Ram wedding observance; Janakpur).
 buddha-jayanti	Buddha Jayanti	बुद्ध-जयन्ती	Annual|Nepal|Buddha	lunar_month	2	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Vaishakha Purnima — Buddha Jayanti / Buddha Purnima (major Nepal public holiday).

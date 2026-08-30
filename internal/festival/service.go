@@ -15,7 +15,7 @@ import (
 // Service matches festivals using daily panchang angas.
 type Service struct {
 	Rules    *Collection
-	Panchang *panchang.Service
+	Panchang panchang.Backend
 }
 
 // DayRequest asks for festivals on one civil date.
@@ -203,7 +203,7 @@ func (s *Service) contextFromDaily(ctx context.Context, loc domain.Location, aya
 
 func (s *Service) angasAt(ctx context.Context, aya ephemeris.Ayanamsa, t time.Time) (DayAngas, error) {
 	jd := ephemeris.TimeToJulianDay(t.UTC())
-	pos, err := s.Panchang.Eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Sun, ephemeris.Moon})
+	pos, err := s.Panchang.Ephemeris().Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Sun, ephemeris.Moon})
 	if err != nil {
 		return DayAngas{}, err
 	}

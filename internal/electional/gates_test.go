@@ -36,7 +36,7 @@ func goodMarriageSnap() electional.DaySnapshot {
 }
 
 func TestCheckGatesNoRulesAlwaysEligible(t *testing.T) {
-	rule := electional.PurposeRule{ID: "travel"}
+	rule := electional.PurposeRule{ID: "generic"}
 	ok, reasons := electional.CheckGates(rule, goodMarriageSnap(), electional.AnchorContext{})
 	if !ok || len(reasons) != 0 {
 		t.Fatalf("ok=%v reasons=%v", ok, reasons)
@@ -112,9 +112,19 @@ func TestNamkaranLifeDayGate(t *testing.T) {
 	}
 }
 
+func TestCheckGatesChaturmas(t *testing.T) {
+	rule := electional.PurposeRule{ID: "marriage", ForbidChaturmas: true}
+	snap := goodMarriageSnap()
+	snap.Chaturmas = true
+	ok, reasons := electional.CheckGates(rule, snap, electional.AnchorContext{})
+	if ok || len(reasons) == 0 {
+		t.Fatalf("ok=%v reasons=%v", ok, reasons)
+	}
+}
+
 func TestRuleNeedsGates(t *testing.T) {
-	if electional.RuleNeedsGates(electional.PurposeRule{ID: "travel"}) {
-		t.Fatal("travel should not need gates")
+	if electional.RuleNeedsGates(electional.PurposeRule{ID: "generic"}) {
+		t.Fatal("generic rule should not need gates")
 	}
 	if !electional.RuleNeedsGates(marriageRule()) {
 		t.Fatal("marriage should need gates")

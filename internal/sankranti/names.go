@@ -20,6 +20,38 @@ var (
 	}
 )
 
+// RashiNameNE returns the Devanagari rashi name for sign 1–12.
+func RashiNameNE(n int) string {
+	if n < 1 || n > 12 {
+		return ""
+	}
+	return rashiSA[n]
+}
+
+// RashiNameEN returns the Sanskrit-style English rashi name for sign 1–12.
+func RashiNameEN(n int) string {
+	if n < 1 || n > 12 {
+		return ""
+	}
+	return rashiEN[n]
+}
+
+// MonthNameEN returns the saura month English name for sign 1–12.
+func MonthNameEN(n int) string {
+	if n < 1 || n > 12 {
+		return ""
+	}
+	return monthEN[n]
+}
+
+// MonthNameNP returns the Nepali saura month name for sign 1–12.
+func MonthNameNP(n int) string {
+	if n < 1 || n > 12 {
+		return ""
+	}
+	return monthNP[n]
+}
+
 // CommonNames returns display aliases for the sankranti into the given sign (1–12).
 func CommonNames(intoSign int) []string {
 	switch intoSign {

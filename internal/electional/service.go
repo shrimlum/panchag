@@ -3,6 +3,7 @@ package electional
 import (
 	"context"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/shrimlum/panchang/internal/domain"
@@ -25,7 +26,22 @@ type PanchangProvider interface {
 type Service struct {
 	Daily    DailyProvider
 	Panchang PanchangProvider
+	Eph      ephemeris.BodyLongitudes
+	Eclipse  EclipseFinder
+	BS       BSConverter
 	Catalog  *Catalog
+
+	cacheMu      sync.Mutex
+	chaturmas    map[chaturmasCacheKey]ChaturmasBounds
+	eclipseSutak map[eclipseBSYearKey][]SutakInterval
+}
+
+type chaturmasCacheKey struct {
+	year     int
+	lat      float64
+	lon      float64
+	tz       string
+	ayanamsa ephemeris.Ayanamsa
 }
 
 // ForRequest asks for ranked windows for one purpose on a civil date.
@@ -47,10 +63,13 @@ type ForResult struct {
 	Purpose        string              `json:"purpose"`
 	PurposeEN      string              `json:"purpose_name"`
 	Tags           []string            `json:"tags,omitempty"`
+	Category       string              `json:"category,omitempty"`
+	UIMode         string              `json:"ui_mode,omitempty"`
 	Eligible       bool                `json:"eligible"`
 	GateReasons    []string            `json:"gate_reasons,omitempty"`
 	LifeDay        int                 `json:"life_day,omitempty"`
 	ExpectedDates  []string            `json:"expected_dates,omitempty"`
+	BestTimes      []ScoredWindow      `json:"best_times,omitempty"`
 	Windows        []ScoredWindow      `json:"windows"`
 	Tarabalam      *muhurta.TaraResult `json:"tarabalam,omitempty"`
 	Notes          []string            `json:"notes,omitempty"`
@@ -77,96 +96,28 @@ func (s *Service) For(ctx context.Context, req ForRequest) (*ForResult, error) {
 		return nil, err
 	}
 
-	locTZ, err := domain.LoadLocation(req.Location.Timezone)
-	if err != nil {
-		locTZ = time.UTC
-	}
-
-	anchor := AnchorContext{
-		BirthDate: req.BirthDate,
-		QueryDate: req.Date,
-		Location:  locTZ,
-	}
-
-	eligible := true
-	var gateReasons []string
-	var expectedDates []string
-
-	if RuleNeedsGates(rule) {
-		if s.Panchang == nil {
-			return nil, fmt.Errorf("electional: panchang provider required for gated purpose %q", rule.ID)
-		}
-		panch, err := s.Panchang.Daily(ctx, panchang.DailyRequest{
-			Location: req.Location, Date: req.Date, Ayanamsa: req.Ayanamsa,
-		})
-		if err != nil {
-			return nil, err
-		}
-		snap := DaySnapshotFromPanchang(panch)
-		eligible, gateReasons = CheckGates(rule, snap, anchor)
-		if len(rule.AllowedLifeDays) > 0 && !req.BirthDate.IsZero() {
-			expectedDates = ExpectedLifeDayDates(req.BirthDate, locTZ, rule.AllowedLifeDays...)
-		}
-	} else if len(rule.AllowedLifeDays) > 0 {
-		eligible, gateReasons = CheckGates(rule, DaySnapshot{}, anchor)
-		if !req.BirthDate.IsZero() {
-			expectedDates = ExpectedLifeDayDates(req.BirthDate, locTZ, rule.AllowedLifeDays...)
-		}
-	}
-
-	res := &ForResult{
-		Date:          formatCivilDate(req.Date, locTZ),
-		Timezone:      req.Location.Timezone,
-		Purpose:       rule.ID,
-		PurposeEN:     rule.NameEN,
-		Tags:          rule.Tags,
-		Eligible:      eligible,
-		GateReasons:   gateReasons,
-		ExpectedDates: expectedDates,
-		Windows:       nil,
-	}
-	if ld := anchor.LifeDayValue(); ld > 0 {
-		res.LifeDay = ld
-	}
-
-	if !eligible {
-		return res, nil
-	}
-
-	day, err := s.Daily.Daily(ctx, muhurta.DailyRequest{
-		Location:       req.Location,
-		Date:           req.Date,
-		Ayanamsa:       req.Ayanamsa,
-		BirthNakshatra: req.BirthNakshatra,
-		BirthRashi:     req.BirthRashi,
-	})
+	ev, err := s.EvaluateDay(ctx, rule, req, nil)
 	if err != nil {
 		return nil, err
 	}
-	res.Date = day.Date
-	res.Timezone = day.Timezone
 
-	wins := ScoreDay(day, rule, day.Tarabalam)
-	limit := req.Limit
-	if limit <= 0 {
-		limit = 10
-	}
-	if len(wins) > limit {
-		wins = wins[:limit]
-	}
-	if loc, err := domain.LoadLocation(day.Timezone); err == nil {
-		for i := range wins {
-			wins[i].StartLocal = domain.FormatLocalClock12(wins[i].Start, loc)
-			wins[i].EndLocal = domain.FormatLocalClock12(wins[i].End, loc)
-		}
-	}
-	res.Windows = wins
-	res.Tarabalam = day.Tarabalam
-
-	if rule.RequireAuspTara && req.BirthNakshatra == 0 {
-		res.Notes = append(res.Notes, "purpose prefers auspicious tarabalam; pass birth_nakshatra")
-	}
-	return res, nil
+	return &ForResult{
+		Date:          ev.Date,
+		Timezone:      ev.Timezone,
+		Purpose:       rule.ID,
+		PurposeEN:     rule.NameEN,
+		Tags:          rule.Tags,
+		Category:      rule.Category,
+		UIMode:        rule.UIMode,
+		Eligible:      ev.Eligible,
+		GateReasons:   ev.GateReasons,
+		LifeDay:       ev.LifeDay,
+		ExpectedDates: ev.ExpectedDates,
+		BestTimes:     ev.BestTimes,
+		Windows:       ev.Windows,
+		Tarabalam:     ev.Tarabalam,
+		Notes:         ev.Notes,
+	}, nil
 }
 
 func formatCivilDate(d time.Time, loc *time.Location) string {

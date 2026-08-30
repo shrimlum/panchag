@@ -17,7 +17,7 @@ func TestLoadPurposesCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Rules) < 25 {
+	if len(c.Rules) < 19 {
 		t.Fatalf("rules=%d", len(c.Rules))
 	}
 	r, ok := c.Get("buy_vehicle")

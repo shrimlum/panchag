@@ -194,6 +194,15 @@ func newIngress(tm time.Time, fromSign, intoSign int, lon float64) *Ingress {
 	}
 }
 
+// MakeIngress builds a display-ready ingress from packed cache fields.
+func MakeIngress(tm time.Time, fromSign, intoSign int, lon float64) Ingress {
+	ing := newIngress(tm, fromSign, intoSign, lon)
+	if ing == nil {
+		return Ingress{}
+	}
+	return *ing
+}
+
 func (s *Service) sunLon(ctx context.Context, t time.Time, aya ephemeris.Ayanamsa) (float64, error) {
 	jd := ephemeris.TimeToJulianDay(t)
 	ps, err := s.Eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Sun})

@@ -42,26 +42,62 @@ func enrichCultural(
 		return nil
 	}
 	jd := ephemeris.TimeToJulianDay(ev.PeakTime.UTC())
-	ps, err := eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Moon})
+	ps, err := eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Sun, ephemeris.Moon})
 	if err != nil {
 		return err
 	}
+	var sunLon, moonLon float64
 	for _, p := range ps {
-		if p.Body == ephemeris.Moon {
-			ms := MoonSignAt(p.Longitude)
-			ev.MoonSign = &ms
-			break
+		switch p.Body {
+		case ephemeris.Sun:
+			sunLon = p.Longitude
+		case ephemeris.Moon:
+			moonLon = p.Longitude
 		}
+	}
+	if moonLon != 0 {
+		ms := MoonSignAt(moonLon)
+		ev.MoonSign = &ms
+		nak := NakshatraAt(moonLon)
+		ev.MoonNakshatra = &nak
+	}
+	if sunLon != 0 {
+		ss := MoonSignAt(sunLon)
+		ev.SunSign = &ss
+	}
+	if ev.MoonSign != nil {
+		nakNum := 0
+		if ev.MoonNakshatra != nil {
+			nakNum = ev.MoonNakshatra.Number
+		}
+		sunNum := 0
+		if ev.SunSign != nil {
+			sunNum = ev.SunSign.Number
+		}
+		ri := ComputeRashiImpacts(ev.MoonSign.Number, nakNum, sunNum)
+		ev.RashiImpacts = &ri
 	}
 	return nil
 }
 
 // resolveSutakContacts prefers local contacts when the eclipse is visible locally;
-// otherwise uses global contacts.
+// otherwise uses global contacts. Partial lunar events often expose only
+// second/third (umbral) contacts — treat those as start/end when first/fourth absent.
 func resolveSutakContacts(ev *Eclipse, global ephemeris.EclipseContacts) (first, end *time.Time) {
-	if ev.Local != nil && ev.Local.Visible && ev.Local.Contacts.First != nil {
+	if ev.Local != nil && ev.Local.Visible {
 		c := ev.Local.Contacts
-		return c.First, sutakEndContact(c.Fourth, c.Third)
+		start := c.First
+		if start == nil {
+			start = c.Second
+		}
+		finish := sutakEndContact(c.Fourth, c.Third)
+		if start != nil && finish != nil {
+			return start, finish
+		}
 	}
-	return global.First, sutakEndContact(global.Fourth, global.Third)
+	start := global.First
+	if start == nil {
+		start = global.Second
+	}
+	return start, sutakEndContact(global.Fourth, global.Third)
 }

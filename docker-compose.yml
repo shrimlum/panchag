@@ -1,14 +1,12 @@
-# Local stack: API + OpenTelemetry Collector (contrib: OTLP + Prometheus).
+# Local stack: API + OpenTelemetry Collector + Redis (primary + replica).
 # Preferred local path (Podman):
 #   cp .env.example .env   # AUTH_DISABLED=true for smoke without IdP
 #   make smoke             # or: make compose-up
 #
-# Compose forces REQUIRE_SWISS=true (Swiss image). Do not rely on bare `go run` for local API.
+# Redis: 2-node primary/replica (not Redis Cluster — cluster mode needs 3+ masters).
+# API uses redis-master for compute cache; replica is for HA/read scaling.
 #
 # API: http://localhost:8080
-# OTLP HTTP: localhost:4318
-# Prometheus scrape: localhost:8889/metrics
-# Prod collector example: deploy/otel-collector-prod.yaml
 
 services:
   otel-collector:
@@ -17,9 +15,34 @@ services:
     volumes:
       - ./deploy/otel-collector.yaml:/etc/otel-collector-config.yaml:ro
     ports:
-      - "4317:4317" # OTLP gRPC
-      - "4318:4318" # OTLP HTTP
-      - "8889:8889" # Prometheus metrics
+      - "4317:4317"
+      - "4318:4318"
+      - "8889:8889"
+
+  redis-master:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--bind", "0.0.0.0"]
+    volumes:
+      - redis-master-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-replica:
+    image: redis:7-alpine
+    command: ["redis-server", "--replicaof", "redis-master", "6379", "--appendonly", "yes", "--bind", "0.0.0.0"]
+    volumes:
+      - redis-replica-data:/data
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   api:
     build: .
@@ -36,5 +59,17 @@ services:
       OTEL_SERVICE_NAME: panchang-api
       OTEL_EXPORTER_OTLP_ENDPOINT: otel-collector:4318
       OTEL_EXPORTER_OTLP_INSECURE: "true"
+      COMPUTE_CACHE_ENABLED: "true"
+      COMPUTE_CACHE_TTL_SECONDS: "86400"
+      REDIS_URL: redis://redis-master:6379/0
+      REDIS_CLUSTER_ADDRS: ""
+      REDIS_DIAL_TIMEOUT_SECONDS: "5"
     depends_on:
-      - otel-collector
+      otel-collector:
+        condition: service_started
+      redis-master:
+        condition: service_healthy
+
+volumes:
+  redis-master-data:
+  redis-replica-data:

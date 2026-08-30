@@ -129,6 +129,19 @@ func parseBoolQuery(r *http.Request, key string) bool {
 	return v == "1" || v == "true" || v == "yes"
 }
 
+// parseLimitQuery reads optional limit; zero defaultVal means caller applies its own default.
+func parseLimitQuery(r *http.Request, min, max, defaultVal int) (int, error) {
+	raw := strings.TrimSpace(r.URL.Query().Get("limit"))
+	if raw == "" {
+		return defaultVal, nil
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < min || n > max {
+		return 0, errString("limit out of range")
+	}
+	return n, nil
+}
+
 // parseGregorianYearMonth reads year and month=1..12 from the query string.
 func parseGregorianYearMonth(r *http.Request) (year int, month time.Month, err error) {
 	year, err = strconv.Atoi(r.URL.Query().Get("year"))

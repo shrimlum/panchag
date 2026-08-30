@@ -63,8 +63,13 @@ cp .env.example .env   # local only; gitignored
 | `HTTP_MAX_BODY_BYTES` | `65536` | POST body cap |
 | `HTTP_MAX_INFLIGHT` | `64` | Concurrency limit |
 | `API_MAX_RANGE_DAYS` | `366` | Max span for `/v1/events` and `/v1/eclipses` |
-| `CACHE_TTL_SECONDS` | `60` | `0` disables |
+| `CACHE_TTL_SECONDS` | `60` | `0` disables HTTP GET response cache |
 | `CACHE_MAX_ENTRIES` | `2048` | In-memory GET cache size |
+| `COMPUTE_CACHE_ENABLED` | `true` when Redis set | Shared daily panchang/muhurta cache |
+| `COMPUTE_CACHE_TTL_SECONDS` | `86400` | Compute cache TTL (deterministic data) |
+| `REDIS_URL` | — | Standalone Redis (`redis://host:6379/0`) |
+| `REDIS_CLUSTER_ADDRS` | — | Comma-separated Redis Cluster nodes (production; needs 3+ masters) |
+| `REDIS_DIAL_TIMEOUT_SECONDS` | `5` | Boot-time Redis ping timeout; API starts without cache if unreachable |
 | `FESTIVAL_RULES` / `FESTIVAL_RULES_DIR` | `data/festivals` | Festival catalog |
 | `NOMINATIM_USER_AGENT` | Panchang/1.0… | OSM policy |
 | `NOMINATIM_TIMEOUT_SECONDS` | `15` | Outbound timeout |

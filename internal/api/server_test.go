@@ -60,7 +60,7 @@ func testServerWithEph(t *testing.T, eph *fake.Ephemeris) *api.Server {
 		Panchang:   ps,
 		Festival:   &festival.Service{Rules: col, Panchang: ps},
 		Muhurta:    muhSvc,
-		Electional: &electional.Service{Daily: muhSvc, Panchang: ps, Catalog: electCat},
+		Electional: &electional.Service{Daily: muhSvc, Panchang: ps, Eph: eph, Catalog: electCat},
 		Planets:    &planets.Service{Eph: eph, Sankranti: sk},
 		Sankranti:  sk,
 		BS:         bsSvc,
@@ -220,45 +220,62 @@ func TestMuhurtaDaily(t *testing.T) {
 func TestMuhurtaFor(t *testing.T) {
 	srv := testServer(t)
 	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/for?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05&purpose=buy_vehicle", nil)
+		"/v1/muhurta/for?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-15&purpose=buy_vehicle", nil)
 	rr := httptest.NewRecorder()
 	srv.Mux.ServeHTTP(rr, req)
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
 	var body struct {
-		Purpose  string `json:"purpose"`
-		Eligible bool   `json:"eligible"`
-		Windows  []struct {
+		Purpose     string   `json:"purpose"`
+		Eligible    bool     `json:"eligible"`
+		GateReasons []string `json:"gate_reasons"`
+		Windows     []struct {
 			Score int `json:"score"`
 		} `json:"windows"`
 	}
 	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if body.Purpose != "buy_vehicle" || !body.Eligible {
-		t.Fatalf("%+v", body)
+	if body.Purpose != "buy_vehicle" {
+		t.Fatalf("purpose=%q", body.Purpose)
 	}
-	_ = body.Windows
+	if !body.Eligible {
+		t.Fatalf("eligible=false reasons=%v", body.GateReasons)
+	}
+	if len(body.Windows) == 0 {
+		t.Fatal("expected windows")
+	}
 }
 
-func TestMuhurtaForMedicalTag(t *testing.T) {
+func TestMuhurtaForRemovedPurposeUnknown(t *testing.T) {
 	srv := testServer(t)
 	req := httptest.NewRequest(http.MethodGet,
 		"/v1/muhurta/for?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05&purpose=medical", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 400 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+}
+
+func TestMuhurtaForStartPoojaRitual(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/for?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05&purpose=start_pooja", nil)
 	rr := httptest.NewRecorder()
 	srv.Mux.ServeHTTP(rr, req)
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
 	var body struct {
-		Tags []string `json:"tags"`
+		Purpose string `json:"purpose"`
 	}
 	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if len(body.Tags) != 1 || body.Tags[0] != "cultural_optional" {
-		t.Fatalf("tags=%v", body.Tags)
+	if body.Purpose != "start_pooja" {
+		t.Fatalf("purpose=%q", body.Purpose)
 	}
 }
 
@@ -289,8 +306,8 @@ func TestMuhurtaPurposes(t *testing.T) {
 	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if len(body.Purposes) < 25 {
-		t.Fatalf("purposes=%d", len(body.Purposes))
+	if len(body.Purposes) != 19 {
+		t.Fatalf("purposes=%d want 19", len(body.Purposes))
 	}
 	found := false
 	for _, p := range body.Purposes {
@@ -300,6 +317,97 @@ func TestMuhurtaPurposes(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("missing namkaran")
+	}
+}
+
+func TestMuhurtaForBestTimes(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/for?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-15&purpose=buy_vehicle&limit=5", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		BestTimes []struct {
+			Score int `json:"score"`
+		} `json:"best_times"`
+		Windows []struct{} `json:"windows"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.BestTimes) == 0 {
+		t.Fatal("expected best_times")
+	}
+	if len(body.BestTimes) > 3 {
+		t.Fatalf("best_times=%d", len(body.BestTimes))
+	}
+}
+
+func TestMuhurtaMonthMarriage(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/month?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026&month=2&purpose=marriage&limit=3", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Purpose string `json:"purpose"`
+		Days    []struct {
+			Date string `json:"date"`
+		} `json:"days"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Purpose != "marriage" {
+		t.Fatalf("purpose=%q", body.Purpose)
+	}
+}
+
+func TestMuhurtaMonthRejectsTravel(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/month?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026&month=2&purpose=travel", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 400 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+}
+
+func TestMuhurtaDailyHighlights(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/muhurta/daily?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-15", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Highlights struct {
+			Auspicious  []struct {
+				Name string `json:"name"`
+			} `json:"auspicious"`
+			GoodWindows []struct {
+				Choghadiya string `json:"choghadiya"`
+				Score      int    `json:"score"`
+			} `json:"good_windows"`
+		} `json:"highlights"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.Highlights.Auspicious) == 0 {
+		t.Fatal("expected highlights")
+	}
+	if len(body.Highlights.GoodWindows) == 0 {
+		t.Fatal("expected good_windows")
 	}
 }
 
@@ -324,10 +432,12 @@ func TestEclipsesGlobal(t *testing.T) {
 				Name   string `json:"name"`
 			} `json:"moon_sign"`
 			Viewing *struct {
-				Scheme     string `json:"scheme"`
-				Allowed    bool   `json:"allowed"`
-				Favourable bool   `json:"favourable"`
+				Scheme  string `json:"scheme"`
+				Allowed bool   `json:"allowed"`
 			} `json:"viewing"`
+			RashiImpacts *struct {
+				Signs []any `json:"signs"`
+			} `json:"rashi_impacts"`
 		} `json:"eclipses"`
 		Location any `json:"location"`
 	}
@@ -343,6 +453,9 @@ func TestEclipsesGlobal(t *testing.T) {
 		}
 		if e.Viewing == nil || e.Viewing.Scheme == "" {
 			t.Fatalf("viewing missing: %+v", e)
+		}
+		if e.RashiImpacts == nil || len(e.RashiImpacts.Signs) != 12 {
+			t.Fatalf("rashi_impacts missing: %+v", e)
 		}
 	}
 }

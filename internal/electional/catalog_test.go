@@ -21,20 +21,22 @@ func TestLoadPurposesCatalogExtended(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Rules) < 25 {
-		t.Fatalf("rules=%d want >=25", len(c.Rules))
-	}
-	med, ok := c.Get("medical")
-	if !ok || len(med.Tags) != 1 || med.Tags[0] != "cultural_optional" {
-		t.Fatalf("medical tags=%v", med.Tags)
+	if len(c.Rules) != 19 {
+		t.Fatalf("rules=%d want 19", len(c.Rules))
 	}
 	marriage, ok := c.Get("marriage")
 	if !ok || len(marriage.ForbidLunarMonths) != 3 || !marriage.ForbidAdhika || !marriage.ForbidPanchak {
 		t.Fatalf("marriage gates=%+v", marriage)
 	}
+	if !marriage.ForbidChaturmas || !marriage.ForbidShukraCombust || marriage.MinWindowMinutes != 48 {
+		t.Fatalf("marriage parity=%+v", marriage)
+	}
 	nam, ok := c.Get("namkaran")
 	if !ok || nam.RequiredAnchor != "birth_date" || len(nam.AllowedLifeDays) != 2 {
 		t.Fatalf("namkaran=%+v", nam)
+	}
+	if _, ok := c.Get("travel"); ok {
+		t.Fatal("travel should be removed from catalog")
 	}
 }
 
