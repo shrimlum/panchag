@@ -10,7 +10,7 @@ import (
 	"github.com/shrimlum/panchang/internal/sankranti"
 )
 
-const dailyBlobVersion = 1
+const dailyBlobVersion = 2
 
 // DailyBlob is a compact msgpack representation of DailyResult.
 type DailyBlob struct {
@@ -56,6 +56,16 @@ type DailyBlob struct {
 	Muhurtas []TimedFlagBlob   `msgpack:"mu"`
 	Yogas    []TimedAuspBlob   `msgpack:"yo"`
 	DayFlags []DayFlagBlob     `msgpack:"df"`
+	Karanas  []KaranaPeriodBlob `msgpack:"ka"`
+}
+
+// KaranaPeriodBlob is a karana span without display strings.
+type KaranaPeriodBlob struct {
+	KaranaN       int    `msgpack:"kn"`
+	KaranaName    string `msgpack:"knm,omitempty"`
+	KaranaQuality string `msgpack:"kq,omitempty"`
+	StartMs       int64  `msgpack:"st"`
+	EndMs         int64  `msgpack:"en"`
 }
 
 // PlanetBlob is one planet row without display strings.
@@ -156,6 +166,12 @@ func PackDailyBlob(r *DailyResult) DailyBlob {
 	for _, f := range r.DayFlags {
 		b.DayFlags = append(b.DayFlags, DayFlagBlob{Name: f.Name, Active: f.Active, Note: f.Note})
 	}
+	for _, k := range r.Karanas {
+		b.Karanas = append(b.Karanas, KaranaPeriodBlob{
+			KaranaN: k.Number, KaranaName: k.Name, KaranaQuality: k.Quality,
+			StartMs: k.Start.UnixMilli(), EndMs: k.End.UnixMilli(),
+		})
+	}
 	return b
 }
 
@@ -248,6 +264,16 @@ func HydrateDailyBlob(b DailyBlob, meta DailyMeta) *DailyResult {
 		flags = append(flags, muhurta.DayFlag{Name: f.Name, Active: f.Active, Note: f.Note})
 	}
 
+	karanas := make([]anga.KaranaPeriod, 0, len(b.Karanas))
+	for _, k := range b.Karanas {
+		start, end := millisTime(k.StartMs), millisTime(k.EndMs)
+		karanas = append(karanas, anga.KaranaPeriod{
+			Karana: anga.KaranaByNumber(k.KaranaN, k.KaranaName, k.KaranaQuality),
+			Start:  start,
+			End:    end,
+		})
+	}
+
 	var moonrise, moonset *time.Time
 	if b.MoonriseMs > 0 {
 		t := millisTime(b.MoonriseMs)
@@ -273,6 +299,7 @@ func HydrateDailyBlob(b DailyBlob, meta DailyMeta) *DailyResult {
 		Nakshatra:     nak,
 		Yoga:          yoga,
 		Karana:        karana,
+		Karanas:       karanas,
 		Vara:          anga.VaraByIndex(b.VaraIdx),
 		LunarMonth:    anga.LunarMonthByNumber(b.LunarN, b.LunarAdhika, b.LunarPurnimanta),
 		SolarMonth:    solar,
@@ -298,6 +325,10 @@ func HydrateDailyBlob(b DailyBlob, meta DailyMeta) *DailyResult {
 		for i := range res.Yogas {
 			res.Yogas[i].StartLocal = domain.FormatLocalClock12(res.Yogas[i].Start, locTZ)
 			res.Yogas[i].EndLocal = domain.FormatLocalClock12(res.Yogas[i].End, locTZ)
+		}
+		for i := range res.Karanas {
+			res.Karanas[i].StartLocal = domain.FormatLocalClock12(res.Karanas[i].Start, locTZ)
+			res.Karanas[i].EndLocal = domain.FormatLocalClock12(res.Karanas[i].End, locTZ)
 		}
 	}
 	return res

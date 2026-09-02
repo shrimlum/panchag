@@ -58,7 +58,8 @@ type DailyResult struct {
 	Tithi       anga.Tithi       `json:"tithi"`
 	Nakshatra   anga.Nakshatra   `json:"nakshatra"`
 	Yoga        anga.Yoga        `json:"yoga"`
-	Karana      anga.Karana      `json:"karana"`
+	Karana      anga.Karana        `json:"karana"`
+	Karanas     []anga.KaranaPeriod `json:"karanas,omitempty"`
 	Vara          anga.Vara            `json:"vara"`
 	LunarMonth    anga.LunarMonth      `json:"lunar_month"`
 	SolarMonth    sankranti.SauraMonth `json:"solar_month"`
@@ -147,6 +148,7 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	}
 	tithi, nak, yoga, karana := anga.FromLongitudes(sunLon, moonLon)
 	_ = anga.AttachEnds(ctx, s.Eph, sunriseJD, req.Ayanamsa, &tithi, &nak, &yoga)
+	karanas, _ := anga.KaranasBetween(ctx, s.Eph, sunriseJD, nextSunriseJD, req.Ayanamsa, locTZ)
 	vara, err := anga.VaraFromSunrise(sunrise, tz)
 	if err != nil {
 		return nil, err
@@ -247,6 +249,7 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 		Nakshatra:     nak,
 		Yoga:          yoga,
 		Karana:        karana,
+		Karanas:       karanas,
 		Vara:          vara,
 		LunarMonth:    lunarMonth,
 		SolarMonth:    dayInfo.SolarMonth,

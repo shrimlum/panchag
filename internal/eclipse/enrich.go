@@ -42,40 +42,16 @@ func enrichCultural(
 		return nil
 	}
 	jd := ephemeris.TimeToJulianDay(ev.PeakTime.UTC())
-	ps, err := eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Sun, ephemeris.Moon})
+	ps, err := eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Moon})
 	if err != nil {
 		return err
 	}
-	var sunLon, moonLon float64
 	for _, p := range ps {
-		switch p.Body {
-		case ephemeris.Sun:
-			sunLon = p.Longitude
-		case ephemeris.Moon:
-			moonLon = p.Longitude
+		if p.Body == ephemeris.Moon {
+			ms := MoonSignAt(p.Longitude)
+			ev.MoonSign = &ms
+			break
 		}
-	}
-	if moonLon != 0 {
-		ms := MoonSignAt(moonLon)
-		ev.MoonSign = &ms
-		nak := NakshatraAt(moonLon)
-		ev.MoonNakshatra = &nak
-	}
-	if sunLon != 0 {
-		ss := MoonSignAt(sunLon)
-		ev.SunSign = &ss
-	}
-	if ev.MoonSign != nil {
-		nakNum := 0
-		if ev.MoonNakshatra != nil {
-			nakNum = ev.MoonNakshatra.Number
-		}
-		sunNum := 0
-		if ev.SunSign != nil {
-			sunNum = ev.SunSign.Number
-		}
-		ri := ComputeRashiImpacts(ev.MoonSign.Number, nakNum, sunNum)
-		ev.RashiImpacts = &ri
 	}
 	return nil
 }
