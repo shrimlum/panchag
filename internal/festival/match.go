@@ -5,6 +5,7 @@ import (
 	"unicode"
 
 	"github.com/shrimlum/panchang/internal/anga"
+	"github.com/shrimlum/panchang/internal/vaishnava"
 )
 
 // DayAngas is an anga snapshot at one sample instant.
@@ -21,9 +22,11 @@ type DayAngas struct {
 
 // DayContext is one civil day's inputs for festival matching.
 type DayContext struct {
-	Sunrise     DayAngas
-	Nishita     DayAngas // zero-value angas if not computed; kaala nishita then falls back to sunrise
-	PrevSunrise DayAngas // previous civil day's sunrise; enables puurvaviddha vriddhi handling
+	Sunrise       DayAngas
+	Nishita       DayAngas // zero-value angas if not computed; kaala nishita then falls back to sunrise
+	Arunodaya     DayAngas // sunrise−96m; for Vaishnava Ekadashi (priority=vaishnava)
+	PrevSunrise   DayAngas // previous civil day's sunrise; enables puurvaviddha vriddhi handling
+	PrevArunodaya DayAngas // previous civil day's Arunodaya; Vaishnava Viddha/kshaya
 	// AnchorIDs are festival ids matched on this civil day after the primary pass
 	// (filled by MatchCalendar / ApplyRelative).
 	AnchorIDs map[string]bool
@@ -43,7 +46,8 @@ type Match struct {
 // MatchDayWithAnchors after resolving anchors from prior days.
 //
 // Kaala: सूर्योदयः / empty → sunrise angas; निशीथः / nishita → Nishita angas
-// (falls back to sunrise if Nishita unset). Unknown kaala falls back to sunrise.
+// (falls back to sunrise if Nishita unset); अरुणोदयः / arunodaya → Arunodaya.
+// Unknown kaala falls back to sunrise.
 //
 // month_type lunar_month uses LunarMonth; solar_sidereal_month uses SolarMonth.
 // month_number 0 matches any month. Adhika: nija_only rejects adhika days;
@@ -52,8 +56,10 @@ type Match struct {
 // Priority puurvaviddha (default) with sunrise kaala: Udaya anga at sunrise is
 // the civil day (Drik-class for curated rules). When PrevSunrise is set (e.g.
 // MatchCalendar / month views) and the target anga repeats (vriddhi), only the
-// first civil day matches. Single-day MatchDay is pure Udaya. Multi-kaala /
-// Smarta–Vaishnava school trees remain deferred.
+// first civil day matches. Single-day MatchDay is pure Udaya.
+//
+// Priority vaishnava (Ekadashi tithi 11/26): Madhva/Drik Arunodaya observance via
+// internal/vaishnava — parallel to Smarta Udaya IDs, never a replacement.
 func (c *Collection) MatchDay(day DayAngas) []Match {
 	return c.MatchDayContext(DayContext{Sunrise: day, Nishita: day})
 }
@@ -109,8 +115,9 @@ func (c *Collection) MatchDayWithAnchors(ctx DayContext, priorAnchorIDs map[stri
 }
 
 // MatchCalendar runs a primary pass then relative offset pass over consecutive civil days.
-// Fills PrevSunrise from the previous day when unset so puurvaviddha vriddhi works,
-// unless the whole range looks like a static/frozen ephemeris (identical tithi every day).
+// Fills PrevSunrise / PrevArunodaya from the previous day when unset so puurvaviddha
+// vriddhi and Vaishnava Viddha work, unless the whole range looks like a static/frozen
+// ephemeris (identical tithi every day).
 func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 	n := len(days)
 	out := make([][]Match, n)
@@ -119,6 +126,9 @@ func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 	for i := range days {
 		if !static && i > 0 && days[i].PrevSunrise.TithiNumber == 0 && days[i].PrevSunrise.NakshatraNumber == 0 {
 			days[i].PrevSunrise = days[i-1].Sunrise
+		}
+		if !static && i > 0 && days[i].PrevArunodaya.TithiNumber == 0 && days[i].PrevArunodaya.NakshatraNumber == 0 {
+			days[i].PrevArunodaya = days[i-1].Arunodaya
 		}
 		out[i] = c.MatchDayContext(days[i])
 		ids[i] = map[string]bool{}
@@ -160,6 +170,9 @@ func (c *Collection) matchIndependent(r Rule, ctx DayContext) (Match, bool) {
 	if r.Timing.MonthType == "" && r.Timing.AngaType == "" {
 		return Match{}, false // description_only
 	}
+	if isVaishnavaPriority(r.Timing.Priority) {
+		return c.matchVaishnavaEkadashi(r, ctx)
+	}
 	sample := sampleForKaala(r.Timing.Kaala, ctx)
 	if !monthOK(r.Timing, sample) {
 		return Match{}, false
@@ -186,6 +199,48 @@ func (c *Collection) matchIndependent(r Rule, ctx DayContext) (Match, bool) {
 	}, true
 }
 
+func (c *Collection) matchVaishnavaEkadashi(r Rule, ctx DayContext) (Match, bool) {
+	if strings.ToLower(r.Timing.AngaType) != "tithi" {
+		return Match{}, false
+	}
+	target := r.Timing.AngaNumber
+	if target != vaishnava.ShuklaEkadashi && target != vaishnava.KrishnaEkadashi {
+		return Match{}, false
+	}
+	sample := sampleForKaala(r.Timing.Kaala, ctx)
+	if sample.TithiNumber == 0 && (ctx.Arunodaya.TithiNumber != 0 || ctx.Arunodaya.NakshatraNumber != 0) {
+		sample = ctx.Arunodaya
+	}
+	if sample.TithiNumber == 0 {
+		sample = ctx.Sunrise
+	}
+	if !monthOK(r.Timing, sample) {
+		return Match{}, false
+	}
+	if !adhikaOK(r.Timing, sample) {
+		return Match{}, false
+	}
+	if !vaishnava.ObservesEkadashi(target, ctx.PrevArunodaya.TithiNumber, ctx.Arunodaya.TithiNumber) {
+		return Match{}, false
+	}
+	return Match{
+		ID:       r.ID,
+		Name:     r.DisplayName(),
+		Tags:     append([]string(nil), r.Tags...),
+		Anga:     "tithi",
+		Priority: r.Timing.Priority,
+	}, true
+}
+
+func isVaishnavaPriority(p string) bool {
+	switch strings.ToLower(strings.TrimSpace(p)) {
+	case "vaishnava", "vaisnava":
+		return true
+	default:
+		return false
+	}
+}
+
 func isPuurvaviddha(p string) bool {
 	switch strings.ToLower(strings.TrimSpace(p)) {
 	case "", "puurvaviddha", "purvaviddha":
@@ -200,6 +255,8 @@ func isSunriseKaala(kaala string) bool {
 	case "", "suryodaya", "udaya", "सूर्योदयः", "सूर्योदय":
 		return true
 	case "nishita", "nishithah", "निशीथः", "निशीथ":
+		return false
+	case "arunodaya", "अरुणोदयः", "अरुणोदय":
 		return false
 	default:
 		return true // unknown → sunrise
@@ -236,6 +293,11 @@ func sampleForKaala(kaala string, ctx DayContext) DayAngas {
 	case "nishita", "nishithah", "निशीथः", "निशीथ":
 		if ctx.Nishita.TithiNumber != 0 || ctx.Nishita.NakshatraNumber != 0 {
 			return ctx.Nishita
+		}
+		return ctx.Sunrise
+	case "arunodaya", "अरुणोदयः", "अरुणोदय":
+		if ctx.Arunodaya.TithiNumber != 0 || ctx.Arunodaya.NakshatraNumber != 0 {
+			return ctx.Arunodaya
 		}
 		return ctx.Sunrise
 	default:

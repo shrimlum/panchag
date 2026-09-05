@@ -12,93 +12,93 @@ import (
 
 const dailyBlobVersion = 2
 
-// DailyBlob is a compact msgpack representation of DailyResult.
+// DailyBlob is a compact gob representation of DailyResult.
 type DailyBlob struct {
-	V int `msgpack:"v"`
+	V int
 
-	SunriseMs     int64 `msgpack:"sr"`
-	SunsetMs      int64 `msgpack:"ss"`
-	NextSunriseMs int64 `msgpack:"nsr"`
-	MoonriseMs    int64 `msgpack:"mr"`
-	MoonsetMs     int64 `msgpack:"ms"`
+	SunriseMs     int64
+	SunsetMs      int64
+	NextSunriseMs int64
+	MoonriseMs    int64
+	MoonsetMs     int64
 
-	TithiN        int     `msgpack:"tn"`
-	TithiElong    float64 `msgpack:"te"`
-	TithiElapsed  float64 `msgpack:"tp"`
-	TithiEndsMs   int64   `msgpack:"tend"`
-	NakN          int     `msgpack:"nn"`
-	NakPada       int     `msgpack:"np"`
-	NakEndsMs     int64   `msgpack:"nend"`
-	YogaN         int     `msgpack:"yn"`
-	YogaEndsMs    int64   `msgpack:"yend"`
-	KaranaN       int     `msgpack:"kn"`
-	KaranaName    string  `msgpack:"knm,omitempty"`
-	KaranaQuality string  `msgpack:"kq,omitempty"`
-	VaraIdx       int     `msgpack:"vi"`
+	TithiN        int
+	TithiElong    float64
+	TithiElapsed  float64
+	TithiEndsMs   int64
+	NakN          int
+	NakPada       int
+	NakEndsMs     int64
+	YogaN         int
+	YogaEndsMs    int64
+	KaranaN       int
+	KaranaName    string
+	KaranaQuality string
+	VaraIdx       int
 
-	LunarN          int  `msgpack:"lm"`
-	LunarPurnimanta int  `msgpack:"lp"`
-	LunarAdhika     bool `msgpack:"la"`
+	LunarN          int
+	LunarPurnimanta int
+	LunarAdhika     bool
 
-	SolarN            int   `msgpack:"sm"`
-	SolarDay          int   `msgpack:"sd"`
-	SolarSankrantiDay bool  `msgpack:"ssd"`
-	SolarIngInto      int   `msgpack:"sii"`
-	SolarIngFrom      int   `msgpack:"sif"`
-	SolarIngMs        int64 `msgpack:"sim"`
-	SolarIngLon       float64 `msgpack:"sil"`
+	SolarN            int
+	SolarDay          int
+	SolarSankrantiDay bool
+	SolarIngInto      int
+	SolarIngFrom      int
+	SolarIngMs        int64
+	SolarIngLon       float64
 
-	NextIngInto int     `msgpack:"nii"`
-	NextIngMs   int64   `msgpack:"nim"`
-	NextIngLon  float64 `msgpack:"nil"`
+	NextIngInto int
+	NextIngMs   int64
+	NextIngLon  float64
 
-	Planets  []PlanetBlob      `msgpack:"pl"`
-	Muhurtas []TimedFlagBlob   `msgpack:"mu"`
-	Yogas    []TimedAuspBlob   `msgpack:"yo"`
-	DayFlags []DayFlagBlob     `msgpack:"df"`
-	Karanas  []KaranaPeriodBlob `msgpack:"ka"`
+	Planets  []PlanetBlob
+	Muhurtas []TimedFlagBlob
+	Yogas    []TimedAuspBlob
+	DayFlags []DayFlagBlob
+	Karanas  []KaranaPeriodBlob
 }
 
 // KaranaPeriodBlob is a karana span without display strings.
 type KaranaPeriodBlob struct {
-	KaranaN       int    `msgpack:"kn"`
-	KaranaName    string `msgpack:"knm,omitempty"`
-	KaranaQuality string `msgpack:"kq,omitempty"`
-	StartMs       int64  `msgpack:"st"`
-	EndMs         int64  `msgpack:"en"`
+	KaranaN       int
+	KaranaName    string
+	KaranaQuality string
+	StartMs       int64
+	EndMs         int64
 }
 
 // PlanetBlob is one planet row without display strings.
 type PlanetBlob struct {
-	Body   uint8   `msgpack:"b"`
-	Sign   uint8   `msgpack:"s"`
-	Lon    float64 `msgpack:"l"`
-	Speed  float64 `msgpack:"sp"`
-	Retro  bool    `msgpack:"r"`
+	Body  uint8
+	Sign  uint8
+	Lon   float64
+	Speed float64
+	Retro bool
 }
 
 // TimedFlagBlob is a muhurta window without display strings.
 type TimedFlagBlob struct {
-	Name         string `msgpack:"n"`
-	StartMs      int64  `msgpack:"st"`
-	EndMs        int64  `msgpack:"en"`
-	Inauspicious bool   `msgpack:"i"`
-	HighlyFavour bool   `msgpack:"f"`
+	Name         string
+	StartMs      int64
+	EndMs        int64
+	Inauspicious bool
+	HighlyFavour bool
 }
 
 // TimedAuspBlob is a yoga window without display strings.
 type TimedAuspBlob struct {
-	Name       string `msgpack:"n"`
-	StartMs    int64  `msgpack:"st"`
-	EndMs      int64  `msgpack:"en"`
-	Auspicious bool   `msgpack:"a"`
+	Name       string
+	StartMs    int64
+	EndMs      int64
+	Auspicious bool
 }
 
 // DayFlagBlob is a whole-day flag.
 type DayFlagBlob struct {
-	Name   string `msgpack:"n"`
-	Active bool   `msgpack:"a"`
-	Note   string `msgpack:"no,omitempty"`
+	Name   string
+	Active bool
+	Note   string
 }
 
 // PackDailyBlob converts a daily result to a compact blob.

@@ -75,10 +75,10 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 
 ### 7. Festivals: curated catalog first
 
-- **Decision:** Prefer curated `data/festivals/festivals.tsv`. Runtime load is TSV (or TOML dir for legacy/import). Adyatithi import is filtered and must preserve existing IDs. Default match at sunrise (Udaya = puurvaviddha civil day for curated rules); Nishita optional. Month calendars apply **vriddhi → first day** when consecutive sunrises share the target anga (`MatchCalendar`). `nija_only` / `adhika_only` honor amanta `Adhika`. Daily tithi/nak/yoga expose `ends_at`. Full multi-kaala / Smarta–Vaishnava school trees still deferred.
+- **Decision:** Prefer curated `data/festivals/festivals.tsv`. Runtime load is TSV (or TOML dir for legacy/import). Adyatithi import is filtered and must preserve existing IDs. Default match at sunrise (Udaya = puurvaviddha civil day for curated rules); Nishita optional. Month calendars apply **vriddhi → first day** when consecutive sunrises share the target anga (`MatchCalendar`). `nija_only` / `adhika_only` honor amanta `Adhika`. Daily tithi/nak/yoga expose `ends_at`. **Vaishnava Ekadashi** (monthly + named twins) uses `priority=vaishnava` + Arunodaya via `internal/vaishnava` — **parallel IDs only**, never replacing Smarta Udaya rows; API returns both for display. Full multi-kaala school trees beyond Ekadashi still deferred.
 - **Why:** Nepal-focused product quality over dumping an entire third-party catalog; avoid SQLite as a second catalog format.
 - **Consequence:** New festivals are catalog edits (plus relative anchors like Gai Jatra), not one-off API hacks. Phase B goldens live under `testdata/drik/`.
-- **Future:** Ethnic/regional calendars stay out of core until rules are explicit; optional kshaya / school-specific priority trees.
+- **Future:** Ethnic/regional calendars stay out of core until rules are explicit; optional kshaya / school-specific priority trees for non-Ekadashi festivals.
 
 ### 8. AGPL + NOTICE
 

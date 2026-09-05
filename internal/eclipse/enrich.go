@@ -8,7 +8,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris"
 )
 
-// enrichCultural attaches Sutak, moon sign, and viewing using drik_common rules.
+// enrichCultural attaches Sutak, moon/sun signs, nakshatra, rashi impacts, and viewing.
 func enrichCultural(
 	ctx context.Context,
 	eph ephemeris.Ephemeris,
@@ -42,16 +42,43 @@ func enrichCultural(
 		return nil
 	}
 	jd := ephemeris.TimeToJulianDay(ev.PeakTime.UTC())
-	ps, err := eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Moon})
+	ps, err := eph.Positions(ctx, jd, aya, []ephemeris.Body{ephemeris.Sun, ephemeris.Moon})
 	if err != nil {
 		return err
 	}
+	var sunLon, moonLon float64
+	var haveSun, haveMoon bool
 	for _, p := range ps {
-		if p.Body == ephemeris.Moon {
-			ms := MoonSignAt(p.Longitude)
-			ev.MoonSign = &ms
-			break
+		switch p.Body {
+		case ephemeris.Sun:
+			sunLon = p.Longitude
+			haveSun = true
+		case ephemeris.Moon:
+			moonLon = p.Longitude
+			haveMoon = true
 		}
+	}
+	if haveMoon {
+		ms := MoonSignAt(moonLon)
+		ev.MoonSign = &ms
+		nak := NakshatraAt(moonLon)
+		ev.MoonNakshatra = &nak
+	}
+	if haveSun {
+		ss := MoonSignAt(sunLon)
+		ev.SunSign = &ss
+	}
+	if ev.MoonSign != nil {
+		nakNum := 0
+		if ev.MoonNakshatra != nil {
+			nakNum = ev.MoonNakshatra.Number
+		}
+		sunNum := 0
+		if ev.SunSign != nil {
+			sunNum = ev.SunSign.Number
+		}
+		ri := ComputeRashiImpacts(ev.MoonSign.Number, nakNum, sunNum)
+		ev.RashiImpacts = &ri
 	}
 	return nil
 }

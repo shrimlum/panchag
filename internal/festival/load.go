@@ -116,7 +116,8 @@ func (c *Collection) Add(r Rule) error {
 }
 
 // SupportedForImport reports whether an adyatithi-style rule can be matched
-// by the current engine (lunar tithi/nakshatra/yoga; sunrise or nishita kaala).
+// by the current engine (lunar tithi/nakshatra/yoga; sunrise, nishita, or
+// arunodaya+vaishnava kaala).
 func SupportedForImport(r Rule) bool {
 	if r.Timing.AnchorFestivalID != "" {
 		return false
@@ -137,8 +138,18 @@ func SupportedForImport(r Rule) bool {
 	switch k {
 	case "", "सूर्योदयः", "निशीथः", "निशीथ":
 		return true
+	case "अरुणोदयः", "अरुणोदय":
+		p := strings.ToLower(strings.TrimSpace(r.Timing.Priority))
+		return p == "vaishnava" || p == "vaisnava"
 	default:
 		lk := strings.ToLower(k)
-		return lk == "nishita" || lk == "nishithah"
+		if lk == "nishita" || lk == "nishithah" {
+			return true
+		}
+		if lk == "arunodaya" {
+			p := strings.ToLower(strings.TrimSpace(r.Timing.Priority))
+			return p == "vaishnava" || p == "vaisnava"
+		}
+		return false
 	}
 }

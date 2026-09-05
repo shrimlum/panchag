@@ -43,14 +43,17 @@ func TestServiceDay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	found := false
+	foundSmarta, foundVaishnava := false, false
 	for _, f := range res.Festivals {
 		if f.ID == "ekadashi-shukla" {
-			found = true
+			foundSmarta = true
+		}
+		if f.ID == "ekadashi-shukla-vaishnava" {
+			foundVaishnava = true
 		}
 	}
-	if !found {
-		t.Fatalf("festivals=%+v", res.Festivals)
+	if !foundSmarta || !foundVaishnava {
+		t.Fatalf("want both Smarta and Vaishnava; festivals=%+v", res.Festivals)
 	}
 }
 

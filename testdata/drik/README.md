@@ -22,7 +22,7 @@ For each fixture city/date we assert (when `expect` fields are set):
 | Udaya Lagna / Panchaka Rahita | muhurta daily tables (rahita = weekday rule table) |
 | Festival Gregorian day | `festival.Service` (Udaya / puurvaviddha) |
 
-**Intentional omissions (not Phase B failures):** full Smarta–Vaishnava multi-kaala trees; Anandadi yogas; BPS shadbala; ethnic calendars; Nepal Sambat jatras.
+**Intentional omissions (not Phase B failures):** full Smarta–Vaishnava multi-kaala trees (beyond parallel Ekadashi IDs); Anandadi yogas; BPS shadbala; ethnic calendars; Nepal Sambat jatras.
 
 **Rule-verified (not always on Drik UI):** Tarabalam/Chandrabalam tables; electional purpose scoring (`/v1/muhurta/for`).
 

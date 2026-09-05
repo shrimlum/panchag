@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-const dailyCachePrefix = "panchang:daily:v1"
+const dailyCachePrefix = "panchang:daily:v2"
 
 // DailyCacheKey builds a stable Redis key for Daily.
 func DailyCacheKey(req DailyRequest) string {

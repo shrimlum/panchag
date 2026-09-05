@@ -1,8 +1,12 @@
 # Minimal root Makefile for common workflows.
 .PHONY: test vet swiss-setup swiss-test run run-swiss docker-build compose-up compose-down compose-purge smoke govulncheck
 
+# Cap package compile/test parallelism so low-memory Podman VMs (~2GiB) do not OOM
+# on heavy deps (go-redis, tzf). Override: make test GO_TEST_P=4
+GO_TEST_P ?= 1
+
 test:
-	go test ./...
+	go test -p $(GO_TEST_P) ./...
 
 vet:
 	go vet ./...
@@ -11,7 +15,7 @@ swiss-setup:
 	./scripts/setup-swisseph.sh
 
 swiss-test:
-	CGO_ENABLED=1 SE_EPHE_PATH=$(CURDIR)/third_party/swisseph/ephe go test -tags swiss ./...
+	CGO_ENABLED=1 SE_EPHE_PATH=$(CURDIR)/third_party/swisseph/ephe go test -p $(GO_TEST_P) -tags swiss ./...
 
 # Bare host run uses fake ephemeris unless -tags swiss. Prefer `make smoke` (Podman).
 run:

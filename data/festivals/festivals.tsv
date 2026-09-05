@@ -1,9 +1,11 @@
 id	name_en	name_sa	tags	month_type	month_number	anga_type	anga_number	kaala	priority	adhika_maasa_handling	anchor_festival_id	offset	description_en
 ekadashi-shukla	Shukla Ekadashi	शुक्ल-एकादशी	MonthlyVratam|EkadashiVratam	lunar_month	0	tithi	11	सूर्योदयः	puurvaviddha	nija_only		0	Ekadashi (11th tithi) of the bright fortnight. Monthly Vishnu vrat observed at sunrise (Udaya / puurvaviddha).
+ekadashi-shukla-vaishnava	Shukla Ekadashi (Vaishnava)	शुक्ल-एकादशी	MonthlyVratam|EkadashiVratam|Vaishnava	lunar_month	0	tithi	11	अरुणोदयः	vaishnava	nija_only		0	Parallel Vaishnava (Madhva/Drik Arunodaya) Shukla Ekadashi — does not replace Smarta Udaya ekadashi-shukla; both are returned for display.
 pradosha-shukla	Shukla Pradosha	शुक्ल-प्रदोषः	MonthlyVratam|Pradosha	lunar_month	0	tithi	13	सूर्योदयः	puurvaviddha	nija_only		0	Trayodashi of the bright fortnight (Pradosha vrat context).
 purnima	Purnima	पूर्णिमा	MonthlyVratam|Purnima	lunar_month	0	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Full moon day (15th tithi of Shukla paksha).
 sankashti-chaturthi	Sankashti Chaturthi	सङ्कष्टी-चतुर्थी	MonthlyVratam|Sankashti	lunar_month	0	tithi	19	सूर्योदयः	puurvaviddha	nija_only		0	Krishna Chaturthi — monthly Ganesha Sankashti vrat (sunrise marking).
 ekadashi-krishna	Krishna Ekadashi	कृष्ण-एकादशी	MonthlyVratam|EkadashiVratam	lunar_month	0	tithi	26	सूर्योदयः	puurvaviddha	nija_only		0	Ekadashi (11th tithi) of the dark fortnight. Monthly Vishnu vrat observed at sunrise (Udaya / puurvaviddha).
+ekadashi-krishna-vaishnava	Krishna Ekadashi (Vaishnava)	कृष्ण-एकादशी	MonthlyVratam|EkadashiVratam|Vaishnava	lunar_month	0	tithi	26	अरुणोदयः	vaishnava	nija_only		0	Parallel Vaishnava (Madhva/Drik Arunodaya) Krishna Ekadashi — does not replace Smarta Udaya ekadashi-krishna; both are returned for display.
 pradosha-krishna	Krishna Pradosha	कृष्ण-प्रदोषः	MonthlyVratam|Pradosha	lunar_month	0	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Trayodashi of the dark fortnight (Pradosha vrat context).
 amavasya	Amavasya	अमावास्या	MonthlyVratam|Amavasya	lunar_month	0	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	New moon day (30th tithi / Krishna Chaturdashi end).
 rama-navami	Rama Navami	राम-नवमी	Annual|Rama	lunar_month	1	tithi	9	सूर्योदयः	puurvaviddha	nija_only		0	Chaitra Shukla Navami — birth anniversary of Lord Rama.
@@ -24,12 +26,15 @@ diwali	Diwali	दीपावली	Annual|Diwali	lunar_month	8	tithi	30	सू�
 govardhan-puja	Govardhan Puja	गोवर्धन-पूजा	Annual|Diwali	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Pratipada — Govardhan Puja / Annakut.
 bhai-dooj	Bhai Dooj	भाई-दूज	Annual|Diwali	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Dwitiya — Bhai Dooj / Bhau Beej.
 devutthana-ekadashi	Devutthana Ekadashi	देवुत्थान-एकादशी	Annual|EkadashiVratam	lunar_month	8	tithi	11	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Ekadashi — Prabodhini / Devutthana Ekadashi.
+devutthana-ekadashi-vaishnava	Devutthana Ekadashi (Vaishnava)	देवुत्थान-एकादशी	Annual|EkadashiVratam|Vaishnava	lunar_month	8	tithi	11	अरुणोदयः	vaishnava	nija_only		0	Parallel Vaishnava Arunodaya observance for Kartika Shukla Ekadashi — alongside Smarta devutthana-ekadashi.
 maha-shivaratri	Maha Shivaratri	महा-शिवरात्रि	Annual|Shiva	lunar_month	11	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Magha Krishna Chaturdashi — Maha Shivaratri (sunrise civil day).
 holi-holika	Holi / Holika Dahan	होली|होलिका	Annual|Holi	lunar_month	12	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Phalguna Purnima — Holika Dahan / Holi eve.
 holi-color	Holi (Color)	रंग-होली	Annual|Holi	lunar_month	0		0	सूर्योदयः	puurvaviddha		holi-holika	1	Day after Holika Dahan — Holi color play (relative +1).
 vaikuntha-ekadashi	Vaikuntha Ekadashi	वैकुण्ठ-एकादशी	Annual|EkadashiVratam	lunar_month	10	tithi	11	सूर्योदयः	puurvaviddha	nija_only		0	Pausha Shukla Ekadashi — Vaikuntha / Mokshada Ekadashi (common North Indian naming).
+vaikuntha-ekadashi-vaishnava	Vaikuntha Ekadashi (Vaishnava)	वैकुण्ठ-एकादशी	Annual|EkadashiVratam|Vaishnava	lunar_month	10	tithi	11	अरुणोदयः	vaishnava	nija_only		0	Parallel Vaishnava Arunodaya observance for Pausha Shukla Ekadashi — alongside Smarta vaikuntha-ekadashi.
 swasthani-brata-arambha	Swasthani Brata Begins	स्वस्थानी-व्रत-आरम्भ	Annual|Nepal|Swasthani	lunar_month	10	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Pausha Shukla Purnima — Swasthani Brata begins (month-long reading/vrat until Magha Purnima).
 putrada-ekadashi	Putrada Ekadashi	पुत्रदा-एकादशी	Annual|EkadashiVratam	lunar_month	10	tithi	26	सूर्योदयः	puurvaviddha	nija_only		0	Pausha Krishna Ekadashi — Putrada Ekadashi.
+putrada-ekadashi-vaishnava	Putrada Ekadashi (Vaishnava)	पुत्रदा-एकादशी	Annual|EkadashiVratam|Vaishnava	lunar_month	10	tithi	26	अरुणोदयः	vaishnava	nija_only		0	Parallel Vaishnava Arunodaya observance for Pausha Krishna Ekadashi — alongside Smarta putrada-ekadashi.
 dahi-handi	Dahi Handi	दही-हण्डी	Annual|Krishna	lunar_month	0		0	सूर्योदयः	puurvaviddha		krishna-janmashtami	1	Day after Janmashtami — Dahi Handi (relative +1; Maharashtra custom).
 chaitra-navaratri-pratipada	Chaitra Navaratri Pratipada	चैत्र-नवरात्र-प्रतिपदा	Annual|Navaratri	lunar_month	1	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Chaitra Shukla Pratipada — Vasanta / Chaitra Navaratri begins.
 nag-panchami	Nag Panchami	नाग-पञ्चमी	Annual|Nepal	lunar_month	5	tithi	5	सूर्योदयः	puurvaviddha	nija_only		0	Shravana Shukla Panchami — Nag Panchami (Nepali / North Indian).

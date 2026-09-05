@@ -9,7 +9,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris"
 )
 
-const dailyCachePrefix = "muhurta:daily:v1"
+const dailyCachePrefix = "muhurta:daily:v2"
 
 // DailyCacheKey builds a stable Redis key for Daily.
 func DailyCacheKey(req DailyRequest) string {

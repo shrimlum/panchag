@@ -18,12 +18,14 @@ go run ./cmd/festivals-import-adyatithi -adyatithi /path/to/adyatithi
 
 API load: `FESTIVAL_RULES` file or `FESTIVAL_RULES_DIR` (default `data/festivals`) → **`festivals.tsv` only**. TOML trees are for import tools (`festivals-import-adyatithi` / `festivals-dump -in <dir>`).
 
-Matching: sunrise (Udaya) by default; `निशीथः` samples Nishita midpoint; relative rules use `anchor_festival_id` + `offset` (negative = day before). Lunar `month_number` follows classical **amanta** Chandramasa (1=Chaitra … 12=Phalguna), Drik-aligned. Catalog includes common Nepali observances (Teej, Basanta Panchami, Swasthani Brata start/end, Dashain/Tihar names, Chhath, Maghe/Saune/Baisakh sankrantis, etc.).
+Matching: sunrise (Udaya) by default; `निशीथः` samples Nishita midpoint; `अरुणोदयः` with `priority=vaishnava` uses Madhva/Drik Arunodaya (sunrise − 96 minutes) via [`internal/vaishnava`](../../internal/vaishnava). Relative rules use `anchor_festival_id` + `offset` (negative = day before). Lunar `month_number` follows classical **amanta** Chandramasa (1=Chaitra … 12=Phalguna), Drik-aligned. Catalog includes common Nepali observances (Teej, Basanta Panchami, Swasthani Brata start/end, Dashain/Tihar names, Chhath, Maghe/Saune/Baisakh sankrantis, etc.).
+
+**Ekadashi schools (parallel, never replace):** Smarta/Udaya IDs (`ekadashi-shukla`, `ekadashi-krishna`, `devutthana-ekadashi`, …) stay as-is. Vaishnava twins (`*-vaishnava`) are separate rows tagged `Vaishnava`. `/v1/festivals` returns **both** when each school’s civil day matches (same day or adjacent when Viddha postpones). UI should display both labels.
 
 **Somvar brata:** `saune-sombar` and `magh-sombar` use `anga_type=day` (Monday) with `solar_sidereal_month` 4 (Saun/Karka) and 10 (Magh/Makara). These are month-scoped Mondays only — not every Monday of the year.
 
-**Still deferred:** Lhosar / ethnic calendars; Machhindranath and other Nepal Sambat–tied jatras; Gaura Parva; Bisket markers; civil BS/Gregorian state holidays; Smarta–Vaishnava multi-kaala school trees.
+**Still deferred:** Lhosar / ethnic calendars; Machhindranath and other Nepal Sambat–tied jatras; Gaura Parva; Bisket markers; civil BS/Gregorian state holidays; full multi-kaala school trees beyond monthly/named Vaishnava Ekadashi.
 
-**AD↔BS** civil conversion is live (`/v1/calendar/ad-to-bs`, `bs-to-ad`); see [`../bs/README.md`](../bs/README.md). Festival civil days use Udaya / puurvaviddha (vriddhi → first day).
+**AD↔BS** civil conversion is live (`/v1/calendar/ad-to-bs`, `bs-to-ad`); see [`../bs/README.md`](../bs/README.md). Festival civil days use Udaya / puurvaviddha (vriddhi → first day) for Smarta rules; Vaishnava Ekadashi uses Arunodaya observance in parallel.
 
 Legacy TOML under `lunar_month/tithi/{MM}/{DD}/{id}.toml` remains import-compatible.

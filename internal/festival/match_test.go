@@ -92,7 +92,13 @@ func TestAnnualCatalogRowsMatch(t *testing.T) {
 					day.SolarMonth = r.Timing.AngaNumber
 				}
 			}
-			ctx := festival.DayContext{Sunrise: day, Nishita: day}
+			ctx := festival.DayContext{Sunrise: day, Nishita: day, Arunodaya: day}
+			if strings.EqualFold(strings.TrimSpace(r.Timing.Priority), "vaishnava") ||
+				strings.EqualFold(strings.TrimSpace(r.Timing.Priority), "vaisnava") {
+				prev := day
+				prev.TithiNumber = r.Timing.AngaNumber - 1
+				ctx.PrevArunodaya = prev
+			}
 			m := col.MatchDayContext(ctx)
 			found := false
 			for _, x := range m {

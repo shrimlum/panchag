@@ -12,7 +12,7 @@ import (
 
 func TestCacheAsideHitMiss(t *testing.T) {
 	store := fake.New()
-	c := &computecache.CacheAside{Store: store, Codec: computecache.MsgpackCodec{}, TTL: time.Minute}
+	c := &computecache.CacheAside{Store: store, Codec: computecache.GobCodec{}, TTL: time.Minute}
 	var calls int32
 	compute := func(context.Context) ([]byte, error) {
 		atomic.AddInt32(&calls, 1)

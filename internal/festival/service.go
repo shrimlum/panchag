@@ -10,6 +10,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
+	"github.com/shrimlum/panchang/internal/vaishnava"
 )
 
 // Service matches festivals using daily panchang angas.
@@ -40,6 +41,12 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 	dayCtx, err := s.dayContext(ctx, req.Location, req.Date, req.Ayanamsa)
 	if err != nil {
 		return nil, err
+	}
+	// Previous Arunodaya enables Vaishnava Viddha/kshaya. Do not set PrevSunrise
+	// here: single-day MatchDay stays pure Udaya (vriddhi via MatchCalendar/Month).
+	prevCtx, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, -1), req.Ayanamsa)
+	if err == nil {
+		dayCtx.PrevArunodaya = prevCtx.Arunodaya
 	}
 	festivals := s.Rules.MatchDayContext(dayCtx)
 	seen := map[string]bool{}
@@ -198,7 +205,18 @@ func (s *Service) contextFromDaily(ctx context.Context, loc domain.Location, aya
 			nishitaAngas = na
 		}
 	}
-	return DayContext{Sunrise: sunrise, Nishita: nishitaAngas}, nil
+
+	arunodayaAngas := sunrise
+	arun := vaishnava.ArunodayaInstant(daily.Sunrise)
+	if na, err := s.angasAt(ctx, aya, arun); err == nil {
+		na.LunarMonth = sunrise.LunarMonth
+		na.SolarMonth = sunrise.SolarMonth
+		na.WeekdayIndex = sunrise.WeekdayIndex
+		na.SankrantiInto = sunrise.SankrantiInto
+		na.Adhika = sunrise.Adhika
+		arunodayaAngas = na
+	}
+	return DayContext{Sunrise: sunrise, Nishita: nishitaAngas, Arunodaya: arunodayaAngas}, nil
 }
 
 func (s *Service) angasAt(ctx context.Context, aya ephemeris.Ayanamsa, t time.Time) (DayAngas, error) {

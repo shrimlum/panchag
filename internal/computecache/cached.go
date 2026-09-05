@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"golang.org/x/sync/singleflight"
+	"github.com/shrimlum/panchang/internal/singleflight"
 )
 
 // CacheAside loads through store with per-key singleflight coalescing.

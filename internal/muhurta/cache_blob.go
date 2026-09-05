@@ -8,87 +8,87 @@ import (
 
 const dailyBlobVersion = 1
 
-// DailyBlob is a compact msgpack representation of DailyResult.
+// DailyBlob is a compact gob representation of DailyResult.
 type DailyBlob struct {
-	V int `msgpack:"v"`
+	V int
 
-	SunriseMs     int64 `msgpack:"sr"`
-	SunsetMs      int64 `msgpack:"ss"`
-	NextSunriseMs int64 `msgpack:"nsr"`
+	SunriseMs     int64
+	SunsetMs      int64
+	NextSunriseMs int64
 
-	Core           []windowBlob          `msgpack:"co"`
-	Choghadiya     []choghadiyaBlob      `msgpack:"ch"`
-	Hora           []horaBlob            `msgpack:"ho"`
-	Yogas          []yogaBlob            `msgpack:"yo"`
-	DayFlags       []dayFlagBlob         `msgpack:"df"`
-	UdayaLagna     []lagnaBlob           `msgpack:"ul"`
-	PanchakaRahita []panchakaRahitaBlob  `msgpack:"pr"`
+	Core           []windowBlob
+	Choghadiya     []choghadiyaBlob
+	Hora           []horaBlob
+	Yogas          []yogaBlob
+	DayFlags       []dayFlagBlob
+	UdayaLagna     []lagnaBlob
+	PanchakaRahita []panchakaRahitaBlob
 
-	TaraJanma   int    `msgpack:"tj"`
-	TaraTransit int    `msgpack:"tt"`
-	TaraNum     int    `msgpack:"tn"`
-	TaraName    string `msgpack:"tna,omitempty"`
-	TaraAusp    bool   `msgpack:"ta"`
+	TaraJanma   int
+	TaraTransit int
+	TaraNum     int
+	TaraName    string
+	TaraAusp    bool
 
-	ChandraJanma   int    `msgpack:"cj"`
-	ChandraTransit int    `msgpack:"ct"`
-	ChandraOff     int    `msgpack:"co2"`
-	ChandraAusp    bool   `msgpack:"ca"`
-	ChandraNote    string `msgpack:"cn,omitempty"`
+	ChandraJanma   int
+	ChandraTransit int
+	ChandraOff     int
+	ChandraAusp    bool
+	ChandraNote    string
 }
 
 type windowBlob struct {
-	Name         string `msgpack:"n"`
-	StartMs      int64  `msgpack:"st"`
-	EndMs        int64  `msgpack:"en"`
-	Inauspicious bool   `msgpack:"i"`
-	HighlyFavour bool   `msgpack:"f"`
+	Name         string
+	StartMs      int64
+	EndMs        int64
+	Inauspicious bool
+	HighlyFavour bool
 }
 
 type choghadiyaBlob struct {
-	Name         string `msgpack:"n"`
-	Kind         string `msgpack:"k"`
-	StartMs      int64  `msgpack:"st"`
-	EndMs        int64  `msgpack:"en"`
-	Daytime      bool   `msgpack:"d"`
-	Inauspicious bool   `msgpack:"i"`
-	Auspicious   bool   `msgpack:"a"`
-	VaarVela     bool   `msgpack:"vv"`
-	KaalVela     bool   `msgpack:"kv"`
-	KaalRatri    bool   `msgpack:"kr"`
+	Name         string
+	Kind         string
+	StartMs      int64
+	EndMs        int64
+	Daytime      bool
+	Inauspicious bool
+	Auspicious   bool
+	VaarVela     bool
+	KaalVela     bool
+	KaalRatri    bool
 }
 
 type horaBlob struct {
-	Index   int    `msgpack:"i"`
-	Lord    string `msgpack:"l"`
-	StartMs int64  `msgpack:"st"`
-	EndMs   int64  `msgpack:"en"`
-	DayHora bool   `msgpack:"d"`
+	Index   int
+	Lord    string
+	StartMs int64
+	EndMs   int64
+	DayHora bool
 }
 
 type yogaBlob struct {
-	Name       string `msgpack:"n"`
-	StartMs    int64  `msgpack:"st"`
-	EndMs      int64  `msgpack:"en"`
-	Auspicious bool   `msgpack:"a"`
+	Name       string
+	StartMs    int64
+	EndMs      int64
+	Auspicious bool
 }
 
 type dayFlagBlob struct {
-	Name   string `msgpack:"n"`
-	Active bool   `msgpack:"a"`
-	Note   string `msgpack:"no,omitempty"`
+	Name   string
+	Active bool
+	Note   string
 }
 
 type lagnaBlob struct {
-	Sign    uint8 `msgpack:"s"`
-	StartMs int64 `msgpack:"st"`
-	EndMs   int64 `msgpack:"en"`
+	Sign    uint8
+	StartMs int64
+	EndMs   int64
 }
 
 type panchakaRahitaBlob struct {
-	StartMs int64  `msgpack:"st"`
-	EndMs   int64  `msgpack:"en"`
-	Weekday string `msgpack:"w,omitempty"`
+	StartMs int64
+	EndMs   int64
+	Weekday string
 }
 
 // PackDailyBlob converts a daily result to a compact blob.

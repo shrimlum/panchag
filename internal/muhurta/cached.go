@@ -24,7 +24,7 @@ func (s *CachedService) Daily(ctx context.Context, req DailyRequest) (*DailyResu
 	}
 	codec := s.Codec
 	if codec == nil {
-		codec = computecache.MsgpackCodec{}
+		codec = computecache.GobCodec{}
 	}
 	key := DailyCacheKey(req)
 	meta := DailyMeta{Date: req.Date, Location: req.Location, Ayanamsa: req.Ayanamsa}

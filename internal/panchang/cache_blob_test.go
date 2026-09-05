@@ -39,7 +39,7 @@ func TestCachedServiceSkipsSecondCompute(t *testing.T) {
 	base := &panchang.Service{Eph: fakeeph.New()}
 	cached := &panchang.CachedService{
 		Service: base,
-		Cache:   &computecache.CacheAside{Store: fake.New(), Codec: computecache.MsgpackCodec{}, TTL: time.Hour},
+		Cache:   &computecache.CacheAside{Store: fake.New(), Codec: computecache.GobCodec{}, TTL: time.Hour},
 	}
 	req := panchang.DailyRequest{
 		Location: domain.Location{Latitude: 27.7172, Longitude: 85.324, Timezone: "Asia/Kathmandu"},

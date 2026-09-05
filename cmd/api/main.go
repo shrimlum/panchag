@@ -251,7 +251,7 @@ func openComputeCache(cfg config.Config, log *slog.Logger) (*computecache.CacheA
 	}
 	return &computecache.CacheAside{
 		Store: store,
-		Codec: computecache.MsgpackCodec{},
+		Codec: computecache.GobCodec{},
 		TTL:   ttl,
 	}, store, nil
 }

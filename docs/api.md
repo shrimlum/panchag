@@ -41,6 +41,10 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 
 Daily panchang responses include `solar_month`, `next_sankranti`, `muhurtas`, `yogas`, and `day_flags` when available.
 
+### Festivals (`GET /v1/festivals`, `/v1/festivals/month`)
+
+Ekadashi may appear as **two** matches when both schools apply: Smarta/Udaya (`ekadashi-shukla`, …) and Vaishnava Arunodaya twins (`ekadashi-shukla-vaishnava`, …). They are parallel catalog IDs — not alternatives gated by a `school` query. Clients should display both when present (same civil day or adjacent when Vaishnava is postponed for Dashami-vedha).
+
 ### Muhurta daily (`GET /v1/muhurta/daily`)
 
 Query: `lat`, `lon`, `tz`, `date` (optional `ayanamsa`).
