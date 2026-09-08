@@ -23,6 +23,7 @@ import (
 	"github.com/shrimlum/panchang/internal/panchang"
 	"github.com/shrimlum/panchang/internal/places"
 	"github.com/shrimlum/panchang/internal/planets"
+	"github.com/shrimlum/panchang/internal/rashifal"
 	"github.com/shrimlum/panchang/internal/sankranti"
 	"github.com/shrimlum/panchang/internal/shadbala"
 )
@@ -67,6 +68,7 @@ func testServerWithEph(t *testing.T, eph *fake.Ephemeris) *api.Server {
 		Eclipse:    &eclipse.Service{Eph: eph},
 		Kundali:    &kundali.Service{Eph: eph},
 		Shadbala:   &shadbala.Service{Eph: eph},
+		Rashifal:   &rashifal.Service{Eph: eph},
 		Eph:        eph,
 		Places: &places.Service{
 			Geocoder: places.FakeGeocoder{Results: []places.Place{{
@@ -783,6 +785,95 @@ func TestMatchClientValidationError(t *testing.T) {
 	}
 	if !strings.Contains(rr.Body.String(), "boy:") || !strings.Contains(rr.Body.String(), "birth_time") {
 		t.Fatalf("body=%s", rr.Body.String())
+	}
+}
+
+func TestRashifalDailyAPI(t *testing.T) {
+	srv := testServer(t)
+	req := httptest.NewRequest(http.MethodGet,
+		"/v1/rashifal/daily?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-09-06", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Period     string `json:"period"`
+		Scheme     string `json:"scheme"`
+		Date       string `json:"date"`
+		ScoreGuide struct {
+			RulesEN []string `json:"rules_en"`
+		} `json:"score_guide"`
+		Signs []struct {
+			Rashi          int    `json:"rashi"`
+			ScoreExplainEN string `json:"score_explain_en"`
+		} `json:"signs"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Period != "day" || body.Scheme != "moon_sign_gochara_v2" || body.Date != "2026-09-06" {
+		t.Fatalf("%+v", body)
+	}
+	if len(body.Signs) != 12 {
+		t.Fatalf("signs=%d", len(body.Signs))
+	}
+	if len(body.ScoreGuide.RulesEN) == 0 {
+		t.Fatal("missing score_guide")
+	}
+	if body.Signs[0].ScoreExplainEN == "" {
+		t.Fatalf("sign explain missing: %+v", body.Signs[0])
+	}
+}
+
+func TestRashifalWeeklyMonthlyYearlyAPI(t *testing.T) {
+	srv := testServer(t)
+	week := httptest.NewRequest(http.MethodGet,
+		"/v1/rashifal/weekly?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-09-09&rashi=5", nil)
+	wrr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(wrr, week)
+	if wrr.Code != 200 {
+		t.Fatalf("weekly code=%d body=%s", wrr.Code, wrr.Body.String())
+	}
+	var wbody struct {
+		Period      string `json:"period"`
+		SampleCount int    `json:"sample_count"`
+		Signs       []struct {
+			Rashi int `json:"rashi"`
+		} `json:"signs"`
+	}
+	if err := json.Unmarshal(wrr.Body.Bytes(), &wbody); err != nil {
+		t.Fatal(err)
+	}
+	if wbody.Period != "week" || wbody.SampleCount != 7 || len(wbody.Signs) != 1 || wbody.Signs[0].Rashi != 5 {
+		t.Fatalf("%+v", wbody)
+	}
+
+	month := httptest.NewRequest(http.MethodGet,
+		"/v1/rashifal/monthly?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026&month=9", nil)
+	mrr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(mrr, month)
+	if mrr.Code != 200 {
+		t.Fatalf("monthly code=%d body=%s", mrr.Code, mrr.Body.String())
+	}
+
+	year := httptest.NewRequest(http.MethodGet,
+		"/v1/rashifal/yearly?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026", nil)
+	yrr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(yrr, year)
+	if yrr.Code != 200 {
+		t.Fatalf("yearly code=%d body=%s", yrr.Code, yrr.Body.String())
+	}
+	var ybody struct {
+		Period      string `json:"period"`
+		SampleCount int    `json:"sample_count"`
+		Signs       []any  `json:"signs"`
+	}
+	if err := json.Unmarshal(yrr.Body.Bytes(), &ybody); err != nil {
+		t.Fatal(err)
+	}
+	if ybody.Period != "year" || ybody.SampleCount != 12 || len(ybody.Signs) != 12 {
+		t.Fatalf("%+v", ybody)
 	}
 }
 

@@ -38,6 +38,10 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 | `POST` | `/v1/shadbala` | Six-fold strength (first-pass) |
 | `POST` | `/v1/ashtakavarga` | Bhinnashtakavarga + Sarvashtakavarga |
 | `POST` | `/v1/match` | Ashta Koota 36-guna match |
+| `GET` | `/v1/rashifal/daily` | Moon-sign gochara for a civil day (all 12 rashis) |
+| `GET` | `/v1/rashifal/weekly` | Gregorian Mon–Sun week aggregation |
+| `GET` | `/v1/rashifal/monthly` | Gregorian month aggregation |
+| `GET` | `/v1/rashifal/yearly` | Gregorian year aggregation |
 
 Daily panchang responses include `solar_month`, `next_sankranti`, `muhurtas`, `yogas`, and `day_flags` when available.
 
@@ -153,3 +157,20 @@ Minute clocks use **round-to-nearest** (≥30s up), not truncation — so `19:42
 ```
 
 Match uses `{"boy":{...},"girl":{...}}` with the same birth fields.
+
+### Rashifal (`GET /v1/rashifal/daily|weekly|monthly|yearly`)
+
+Structured **Moon-sign** (janma Chandra) gochara for all 12 rashis — scheme `moon_sign_gochara_v2`. Includes sector highlights, bilingual summaries, and score explanations (no long narrative prose).
+
+| Route | Query | Window |
+|-------|--------|--------|
+| `/daily` | `lat`, `lon`, `tz`, `date`, optional `rashi` (1–12), `ayanamsa` | Local sunrise on `date` |
+| `/weekly` | same as daily | Gregorian Mon–Sun week containing `date` (in `tz`) |
+| `/monthly` | `lat`, `lon`, `tz`, `year`, `month` (1–12), optional `rashi`, `ayanamsa` | Calendar month; samples every 3rd day |
+| `/yearly` | `lat`, `lon`, `tz`, `year`, optional `rashi`, `ayanamsa` | Jan–Dec; samples 1st of each month |
+
+**Location:** Gochara house offsets for a given janma rashi at one UTC instant are the same worldwide. `lat`/`lon`/`tz` select local sunrise and civil period boundaries (same Udaya convention as panchang). Birth time is not required — pass known Moon rashi via `rashi`, or omit for all 12.
+
+**Scoring (`score_guide` on every response):** +1 Chandra balam; +1 Jupiter in 2/5/7/9/11; −1 Saturn or Rahu in 1/8/12. `tier` is `favorable` (≥1), `challenging` (≤−1), else `mixed`. Each sign includes `score_explain_en` / `score_explain_ne` breaking down contributions.
+
+**Sectors:** `sectors.positive` / `sectors.cautious` map scored hits to life areas (e.g. Jupiter in 5th → creativity). `summary_en` / `summary_ne` are short UI lines from those lists. Multi-day periods average scores; factors/sectors keep items seen on ≥2 sample days. `transit` is a mid-period sunrise snapshot (illustrative).

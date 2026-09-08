@@ -30,6 +30,7 @@ import (
 	"github.com/shrimlum/panchang/internal/panchang"
 	"github.com/shrimlum/panchang/internal/places"
 	"github.com/shrimlum/panchang/internal/planets"
+	"github.com/shrimlum/panchang/internal/rashifal"
 	"github.com/shrimlum/panchang/internal/sankranti"
 	"github.com/shrimlum/panchang/internal/shadbala"
 	"github.com/shrimlum/panchang/internal/telemetry"
@@ -165,6 +166,7 @@ func main() {
 		Kundali:    &kundali.Service{Eph: eph},
 		Places:     placesSvc,
 		Shadbala:   &shadbala.Service{Eph: eph},
+		Rashifal:   &rashifal.Service{Eph: eph},
 		Eph:        eph,
 		Cache:      openCache(cfg),
 		Opts: api.Options{
