@@ -12,6 +12,7 @@ Designed as a **private backend API** (call it from your own BFF or service with
 | Festivals & muhurta | Day/month festivals, Choghadiya, Hora |
 | Charting | Kundali, dasha, shadbala, ashtakavarga, guna match |
 | Rashifal | Moon-sign gochara (daily / weekly / monthly / yearly) |
+| Seasons | Tropical equinoxes and solstices |
 | Calendar & sky | AD↔BS, sankranti, planetary events, eclipses |
 | Places | Geocode + timezone helpers for lat/lon/tz inputs |
 

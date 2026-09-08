@@ -42,6 +42,7 @@ Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** directl
 | `GET` | `/v1/rashifal/weekly` | Gregorian Mon–Sun week aggregation |
 | `GET` | `/v1/rashifal/monthly` | Gregorian month aggregation |
 | `GET` | `/v1/rashifal/yearly` | Gregorian year aggregation |
+| `GET` | `/v1/seasons` | Tropical equinoxes & solstices for a Gregorian year |
 
 Daily panchang responses include `solar_month`, `next_sankranti`, `muhurtas`, `yogas`, and `day_flags` when available.
 
@@ -174,3 +175,18 @@ Structured **Moon-sign** (janma Chandra) gochara for all 12 rashis — scheme `m
 **Scoring (`score_guide` on every response):** +1 Chandra balam; +1 Jupiter in 2/5/7/9/11; −1 Saturn or Rahu in 1/8/12. `tier` is `favorable` (≥1), `challenging` (≤−1), else `mixed`. Each sign includes `score_explain_en` / `score_explain_ne` breaking down contributions.
 
 **Sectors:** `sectors.positive` / `sectors.cautious` map scored hits to life areas (e.g. Jupiter in 5th → creativity). `summary_en` / `summary_ne` are short UI lines from those lists. Multi-day periods average scores; factors/sectors keep items seen on ≥2 sample days. `transit` is a mid-period sunrise snapshot (illustrative).
+
+### Seasons (`GET /v1/seasons`)
+
+Tropical Sun cardinal points for one Gregorian **`year`** (required). Optional **`tz`** for display-only `time_local` (UTC `time` is authoritative). No lat/lon — geometric instant is global.
+
+Scheme `tropical_sun_cardinals_v1`:
+
+| `kind` | Tropical Sun lon | Typical season (N. hemisphere) |
+|--------|------------------|--------------------------------|
+| `vernal_equinox` | 0° | ~March |
+| `summer_solstice` | 90° | ~June |
+| `autumnal_equinox` | 180° | ~September |
+| `winter_solstice` | 270° | ~December |
+
+Not the same as nirayana **sankranti** (`/v1/sankranti`, `/v1/events`) — do not treat Makar/Karka ingress as solstice.

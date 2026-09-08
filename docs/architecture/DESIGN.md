@@ -96,7 +96,7 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 
 ### 10. HTTP package layout (same package, split by concern)
 
-- **Decision:** Keep all HTTP types in package `api`. `server.go` holds only `Deps`, `Server`, and `NewServer` route registration (`HandleFunc`). Handlers live in domain-focused files (`handlers_panchang.go`, `handlers_calendar.go`, `handlers_events.go`, `handlers_chart.go`, `handlers_places.go`, `handlers_meta.go`, `handlers_rashifal.go`). Shared query/body parsing and JSON helpers live in `parse.go` and `respond.go`; client/calc error mapping stays in `errors.go`; middleware stays in `middleware.go`.
+- **Decision:** Keep all HTTP types in package `api`. `server.go` holds only `Deps`, `Server`, and `NewServer` route registration (`HandleFunc`). Handlers live in domain-focused files (`handlers_panchang.go`, `handlers_calendar.go`, `handlers_events.go`, `handlers_chart.go`, `handlers_places.go`, `handlers_meta.go`, `handlers_rashifal.go`, `handlers_seasons.go`). Shared query/body parsing and JSON helpers live in `parse.go` and `respond.go`; client/calc error mapping stays in `errors.go`; middleware stays in `middleware.go`.
 - **Why:** A single multi-hundred-line handler file is hard to navigate; splitting by domain keeps stdlib `ServeMux` wiring obvious without a router framework or extra packages.
 - **Consequence:** Add new routes in `NewServer` and implement the handler next to its domain file; reuse `parseLocQuery`, `parseDateRange`, `decodeBirthBody`, etc. instead of re-parsing inline.
 - **Future:** Optionally split `server_test.go` to mirror handler files; still no separate `handlers` package unless API surface growth demands it.
@@ -107,6 +107,13 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - **Why:** Newspaper-style 12-up fits Nepali Moon-sign Rashifal; keep astronomy and explainable heuristics in this API and leave longer prose to the BFF if needed.
 - **Consequence:** Scores are popular heuristics (Chandra balam + Jupiter/Saturn/Rahu house rules), not classical phalit parity. Birth chart ingestion stays out of scope unless a later scheme is added.
 - **Future:** Optional richer templates; BS month/year windows; more graha rules under a new scheme id.
+
+### 12. Tropical equinox / solstice
+
+- **Decision:** `GET /v1/seasons?year=` returns four tropical Sun cardinals (`tropical_sun_cardinals_v1`) via `sidereal + ayanamsa` reconstruction. Separate from nirayana sankranti. Optional `tz` is display-only.
+- **Why:** Clients need astronomical season markers without conflating them with Makar/Karka sankranti.
+- **Consequence:** Times are UTC instants; no local Udaya observance shift in v1.
+- **Future:** Optional Swiss-native tropical flag; observance-day helpers.
 
 ---
 

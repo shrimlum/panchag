@@ -16,6 +16,7 @@ import (
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/eclipse"
 	"github.com/shrimlum/panchang/internal/electional"
+	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/ephemeris/fake"
 	"github.com/shrimlum/panchang/internal/festival"
 	"github.com/shrimlum/panchang/internal/kundali"
@@ -25,6 +26,7 @@ import (
 	"github.com/shrimlum/panchang/internal/planets"
 	"github.com/shrimlum/panchang/internal/rashifal"
 	"github.com/shrimlum/panchang/internal/sankranti"
+	"github.com/shrimlum/panchang/internal/season"
 	"github.com/shrimlum/panchang/internal/shadbala"
 )
 
@@ -69,6 +71,7 @@ func testServerWithEph(t *testing.T, eph *fake.Ephemeris) *api.Server {
 		Kundali:    &kundali.Service{Eph: eph},
 		Shadbala:   &shadbala.Service{Eph: eph},
 		Rashifal:   &rashifal.Service{Eph: eph},
+		Season:     season.NewService(eph),
 		Eph:        eph,
 		Places: &places.Service{
 			Geocoder: places.FakeGeocoder{Results: []places.Place{{
@@ -874,6 +877,49 @@ func TestRashifalWeeklyMonthlyYearlyAPI(t *testing.T) {
 	}
 	if ybody.Period != "year" || ybody.SampleCount != 12 || len(ybody.Signs) != 12 {
 		t.Fatalf("%+v", ybody)
+	}
+}
+
+func TestSeasonsAPI(t *testing.T) {
+	fe := fake.New()
+	fe.AyanamsaDeg = 24.2
+	fe.SunSpeed = 0.9856
+	jan1 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	fe.BaseJD = ephemeris.TimeToJulianDay(jan1)
+	fe.SunLon0 = ephemeris.Norm360(280.0 - fe.AyanamsaDeg)
+	srv := testServerWithEph(t, fe)
+
+	req := httptest.NewRequest(http.MethodGet, "/v1/seasons?year=2026&tz=Asia/Kathmandu", nil)
+	rr := httptest.NewRecorder()
+	srv.Mux.ServeHTTP(rr, req)
+	if rr.Code != 200 {
+		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var body struct {
+		Year   int    `json:"year"`
+		Scheme string `json:"scheme"`
+		Events []struct {
+			Kind   string `json:"kind"`
+			NameEN string `json:"name_en"`
+		} `json:"events"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Year != 2026 || body.Scheme != "tropical_sun_cardinals_v1" || len(body.Events) != 4 {
+		t.Fatalf("%+v", body)
+	}
+	kinds := map[string]bool{}
+	for _, e := range body.Events {
+		kinds[e.Kind] = true
+		if e.NameEN == "" {
+			t.Fatalf("empty name: %+v", e)
+		}
+	}
+	for _, k := range []string{"vernal_equinox", "summer_solstice", "autumnal_equinox", "winter_solstice"} {
+		if !kinds[k] {
+			t.Fatalf("missing %s in %+v", k, kinds)
+		}
 	}
 }
 

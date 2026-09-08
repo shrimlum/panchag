@@ -18,6 +18,7 @@ import (
 	"github.com/shrimlum/panchang/internal/planets"
 	"github.com/shrimlum/panchang/internal/rashifal"
 	"github.com/shrimlum/panchang/internal/sankranti"
+	"github.com/shrimlum/panchang/internal/season"
 	"github.com/shrimlum/panchang/internal/shadbala"
 )
 
@@ -35,6 +36,7 @@ type Deps struct {
 	Places    *places.Service
 	Shadbala  *shadbala.Service
 	Rashifal  *rashifal.Service
+	Season    *season.Service
 	Eph       ephemeris.Ephemeris // for ashtakavarga / match moon lookup
 	Cache     *cache.TTL          // optional GET response cache
 	Opts      Options
@@ -87,6 +89,7 @@ func NewServer(d Deps) *Server {
 	s.Mux.HandleFunc("GET /v1/rashifal/weekly", s.handleRashifalWeekly)
 	s.Mux.HandleFunc("GET /v1/rashifal/monthly", s.handleRashifalMonthly)
 	s.Mux.HandleFunc("GET /v1/rashifal/yearly", s.handleRashifalYearly)
+	s.Mux.HandleFunc("GET /v1/seasons", s.handleSeasons)
 	inner := http.Handler(s.Mux)
 	if d.Cache != nil {
 		inner = d.Cache.Middleware(inner)
