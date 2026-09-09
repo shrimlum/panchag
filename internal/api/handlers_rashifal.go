@@ -81,9 +81,9 @@ func parseRashifalRequest(r *http.Request, kind rashifal.PeriodKind) (rashifal.R
 		req.Month = month
 		return req, nil
 	case rashifal.PeriodYear:
-		year, err := strconv.Atoi(r.URL.Query().Get("year"))
-		if err != nil || year == 0 {
-			return rashifal.Request{}, errString("year required")
+		year, err := parseGregorianYear(r)
+		if err != nil {
+			return rashifal.Request{}, err
 		}
 		req.Year = year
 		return req, nil

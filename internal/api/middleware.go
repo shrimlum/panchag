@@ -11,14 +11,15 @@ import (
 
 // Options configures HTTP cross-cutting policy (injected from process config).
 type Options struct {
-	MaxBodyBytes   int64
-	MaxInflight    int
-	MaxRangeDays   int
-	RequestTimeout time.Duration
-	Auth           auth.Validator // nil skips M2M checks (tests / AUTH_DISABLED)
-	Ready          func() error   // nil → always ready
-	Logger         *slog.Logger
-	OTelEnabled    bool
+	MaxBodyBytes     int64
+	MaxInflight      int
+	MaxRangeDays     int
+	RequestTimeout   time.Duration
+	RateLimitPerMin  int           // per client_id; 0 disables
+	Auth             auth.Validator // nil skips M2M checks (tests / AUTH_DISABLED)
+	Ready            func() error   // nil → always ready
+	Logger           *slog.Logger
+	OTelEnabled      bool
 }
 
 func (s *Server) wrap(h http.Handler) http.Handler {
@@ -30,6 +31,7 @@ func (s *Server) wrap(h http.Handler) http.Handler {
 	out = limitBody(o.MaxBodyBytes)(out)
 	out = requestTimeout(o.RequestTimeout)(out)
 	out = accessLog(o.Logger)(out)
+	out = rateLimitPerClient(o.RateLimitPerMin)(out)
 	// Auth before inflight so unauthenticated traffic does not consume compute slots.
 	out = maxInflight(o.MaxInflight)(out)
 	out = auth.Middleware(o.Auth)(out)

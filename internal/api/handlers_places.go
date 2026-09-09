@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/shrimlum/panchang/internal/domain"
+	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/places"
 )
 
@@ -28,17 +30,21 @@ func (s *Server) handlePlacesSearch(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handlePlacesTimezone(w http.ResponseWriter, r *http.Request) {
-	if s.Deps.Places == nil || s.Deps.Places.Timezone == nil {
+	if s.Deps.Timezone == nil {
 		writeErr(w, http.StatusServiceUnavailable, "timezone lookup not configured")
 		return
 	}
 	lat, err1 := strconv.ParseFloat(r.URL.Query().Get("lat"), 64)
 	lon, err2 := strconv.ParseFloat(r.URL.Query().Get("lon"), 64)
 	if err1 != nil || err2 != nil {
-		writeErr(w, http.StatusBadRequest, "lat and lon required (float)")
+		s.writeRequestErr(w, errString("lat and lon required (float)"))
 		return
 	}
-	tz, err := s.Deps.Places.Timezone.Lookup(lat, lon)
+	if err := ephemeris.ValidateLocation(domain.Location{Latitude: lat, Longitude: lon}); err != nil {
+		s.writeRequestErr(w, err)
+		return
+	}
+	tz, err := s.Deps.Timezone.Lookup(lat, lon)
 	if err != nil {
 		writeErr(w, http.StatusNotFound, "timezone not found")
 		return

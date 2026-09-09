@@ -1,5 +1,5 @@
 # Minimal root Makefile for common workflows.
-.PHONY: test vet swiss-setup swiss-test run run-swiss docker-build compose-up compose-down compose-purge smoke govulncheck
+.PHONY: test vet swiss-setup swiss-test run run-swiss docker-build compose-up compose-down compose-purge smoke cache-warm govulncheck
 
 # Cap package compile/test parallelism so low-memory Podman VMs (~2GiB) do not OOM
 # on heavy deps (go-redis, tzf). Override: make test GO_TEST_P=4
@@ -63,6 +63,11 @@ smoke: compose-purge compose-up
 	$(CURL) "http://127.0.0.1:8080/v1/panchang/daily?lat=27.7172&lon=85.324&tz=Asia/Kathmandu&date=2024-01-15" | grep -q tithi
 	$(CURL) "http://127.0.0.1:8080/v1/muhurta/purposes" | grep -q application_submit
 	@echo "smoke ok (REQUIRE_SWISS enforced by compose)"
+	@echo "hint: run 'make cache-warm' to prefill diaspora hub festivals in Redis"
+
+# Prefill Redis via Kathmandu festivals/month (current + next year), then verify key count.
+cache-warm:
+	COMPOSE='$(COMPOSE)' ./scripts/cache-warm.sh
 
 govulncheck:
 	go run golang.org/x/vuln/cmd/govulncheck@latest ./...

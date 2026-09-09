@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/shrimlum/panchang/internal/api"
+	"github.com/shrimlum/panchang/internal/ashtakavarga"
 	"github.com/shrimlum/panchang/internal/auth"
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/eclipse"
@@ -20,6 +21,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris/fake"
 	"github.com/shrimlum/panchang/internal/festival"
 	"github.com/shrimlum/panchang/internal/kundali"
+	"github.com/shrimlum/panchang/internal/match"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
 	"github.com/shrimlum/panchang/internal/places"
@@ -59,6 +61,14 @@ func testServerWithEph(t *testing.T, eph *fake.Ephemeris) *api.Server {
 		t.Fatal(err)
 	}
 	muhSvc := &muhurta.Service{Eph: eph}
+	kundaliSvc := &kundali.Service{Eph: eph}
+	placeSvc := &places.Service{
+		Geocoder: places.FakeGeocoder{Results: []places.Place{{
+			DisplayName: "New Delhi, India", Latitude: 28.6139, Longitude: 77.209,
+			Timezone: "Asia/Kolkata", City: "New Delhi", Country: "India",
+		}}},
+		Timezone: places.StaticTimezone{Name: "Asia/Kolkata"},
+	}
 	return api.NewServer(api.Deps{
 		Panchang:   ps,
 		Festival:   &festival.Service{Rules: col, Panchang: ps},
@@ -68,18 +78,14 @@ func testServerWithEph(t *testing.T, eph *fake.Ephemeris) *api.Server {
 		Sankranti:  sk,
 		BS:         bsSvc,
 		Eclipse:    &eclipse.Service{Eph: eph},
-		Kundali:    &kundali.Service{Eph: eph},
-		Shadbala:   &shadbala.Service{Eph: eph},
-		Rashifal:   &rashifal.Service{Eph: eph},
-		Season:     season.NewService(eph),
-		Eph:        eph,
-		Places: &places.Service{
-			Geocoder: places.FakeGeocoder{Results: []places.Place{{
-				DisplayName: "New Delhi, India", Latitude: 28.6139, Longitude: 77.209,
-				Timezone: "Asia/Kolkata", City: "New Delhi", Country: "India",
-			}}},
-			Timezone: places.StaticTimezone{Name: "Asia/Kolkata"},
-		},
+		Kundali:      kundaliSvc,
+		Shadbala:     &shadbala.Service{Eph: eph, Charts: kundaliSvc},
+		Ashtakavarga: &ashtakavarga.Service{Charts: kundaliSvc},
+		Match:        &match.Service{Charts: kundaliSvc},
+		Rashifal:     &rashifal.Service{Eph: eph},
+		Season:       season.NewService(eph),
+		Places:       placeSvc,
+		Timezone:     placeSvc.Timezone,
 	})
 }
 

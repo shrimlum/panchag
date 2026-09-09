@@ -12,15 +12,11 @@ import (
 	"github.com/shrimlum/panchang/internal/panchang"
 )
 
-// DailyProvider supplies a muhurta day table (DIP).
-type DailyProvider interface {
-	Daily(ctx context.Context, req muhurta.DailyRequest) (*muhurta.DailyResult, error)
-}
+// DailyProvider is the muhurta day table port (alias for muhurta.DailyComputer).
+type DailyProvider = muhurta.DailyComputer
 
-// PanchangProvider supplies sunrise angas for calendar gates (DIP).
-type PanchangProvider interface {
-	Daily(ctx context.Context, req panchang.DailyRequest) (*panchang.DailyResult, error)
-}
+// PanchangProvider is the sunrise-angas port (alias for panchang.DailyComputer).
+type PanchangProvider = panchang.DailyComputer
 
 // Service scores purpose muhurtas using providers + purpose catalog.
 type Service struct {
@@ -38,8 +34,8 @@ type Service struct {
 
 type chaturmasCacheKey struct {
 	year     int
-	lat      float64
-	lon      float64
+	lat      string
+	lon      string
 	tz       string
 	ayanamsa ephemeris.Ayanamsa
 }

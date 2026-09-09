@@ -6,6 +6,8 @@
 !.env.example
 bin/
 dist/
+api
+panchang-api
 *.test
 *.out
 .idea/

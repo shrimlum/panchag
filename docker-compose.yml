@@ -1,12 +1,15 @@
 # Local stack: API + OpenTelemetry Collector + Redis (primary + replica).
 # Preferred local path (Podman):
-#   cp .env.example .env   # AUTH_DISABLED=true for smoke without IdP
+#   cp .env.example .env   # AUTH_DISABLED + ALLOW_INSECURE_AUTH_DISABLED for smoke without IdP
 #   make smoke             # or: make compose-up
 #
 # Redis: 2-node primary/replica (not Redis Cluster — cluster mode needs 3+ masters).
 # API uses redis-master for compute cache; replica is for HA/read scaling.
+# Local password is for trust-boundary practice only (ports are not published).
 #
 # API: http://localhost:8080
+
+x-redis-password: &redis_password panchang-dev
 
 services:
   otel-collector:
@@ -21,25 +24,33 @@ services:
 
   redis-master:
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes", "--bind", "0.0.0.0"]
+    command: ["redis-server", "--appendonly", "yes", "--bind", "0.0.0.0", "--requirepass", *redis_password]
     volumes:
       - redis-master-data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", *redis_password, "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
 
   redis-replica:
     image: redis:7-alpine
-    command: ["redis-server", "--replicaof", "redis-master", "6379", "--appendonly", "yes", "--bind", "0.0.0.0"]
+    command:
+      [
+        "redis-server",
+        "--replicaof", "redis-master", "6379",
+        "--masterauth", *redis_password,
+        "--requirepass", *redis_password,
+        "--appendonly", "yes",
+        "--bind", "0.0.0.0",
+      ]
     volumes:
       - redis-replica-data:/data
     depends_on:
       redis-master:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", *redis_password, "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -61,7 +72,7 @@ services:
       OTEL_EXPORTER_OTLP_INSECURE: "true"
       COMPUTE_CACHE_ENABLED: "true"
       COMPUTE_CACHE_TTL_SECONDS: "86400"
-      REDIS_URL: redis://redis-master:6379/0
+      REDIS_URL: redis://:panchang-dev@redis-master:6379/0
       REDIS_CLUSTER_ADDRS: ""
       REDIS_DIAL_TIMEOUT_SECONDS: "5"
     depends_on:

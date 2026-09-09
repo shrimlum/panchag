@@ -97,8 +97,8 @@ func (s *Service) enrichSnapshot(ctx context.Context, rule PurposeRule, req ForR
 func (s *Service) chaturmasBounds(ctx context.Context, req ForRequest, year int) (ChaturmasBounds, error) {
 	key := chaturmasCacheKey{
 		year:     year,
-		lat:      req.Location.Latitude,
-		lon:      req.Location.Longitude,
+		lat:      domain.FormatCoord6(req.Location.Latitude),
+		lon:      domain.FormatCoord6(req.Location.Longitude),
 		tz:       req.Location.Timezone,
 		ayanamsa: req.Ayanamsa,
 	}

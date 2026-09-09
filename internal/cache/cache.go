@@ -44,7 +44,7 @@ func (c *TTL) Middleware(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		key := r.Method + " " + r.URL.RequestURI()
+		key := cacheKey(r)
 		if e, ok := c.get(key); ok {
 			copyHeader(w.Header(), e.header)
 			w.Header().Set("X-Cache", "HIT")
@@ -71,6 +71,19 @@ func (c *TTL) Middleware(next http.Handler) http.Handler {
 		w.WriteHeader(code)
 		_, _ = w.Write(rec.buf.Bytes())
 	})
+}
+
+// cacheKey normalizes GET cache keys so query parameter order does not matter.
+func cacheKey(r *http.Request) string {
+	path := r.URL.EscapedPath()
+	if path == "" {
+		path = "/"
+	}
+	q := r.URL.Query()
+	if len(q) == 0 {
+		return r.Method + " " + path
+	}
+	return r.Method + " " + path + "?" + q.Encode()
 }
 
 func (c *TTL) get(key string) (entry, bool) {

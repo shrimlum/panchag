@@ -9,6 +9,8 @@
 # Go / IDE
 /bin/
 /dist/
+/api
+/panchang-api
 *.exe
 *.test
 *.out

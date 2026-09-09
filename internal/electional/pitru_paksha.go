@@ -1,11 +1,8 @@
 package electional
 
-const bhadrapadaLunarMonth = 6
+import "github.com/shrimlum/panchang/internal/electional/pitru"
 
 // InPitruPaksha reports Krishna paksha of Bhadrapada (Pitru Paksha / Mahalaya).
 func InPitruPaksha(snap DaySnapshot) bool {
-	if snap.LunarMonth != bhadrapadaLunarMonth {
-		return false
-	}
-	return snap.Paksha == "Krishna"
+	return pitru.InBhadrapadaKrishna(snap.LunarMonth, snap.Paksha)
 }

@@ -7,10 +7,13 @@ Podman (or Docker Compose) builds the Swiss Ephemeris image and sets `REQUIRE_SW
 ```bash
 cp .env.example .env   # AUTH_DISABLED=true for smoke without an IdP
 make smoke             # compose-up + /live /ready + sample /v1 call
+make cache-warm        # optional: prefill Redis with diaspora hub festivals (current+next year)
 make compose-down
 ```
 
 API: `http://localhost:8080`. Compose also starts an OpenTelemetry collector (`deploy/otel-collector.yaml`).
+
+See [caching.md](caching.md) for cache layers and first-deploy warm/verify.
 
 ### Host alternatives
 

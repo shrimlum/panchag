@@ -8,7 +8,6 @@ import (
 	"github.com/shrimlum/panchang/internal/electional"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
-	"github.com/shrimlum/panchang/internal/sankranti"
 )
 
 func (s *Server) handleDailyPanchang(w http.ResponseWriter, r *http.Request) {
@@ -189,11 +188,7 @@ func (s *Server) handleMuhurtaMonth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleSankranti(w http.ResponseWriter, r *http.Request) {
-	sk := s.Deps.Sankranti
-	if sk == nil && s.Deps.Eph != nil {
-		sk = &sankranti.Service{Eph: s.Deps.Eph}
-	}
-	if sk == nil {
+	if s.Deps.Sankranti == nil {
 		writeErr(w, http.StatusServiceUnavailable, "sankranti service not configured")
 		return
 	}
@@ -214,9 +209,9 @@ func (s *Server) handleSankranti(w http.ResponseWriter, r *http.Request) {
 		s.writeRequestErr(w, err)
 		return
 	}
-	ev, err := sk.NextIngress(r.Context(), from, aya)
+	ev, err := s.Deps.Sankranti.NextIngress(r.Context(), from, aya)
 	if err != nil {
-		s.writeCalcErr(w, "handler", err)
+		s.writeCalcErr(w, "sankranti", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, ev)

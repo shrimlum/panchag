@@ -8,6 +8,7 @@ import (
 
 func TestLoadAuthDisabledDefaults(t *testing.T) {
 	t.Setenv("AUTH_DISABLED", "true")
+	t.Setenv("ALLOW_INSECURE_AUTH_DISABLED", "true")
 	// Clear auth-related envs that might leak from the environment.
 	for _, k := range []string{
 		"OIDC_ISSUER", "API_AUDIENCE", "API_ALLOWED_CLIENTS", "REQUIRE_SWISS", "SE_EPHE_PATH",
@@ -34,6 +35,7 @@ func TestLoadAuthDisabledDefaults(t *testing.T) {
 
 func TestLoadAuthRequiresFields(t *testing.T) {
 	t.Setenv("AUTH_DISABLED", "false")
+	t.Setenv("ALLOW_INSECURE_AUTH_DISABLED", "")
 	t.Setenv("OIDC_ISSUER", "")
 	t.Setenv("API_AUDIENCE", "")
 	t.Setenv("API_ALLOWED_CLIENTS", "")
@@ -54,6 +56,7 @@ func TestLoadAuthRequiresFields(t *testing.T) {
 
 func TestLoadRequireSwissNeedsPath(t *testing.T) {
 	t.Setenv("AUTH_DISABLED", "true")
+	t.Setenv("ALLOW_INSECURE_AUTH_DISABLED", "true")
 	t.Setenv("REQUIRE_SWISS", "true")
 	t.Setenv("SE_EPHE_PATH", "")
 	if _, err := config.Load(); err == nil {
@@ -63,6 +66,7 @@ func TestLoadRequireSwissNeedsPath(t *testing.T) {
 
 func TestLoadBadNumber(t *testing.T) {
 	t.Setenv("AUTH_DISABLED", "true")
+	t.Setenv("ALLOW_INSECURE_AUTH_DISABLED", "true")
 	t.Setenv("HTTP_MAX_INFLIGHT", "nope")
 	if _, err := config.Load(); err == nil {
 		t.Fatal("expected error")

@@ -18,6 +18,20 @@ kubectl apply -k .
 # or: kubectl apply -f api.yaml
 ```
 
+## First deploy: cache warm
+
+After the API Deployment is Ready, prefill Redis with festival dailies for cities in [`data/cache-warm-cities.tsv`](../../data/cache-warm-cities.tsv) (current + next Gregorian year) and verify key count:
+
+```bash
+# Secret must include REDIS_URL and (when auth is on) CACHE_WARM_TOKEN (M2M Bearer).
+# Keep ConfigMap synced with data/cache-warm-cities.tsv when the city list changes.
+kubectl apply -f cache-warm-cities-configmap.yaml
+kubectl apply -f cache-warm-job.yaml
+kubectl wait --for=condition=complete job/panchang-cache-warm --timeout=8h
+```
+
+Do not gate Pod `/ready` on this Job. See [docs/caching.md](../../docs/caching.md).
+
 ## Probes and resources
 
 | Probe | Path |
@@ -31,3 +45,5 @@ Default requests/limits: 250m–2 CPU, 256Mi–1Gi RAM (Swiss CGO + festival/mon
 
 - Do not expose the API Service publicly; only the BFF should call `/v1` with M2M Bearer tokens.
 - Point Ingress at the BFF, not `panchang-api`.
+- [`networkpolicy.yaml`](networkpolicy.yaml) allows ingress from the BFF label and from any pod in the same namespace (in-ns probes/jobs). Cross-namespace kubelet probing depends on CNI; do not open `0.0.0.0/0`.
+- OTLP to an in-cluster collector is a trust-boundary hop (`OTEL_EXPORTER_OTLP_INSECURE` in `api.yaml`); prefer mesh/mTLS when leaving the namespace.

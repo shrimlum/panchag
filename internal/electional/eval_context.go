@@ -22,8 +22,8 @@ type EvalContext struct {
 
 type eclipseBSYearKey struct {
 	bsYear   int
-	lat      float64
-	lon      float64
+	lat      string
+	lon      string
 	tz       string
 	ayanamsa ephemeris.Ayanamsa
 }
@@ -69,8 +69,10 @@ func (s *Service) eclipseSutakForBSYear(
 	aya ephemeris.Ayanamsa,
 ) ([]SutakInterval, error) {
 	key := eclipseBSYearKey{
-		bsYear: bsYear, lat: loc.Latitude, lon: loc.Longitude,
-		tz: loc.Timezone, ayanamsa: aya,
+		bsYear: bsYear,
+		lat:    domain.FormatCoord6(loc.Latitude),
+		lon:    domain.FormatCoord6(loc.Longitude),
+		tz:     loc.Timezone, ayanamsa: aya,
 	}
 	s.cacheMu.Lock()
 	if s.eclipseSutak != nil {

@@ -8,11 +8,22 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
 
 const defaultNominatimURL = "https://nominatim.openstreetmap.org/search"
+
+const (
+	defaultNominatimCacheTTL = time.Hour
+	defaultNominatimCacheMax = 512
+)
+
+type nominatimCacheEntry struct {
+	places  []Place
+	expires time.Time
+}
 
 // Nominatim is an OpenStreetMap Nominatim geocoder (usage policy: max 1 req/s, identify app).
 type Nominatim struct {
@@ -20,8 +31,12 @@ type Nominatim struct {
 	UserAgent string
 	HTTP      *http.Client
 
+	CacheTTL time.Duration
+	CacheMax int
+
 	mu       sync.Mutex
 	lastCall time.Time
+	cache    map[string]nominatimCacheEntry
 }
 
 // NewNominatim constructs a client. userAgent must identify your application per OSM policy.
@@ -33,14 +48,35 @@ func NewNominatim(userAgent string, timeout time.Duration) *Nominatim {
 	if timeout <= 0 {
 		timeout = 15 * time.Second
 	}
-	return &Nominatim{
+	n := &Nominatim{
 		BaseURL:   defaultNominatimURL,
 		UserAgent: userAgent,
-		HTTP: &http.Client{
-			Timeout:   timeout,
-			Transport: httpTransport(),
+		CacheTTL:  defaultNominatimCacheTTL,
+		CacheMax:  defaultNominatimCacheMax,
+		cache:     make(map[string]nominatimCacheEntry),
+	}
+	n.HTTP = &http.Client{
+		Timeout:   timeout,
+		Transport: httpTransport(),
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return n.checkRedirect(req, via)
 		},
 	}
+	return n
+}
+
+func (n *Nominatim) checkRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return fmt.Errorf("nominatim: too many redirects")
+	}
+	base, err := url.Parse(n.BaseURL)
+	if err != nil || base.Host == "" {
+		return fmt.Errorf("nominatim: invalid base URL")
+	}
+	if req.URL.Host != "" && !strings.EqualFold(req.URL.Host, base.Host) {
+		return fmt.Errorf("nominatim: redirect to disallowed host %q", req.URL.Host)
+	}
+	return nil
 }
 
 type nominatimHit struct {
@@ -61,6 +97,10 @@ type nominatimHit struct {
 
 // Search implements Geocoder.
 func (n *Nominatim) Search(ctx context.Context, query string, limit int) ([]Place, error) {
+	ck := nominatimCacheKey(query, limit)
+	if places, ok := n.cacheGet(ck); ok {
+		return places, nil
+	}
 	if err := n.throttle(ctx); err != nil {
 		return nil, err
 	}
@@ -116,7 +156,70 @@ func (n *Nominatim) Search(ctx context.Context, query string, limit int) ([]Plac
 			Type:        firstNonEmpty(h.Type, h.Class),
 		})
 	}
+	n.cachePut(ck, out)
 	return out, nil
+}
+
+func nominatimCacheKey(query string, limit int) string {
+	return strings.ToLower(strings.TrimSpace(query)) + "|" + strconv.Itoa(limit)
+}
+
+func (n *Nominatim) cacheGet(key string) ([]Place, bool) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.cache == nil {
+		return nil, false
+	}
+	e, ok := n.cache[key]
+	if !ok || time.Now().After(e.expires) {
+		if ok {
+			delete(n.cache, key)
+		}
+		return nil, false
+	}
+	return clonePlaces(e.places), true
+}
+
+func (n *Nominatim) cachePut(key string, places []Place) {
+	ttl := n.CacheTTL
+	if ttl <= 0 {
+		ttl = defaultNominatimCacheTTL
+	}
+	max := n.CacheMax
+	if max <= 0 {
+		max = defaultNominatimCacheMax
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.cache == nil {
+		n.cache = make(map[string]nominatimCacheEntry)
+	}
+	if len(n.cache) >= max {
+		now := time.Now()
+		for k, v := range n.cache {
+			if now.After(v.expires) {
+				delete(n.cache, k)
+			}
+			if len(n.cache) < max {
+				break
+			}
+			delete(n.cache, k)
+			break
+		}
+	}
+	n.cache[key] = nominatimCacheEntry{
+		places:  clonePlaces(places),
+		expires: time.Now().Add(ttl),
+	}
+}
+
+func clonePlaces(in []Place) []Place {
+	if in == nil {
+		return nil
+	}
+	out := make([]Place, len(in))
+	copy(out, in)
+	return out
 }
 
 func (n *Nominatim) throttle(ctx context.Context) error {

@@ -5,11 +5,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/shrimlum/panchang/internal/ashtakavarga"
 	"github.com/shrimlum/panchang/internal/domain"
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/kundali"
-	"github.com/shrimlum/panchang/internal/match"
 	"github.com/shrimlum/panchang/internal/shadbala"
 )
 
@@ -101,8 +99,8 @@ func (s *Server) handleShadbala(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleAshtakavarga(w http.ResponseWriter, r *http.Request) {
-	if s.Deps.Kundali == nil {
-		writeErr(w, http.StatusServiceUnavailable, "kundali service not configured")
+	if s.Deps.Ashtakavarga == nil {
+		writeErr(w, http.StatusServiceUnavailable, "ashtakavarga service not configured")
 		return
 	}
 	body, bt, aya, err := decodeBirthBody(r)
@@ -110,33 +108,22 @@ func (s *Server) handleAshtakavarga(w http.ResponseWriter, r *http.Request) {
 		s.writeRequestErr(w, err)
 		return
 	}
-	chart, err := s.Deps.Kundali.Cast(r.Context(), kundali.Request{
+	res, err := s.Deps.Ashtakavarga.Compute(r.Context(), kundali.Request{
 		Location: domain.Location{
 			Latitude: body.Lat, Longitude: body.Lon, Altitude: body.Alt, Timezone: body.Tz,
 		},
 		BirthTime: bt, Ayanamsa: aya,
 	})
 	if err != nil {
-		s.writeCalcErr(w, "handler", err)
-		return
-	}
-	pos := make([]ephemeris.Position, 0, len(chart.Planets))
-	for _, p := range chart.Planets {
-		pos = append(pos, ephemeris.Position{
-			Body: bodyFromName(p.Name), Longitude: p.Longitude, Speed: p.Speed, Retrograde: p.Retrograde,
-		})
-	}
-	res, err := ashtakavarga.Compute(pos, chart.Lagna)
-	if err != nil {
-		s.writeCalcErr(w, "handler", err)
+		s.writeCalcErr(w, "ashtakavarga", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
 }
 
 func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
-	if s.Deps.Kundali == nil {
-		writeErr(w, http.StatusServiceUnavailable, "kundali service not configured")
+	if s.Deps.Match == nil {
+		writeErr(w, http.StatusServiceUnavailable, "match service not configured")
 		return
 	}
 	var body matchBody
@@ -144,17 +131,17 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "invalid JSON body")
 		return
 	}
-	boyMoon, err := s.moonLon(r, body.Boy)
+	boyReq, err := matchPartyRequest(body.Boy)
 	if err != nil {
 		s.writeMatchPartyErr(w, "boy", err)
 		return
 	}
-	girlMoon, err := s.moonLon(r, body.Girl)
+	girlReq, err := matchPartyRequest(body.Girl)
 	if err != nil {
 		s.writeMatchPartyErr(w, "girl", err)
 		return
 	}
-	res, err := match.FromMoonLongitudes(boyMoon, girlMoon)
+	res, err := s.Deps.Match.Compute(r.Context(), boyReq, girlReq)
 	if err != nil {
 		s.writeCalcErr(w, "match", err)
 		return
@@ -167,64 +154,26 @@ func (s *Server) writeMatchPartyErr(w http.ResponseWriter, party string, err err
 		writeErr(w, http.StatusBadRequest, party+": "+msg)
 		return
 	}
-	if msg, ok := calcClientMessage(err); ok {
-		writeErr(w, http.StatusBadRequest, party+": "+msg)
-		return
-	}
 	writeErr(w, http.StatusInternalServerError, "internal error")
 	s.logInternal("match "+party, err)
 }
 
-func (s *Server) moonLon(r *http.Request, body kundaliBody) (float64, error) {
+func matchPartyRequest(body kundaliBody) (kundali.Request, error) {
 	if body.Tz == "" {
 		body.Tz = "UTC"
 	}
 	bt, err := time.Parse(time.RFC3339, body.BirthTime)
 	if err != nil {
-		return 0, errString("birth_time must be RFC3339")
+		return kundali.Request{}, errString("birth_time must be RFC3339")
 	}
 	aya, err := ephemeris.ParseAyanamsa(body.Ayanamsa)
 	if err != nil {
-		return 0, errString("unsupported ayanamsa")
+		return kundali.Request{}, errString("unsupported ayanamsa")
 	}
-	chart, err := s.Deps.Kundali.Cast(r.Context(), kundali.Request{
+	return kundali.Request{
 		Location: domain.Location{
 			Latitude: body.Lat, Longitude: body.Lon, Altitude: body.Alt, Timezone: body.Tz,
 		},
 		BirthTime: bt, Ayanamsa: aya,
-	})
-	if err != nil {
-		return 0, err
-	}
-	for _, p := range chart.Planets {
-		if p.Name == "Moon" {
-			return p.Longitude, nil
-		}
-	}
-	return 0, errString("moon not found")
-}
-
-func bodyFromName(name string) ephemeris.Body {
-	switch name {
-	case "Sun":
-		return ephemeris.Sun
-	case "Moon":
-		return ephemeris.Moon
-	case "Mars":
-		return ephemeris.Mars
-	case "Mercury":
-		return ephemeris.Mercury
-	case "Jupiter":
-		return ephemeris.Jupiter
-	case "Venus":
-		return ephemeris.Venus
-	case "Saturn":
-		return ephemeris.Saturn
-	case "Rahu":
-		return ephemeris.Rahu
-	case "Ketu":
-		return ephemeris.Ketu
-	default:
-		return ephemeris.Sun
-	}
+	}, nil
 }

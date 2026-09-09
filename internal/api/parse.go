@@ -67,8 +67,12 @@ func parseLocQuery(r *http.Request) (locQuery, error) {
 		return locQuery{}, errString("unsupported ayanamsa")
 	}
 	alt, _ := strconv.ParseFloat(q.Get("alt"), 64)
+	loc := domain.Location{Latitude: lat, Longitude: lon, Altitude: alt, Timezone: tz}
+	if err := ephemeris.ValidateLocation(loc); err != nil {
+		return locQuery{}, err
+	}
 	return locQuery{
-		Location: domain.Location{Latitude: lat, Longitude: lon, Altitude: alt, Timezone: tz},
+		Location: loc,
 		Date:     date,
 		Ayanamsa: aya,
 	}, nil
@@ -142,17 +146,35 @@ func parseLimitQuery(r *http.Request, min, max, defaultVal int) (int, error) {
 	return n, nil
 }
 
-// parseGregorianYearMonth reads year and month=1..12 from the query string.
+// parseGregorianYear reads year (1..9999) from the query string.
+func parseGregorianYear(r *http.Request) (int, error) {
+	year, err := strconv.Atoi(r.URL.Query().Get("year"))
+	if err != nil || year < 1 || year > 9999 {
+		return 0, errString("year required (1-9999)")
+	}
+	return year, nil
+}
+
+// parseGregorianYearMonth reads year (1..9999) and month=1..12 from the query string.
 func parseGregorianYearMonth(r *http.Request) (year int, month time.Month, err error) {
-	year, err = strconv.Atoi(r.URL.Query().Get("year"))
+	year, err = parseGregorianYear(r)
 	if err != nil {
-		return 0, 0, errString("year required")
+		return 0, 0, err
 	}
 	m, err := strconv.Atoi(r.URL.Query().Get("month"))
 	if err != nil || m < 1 || m > 12 {
 		return 0, 0, errString("month required (1-12)")
 	}
 	return year, time.Month(m), nil
+}
+
+// parseBSYear reads a Bikram Sambat year with request-level sanity bounds 1..9999.
+func parseBSYear(r *http.Request) (int, error) {
+	year, err := strconv.Atoi(r.URL.Query().Get("year"))
+	if err != nil || year < 1 || year > 9999 {
+		return 0, errString("year=BS_YEAR required (1-9999)")
+	}
+	return year, nil
 }
 
 // parseDateRange reads required from/to query params (YYYY-MM-DD).

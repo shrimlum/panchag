@@ -5,41 +5,32 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/cache"
-	"github.com/shrimlum/panchang/internal/eclipse"
-	"github.com/shrimlum/panchang/internal/electional"
-	"github.com/shrimlum/panchang/internal/ephemeris"
-	"github.com/shrimlum/panchang/internal/festival"
-	"github.com/shrimlum/panchang/internal/kundali"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
 	"github.com/shrimlum/panchang/internal/places"
-	"github.com/shrimlum/panchang/internal/planets"
-	"github.com/shrimlum/panchang/internal/rashifal"
-	"github.com/shrimlum/panchang/internal/sankranti"
-	"github.com/shrimlum/panchang/internal/season"
-	"github.com/shrimlum/panchang/internal/shadbala"
 )
 
-// Deps aggregates application services for HTTP wiring.
+// Deps aggregates application ports for HTTP wiring (concretes live in cmd/api).
 type Deps struct {
-	Panchang  panchang.DailyComputer
-	Festival  *festival.Service
+	Panchang   panchang.DailyComputer
+	Festival   FestivalFinder
 	Muhurta    muhurta.DailyComputer
-	Electional *electional.Service
-	Planets    *planets.Service
-	Sankranti *sankranti.Service
-	BS        *bs.Service
-	Eclipse   *eclipse.Service
-	Kundali   *kundali.Service
-	Places    *places.Service
-	Shadbala  *shadbala.Service
-	Rashifal  *rashifal.Service
-	Season    *season.Service
-	Eph       ephemeris.Ephemeris // for ashtakavarga / match moon lookup
-	Cache     *cache.TTL          // optional GET response cache
-	Opts      Options
+	Electional ElectionalFinder
+	Planets    PlanetEvents
+	Sankranti  SankrantiFinder
+	BS         BSCalendar
+	Eclipse    EclipseFinder
+	Kundali      ChartCaster
+	Places       PlaceFinder
+	Timezone     places.TimezoneLookup // optional; for /v1/places/timezone
+	Shadbala     ShadbalaComputer
+	Ashtakavarga AshtakavargaComputer
+	Match        MatchComputer
+	Rashifal     RashifalReader
+	Season       SeasonFinder
+	Cache        *cache.TTL // optional GET response cache
+	Opts         Options
 }
 
 // Server wires HTTP routes to application services.

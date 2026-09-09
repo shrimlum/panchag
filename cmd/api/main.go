@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/shrimlum/panchang/internal/api"
+	"github.com/shrimlum/panchang/internal/ashtakavarga"
 	"github.com/shrimlum/panchang/internal/auth"
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/cache"
@@ -26,6 +27,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris/swe"
 	"github.com/shrimlum/panchang/internal/festival"
 	"github.com/shrimlum/panchang/internal/kundali"
+	"github.com/shrimlum/panchang/internal/match"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
 	"github.com/shrimlum/panchang/internal/places"
@@ -123,9 +125,11 @@ func main() {
 		log.Warn("bs calendar disabled", "err", err.Error())
 	}
 
+	eclipseSvc := &eclipse.Service{Eph: eph}
+	kundaliSvc := &kundali.Service{Eph: eph}
 	electSvc := &electional.Service{
 		Daily: muhurtaPort, Panchang: panchangPort, Eph: eph, Catalog: electCat,
-		Eclipse: &eclipse.Service{Eph: eph},
+		Eclipse: eclipseSvc,
 	}
 	if bsSvc != nil {
 		electSvc.BS = bsSvc
@@ -163,23 +167,26 @@ func main() {
 		Planets:    &planets.Service{Eph: eph, Sankranti: sk},
 		Sankranti:  sk,
 		BS:         bsSvc,
-		Eclipse:    &eclipse.Service{Eph: eph},
-		Kundali:    &kundali.Service{Eph: eph},
-		Places:     placesSvc,
-		Shadbala:   &shadbala.Service{Eph: eph},
-		Rashifal:   &rashifal.Service{Eph: eph},
-		Season:     season.NewService(eph),
-		Eph:        eph,
-		Cache:      openCache(cfg),
+		Eclipse:    eclipseSvc,
+		Kundali:      kundaliSvc,
+		Places:       placesSvc,
+		Timezone:     placesSvc.Timezone,
+		Shadbala:     &shadbala.Service{Eph: eph, Charts: kundaliSvc},
+		Ashtakavarga: &ashtakavarga.Service{Charts: kundaliSvc},
+		Match:        &match.Service{Charts: kundaliSvc},
+		Rashifal:     &rashifal.Service{Eph: eph},
+		Season:       season.NewService(eph),
+		Cache:        openCache(cfg),
 		Opts: api.Options{
-			MaxBodyBytes:   cfg.MaxBodyBytes,
-			MaxInflight:    cfg.MaxInflight,
-			MaxRangeDays:   cfg.MaxRangeDays,
-			RequestTimeout: cfg.RequestTimeout,
-			Auth:           validator,
-			Ready:          ready,
-			Logger:         log,
-			OTelEnabled:    cfg.OTelEnabled,
+			MaxBodyBytes:    cfg.MaxBodyBytes,
+			MaxInflight:     cfg.MaxInflight,
+			MaxRangeDays:    cfg.MaxRangeDays,
+			RequestTimeout:  cfg.RequestTimeout,
+			RateLimitPerMin: cfg.RateLimitPerMin,
+			Auth:            validator,
+			Ready:           ready,
+			Logger:          log,
+			OTelEnabled:     cfg.OTelEnabled,
 		},
 	})
 
@@ -283,14 +290,10 @@ func openFestival(cfg config.Config, p panchang.Backend) (*festival.Service, err
 	return &festival.Service{Rules: col, Panchang: p}, nil
 }
 
-func openElectional(_ config.Config) (*electional.Catalog, error) {
-	path := os.Getenv("ELECTIONAL_RULES")
+func openElectional(cfg config.Config) (*electional.Catalog, error) {
+	path := cfg.ElectionalRules
 	if path == "" {
-		dir := os.Getenv("ELECTIONAL_RULES_DIR")
-		if dir == "" {
-			dir = "data/electional"
-		}
-		path = filepath.Join(dir, "purposes.tsv")
+		path = filepath.Join(cfg.ElectionalRulesDir, "purposes.tsv")
 	}
 	return electional.LoadTSV(path)
 }

@@ -2,7 +2,8 @@ package panchang
 
 import (
 	"fmt"
-	"math"
+
+	"github.com/shrimlum/panchang/internal/domain"
 )
 
 const dailyCachePrefix = "panchang:daily:v2"
@@ -16,11 +17,7 @@ func DailyCacheKey(req DailyRequest) string {
 	}
 	return fmt.Sprintf("%s:%04d-%02d-%02d:%s:%s:%s:%s",
 		dailyCachePrefix, y, m, d, tz,
-		roundCoord(req.Location.Latitude), roundCoord(req.Location.Longitude),
+		domain.FormatCoord6(req.Location.Latitude), domain.FormatCoord6(req.Location.Longitude),
 		req.Ayanamsa.String(),
 	)
-}
-
-func roundCoord(v float64) string {
-	return fmt.Sprintf("%.6f", math.Round(v*1e6)/1e6)
 }

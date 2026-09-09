@@ -49,13 +49,14 @@ func FromConfig(c config.Config) OIDCConfig {
 
 // OIDCValidator validates RS/ES JWTs via JWKS and M2M claim policy.
 type OIDCValidator struct {
-	cfg     OIDCConfig
-	allowed map[string]struct{}
-	http    *http.Client
-	mu      sync.Mutex
-	keys    map[string]any
-	keysAt  time.Time
-	jwksURL string
+	cfg               OIDCConfig
+	allowed           map[string]struct{}
+	http              *http.Client
+	mu                sync.Mutex
+	keys              map[string]any
+	keysAt            time.Time
+	lastForcedRefresh time.Time
+	jwksURL           string
 }
 
 // NewOIDCValidator constructs a validator. JWKS URL may be empty (resolved via discovery).
@@ -147,21 +148,48 @@ func (v *OIDCValidator) keyFor(ctx context.Context, kid string) (any, error) {
 	if err := v.ensureKeys(ctx); err != nil {
 		return nil, err
 	}
+	if k, ok := v.lookupKey(kid); ok {
+		return k, nil
+	}
+	if kid == "" {
+		return nil, fmt.Errorf("auth: kid required")
+	}
+	// Unknown kid: force one JWKS refresh per cache TTL window (key rotation).
+	if v.tryForceRefresh(ctx) {
+		if k, ok := v.lookupKey(kid); ok {
+			return k, nil
+		}
+	}
+	return nil, fmt.Errorf("auth: unknown kid %q", kid)
+}
+
+func (v *OIDCValidator) lookupKey(kid string) (any, bool) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if kid != "" {
-		if k, ok := v.keys[kid]; ok {
-			return k, nil
-		}
-		return nil, fmt.Errorf("auth: unknown kid %q", kid)
+		k, ok := v.keys[kid]
+		return k, ok
 	}
 	// Single-key sets sometimes omit kid.
 	if len(v.keys) == 1 {
 		for _, k := range v.keys {
-			return k, nil
+			return k, true
 		}
 	}
-	return nil, fmt.Errorf("auth: kid required")
+	return nil, false
+}
+
+func (v *OIDCValidator) tryForceRefresh(ctx context.Context) bool {
+	v.mu.Lock()
+	if !v.lastForcedRefresh.IsZero() && time.Since(v.lastForcedRefresh) < v.cfg.JWKSCacheTTL {
+		v.mu.Unlock()
+		return false
+	}
+	v.keys = nil
+	v.keysAt = time.Time{}
+	v.lastForcedRefresh = time.Now()
+	v.mu.Unlock()
+	return v.ensureKeys(ctx) == nil
 }
 
 func (v *OIDCValidator) ensureKeys(ctx context.Context) error {

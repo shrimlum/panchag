@@ -15,12 +15,12 @@ func (s *Server) handleAdToBS(w http.ResponseWriter, r *http.Request) {
 	}
 	dateStr := r.URL.Query().Get("date")
 	if dateStr == "" {
-		writeErr(w, http.StatusBadRequest, "date=YYYY-MM-DD required")
+		s.writeRequestErr(w, errString("date=YYYY-MM-DD required"))
 		return
 	}
 	ad, err := time.Parse("2006-01-02", dateStr)
 	if err != nil {
-		writeErr(w, http.StatusBadRequest, "date must be YYYY-MM-DD")
+		s.writeRequestErr(w, errString("date must be YYYY-MM-DD"))
 		return
 	}
 	bsDate, err := s.Deps.BS.FromAD(ad)
@@ -65,9 +65,9 @@ func (s *Server) handleBSYear(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusServiceUnavailable, "bs calendar not configured")
 		return
 	}
-	year, err := strconv.Atoi(r.URL.Query().Get("year"))
-	if err != nil || year < 1 {
-		writeErr(w, http.StatusBadRequest, "year=BS_YEAR required")
+	year, err := parseBSYear(r)
+	if err != nil {
+		s.writeRequestErr(w, err)
 		return
 	}
 	view, err := s.Deps.BS.YearOverview(year)
@@ -83,15 +83,14 @@ func (s *Server) handleBSMonth(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusServiceUnavailable, "bs calendar not configured")
 		return
 	}
-	q := r.URL.Query()
-	year, err := strconv.Atoi(q.Get("year"))
-	if err != nil || year < 1 {
-		writeErr(w, http.StatusBadRequest, "year=BS_YEAR required")
+	year, err := parseBSYear(r)
+	if err != nil {
+		s.writeRequestErr(w, err)
 		return
 	}
-	month, err := strconv.Atoi(q.Get("month"))
+	month, err := strconv.Atoi(r.URL.Query().Get("month"))
 	if err != nil || month < 1 || month > 12 {
-		writeErr(w, http.StatusBadRequest, "month=1..12 required (Baisakh=1 … Chaitra=12)")
+		s.writeRequestErr(w, errString("month=1..12 required (Baisakh=1 … Chaitra=12)"))
 		return
 	}
 	view, err := s.Deps.BS.MonthGrid(year, month)

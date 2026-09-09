@@ -1,0 +1,34 @@
+# Allow BFF and same-namespace traffic to the API (ClusterIP).
+# Adjust BFF matchLabels to your Deployment before applying.
+#
+# Same-namespace podSelector:{} lets in-ns probes/jobs hit /live and /ready.
+# Cross-namespace kubelet probing depends on CNI; do not open 0.0.0.0/0 here.
+# OTLP to the in-cluster collector remains a trust-boundary hop (see api.yaml
+# OTEL_EXPORTER_OTLP_INSECURE); NetworkPolicy here is ingress-only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: panchang-api
+  labels:
+    app.kubernetes.io/name: panchang-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: panchang-api
+  policyTypes:
+    - Ingress
+  ingress:
+    # BFF (or other labeled clients) in this namespace
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: panchang-bff
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Any pod in the same namespace (probes, jobs, debug)
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080

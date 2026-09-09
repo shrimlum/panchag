@@ -46,9 +46,15 @@ type Result struct {
 	Note      string            `json:"note"`
 }
 
+// ChartCaster casts a janma kundali (injected for DIP / tests).
+type ChartCaster interface {
+	Cast(ctx context.Context, req kundali.Request) (*kundali.Chart, error)
+}
+
 // Service computes shadbala from ephemeris.
 type Service struct {
-	Eph ephemeris.Ephemeris
+	Eph    ephemeris.Ephemeris
+	Charts ChartCaster // required; typically *kundali.Service
 }
 
 // Request mirrors kundali birth input.
@@ -89,8 +95,10 @@ func (s *Service) Compute(ctx context.Context, req Request) (*Result, error) {
 	if s.Eph == nil {
 		return nil, fmt.Errorf("shadbala: nil ephemeris")
 	}
-	ks := &kundali.Service{Eph: s.Eph}
-	chart, err := ks.Cast(ctx, kundali.Request{
+	if s.Charts == nil {
+		return nil, fmt.Errorf("shadbala: nil chart caster")
+	}
+	chart, err := s.Charts.Cast(ctx, kundali.Request{
 		Location: req.Location, BirthTime: req.BirthTime, Ayanamsa: req.Ayanamsa,
 	})
 	if err != nil {

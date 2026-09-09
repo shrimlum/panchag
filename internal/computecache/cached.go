@@ -2,7 +2,6 @@ package computecache
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/shrimlum/panchang/internal/singleflight"
@@ -24,15 +23,12 @@ func (c *CacheAside) GetOrCompute(ctx context.Context, key string, compute func(
 	}
 	if data, err := c.Store.Get(ctx, key); err == nil {
 		return data, nil
-	} else if !errors.Is(err, ErrNotFound) {
-		return nil, err
 	}
+	// Any Get error (including transport) is treated as a miss: fail open.
 
 	v, err, _ := c.group.Do(key, func() (any, error) {
 		if data, err := c.Store.Get(ctx, key); err == nil {
 			return data, nil
-		} else if err != nil && !errors.Is(err, ErrNotFound) {
-			return nil, err
 		}
 		b, err := compute(ctx)
 		if err != nil {

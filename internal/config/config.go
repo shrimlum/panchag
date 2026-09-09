@@ -14,6 +14,8 @@ type Config struct {
 	HTTPAddr string
 
 	AuthDisabled           bool
+	AllowInsecureAuthDisabled bool
+	AllowInsecureOIDCHTTP  bool
 	OIDCIssuer             string
 	OIDCJWKSURL            string
 	OIDCDiscoveryURL       string
@@ -38,6 +40,7 @@ type Config struct {
 	MaxBodyBytes      int64
 	MaxInflight       int
 	MaxRangeDays      int
+	RateLimitPerMin   int
 
 	CacheTTL        time.Duration
 	CacheMaxEntries int
@@ -50,6 +53,9 @@ type Config struct {
 
 	FestivalRules    string
 	FestivalRulesDir string
+
+	ElectionalRules    string
+	ElectionalRulesDir string
 
 	NominatimUserAgent string
 	NominatimTimeout   time.Duration
@@ -74,6 +80,8 @@ func Load() (Config, error) {
 		SEEphePath:         os.Getenv("SE_EPHE_PATH"),
 		FestivalRules:      os.Getenv("FESTIVAL_RULES"),
 		FestivalRulesDir:   envOr("FESTIVAL_RULES_DIR", "data/festivals"),
+		ElectionalRules:    os.Getenv("ELECTIONAL_RULES"),
+		ElectionalRulesDir: envOr("ELECTIONAL_RULES_DIR", "data/electional"),
 		NominatimUserAgent: envOr("NOMINATIM_USER_AGENT", "Panchang/1.0 (https://github.com/shrimlum/panchang)"),
 		OTelServiceName:    envOr("OTEL_SERVICE_NAME", "panchang-api"),
 		OTelEndpoint:       os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
@@ -81,6 +89,12 @@ func Load() (Config, error) {
 
 	var err error
 	if c.AuthDisabled, err = envBool("AUTH_DISABLED", false); err != nil {
+		return Config{}, err
+	}
+	if c.AllowInsecureAuthDisabled, err = envBool("ALLOW_INSECURE_AUTH_DISABLED", false); err != nil {
+		return Config{}, err
+	}
+	if c.AllowInsecureOIDCHTTP, err = envBool("ALLOW_INSECURE_OIDC_HTTP", false); err != nil {
 		return Config{}, err
 	}
 	if c.RequireSwiss, err = envBool("REQUIRE_SWISS", false); err != nil {
@@ -128,6 +142,9 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 	if c.MaxRangeDays, err = envInt("API_MAX_RANGE_DAYS", 366); err != nil {
+		return Config{}, err
+	}
+	if c.RateLimitPerMin, err = envInt("HTTP_RATE_LIMIT_PER_MIN", 0); err != nil {
 		return Config{}, err
 	}
 	if c.CacheMaxEntries, err = envInt("CACHE_MAX_ENTRIES", 2048); err != nil {
@@ -189,6 +206,9 @@ func (c Config) validate() error {
 		return fmt.Errorf("config: REQUIRE_SWISS requires SE_EPHE_PATH")
 	}
 	if c.AuthDisabled {
+		if !c.AllowInsecureAuthDisabled {
+			return fmt.Errorf("config: AUTH_DISABLED=true requires ALLOW_INSECURE_AUTH_DISABLED=true (dev/smoke only)")
+		}
 		return nil
 	}
 	if c.OIDCIssuer == "" {
@@ -202,6 +222,36 @@ func (c Config) validate() error {
 	}
 	if c.AuthM2MGTYClaim == "" && !c.AuthM2MSubEqualsClient {
 		return fmt.Errorf("config: set AUTH_M2M_GTY_CLAIM or AUTH_M2M_SUB_EQUALS_CLIENT=true for M2M policy")
+	}
+	if err := c.validateOIDCURLs(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (c Config) validateOIDCURLs() error {
+	urls := []struct {
+		name string
+		val  string
+	}{
+		{"OIDC_ISSUER", c.OIDCIssuer},
+		{"OIDC_JWKS_URL", c.OIDCJWKSURL},
+		{"OIDC_DISCOVERY_URL", c.OIDCDiscoveryURL},
+	}
+	for _, u := range urls {
+		if u.val == "" {
+			continue
+		}
+		if strings.HasPrefix(u.val, "https://") {
+			continue
+		}
+		if strings.HasPrefix(u.val, "http://") {
+			if c.AllowInsecureOIDCHTTP {
+				continue
+			}
+			return fmt.Errorf("config: %s must be https:// (set ALLOW_INSECURE_OIDC_HTTP=true for local mocks)", u.name)
+		}
+		return fmt.Errorf("config: %s must be an absolute http(s) URL", u.name)
 	}
 	return nil
 }

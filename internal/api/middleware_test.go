@@ -31,20 +31,24 @@ func testServerOpts(t *testing.T, opts api.Options) *api.Server {
 	srv := testServer(t)
 	// Rebuild with same deps but custom options (NewServer copies Opts from Deps).
 	return api.NewServer(api.Deps{
-		Panchang:   srv.Deps.Panchang,
-		Festival:   srv.Deps.Festival,
-		Muhurta:    srv.Deps.Muhurta,
-		Electional: srv.Deps.Electional,
-		Planets:    srv.Deps.Planets,
-		Sankranti:  srv.Deps.Sankranti,
-		BS:         srv.Deps.BS,
-		Eclipse:    srv.Deps.Eclipse,
-		Kundali:    srv.Deps.Kundali,
-		Places:     srv.Deps.Places,
-		Shadbala:   srv.Deps.Shadbala,
-		Eph:        srv.Deps.Eph,
-		Cache:      srv.Deps.Cache,
-		Opts:       opts,
+		Panchang:     srv.Deps.Panchang,
+		Festival:     srv.Deps.Festival,
+		Muhurta:      srv.Deps.Muhurta,
+		Electional:   srv.Deps.Electional,
+		Planets:      srv.Deps.Planets,
+		Sankranti:    srv.Deps.Sankranti,
+		BS:           srv.Deps.BS,
+		Eclipse:      srv.Deps.Eclipse,
+		Kundali:      srv.Deps.Kundali,
+		Places:       srv.Deps.Places,
+		Timezone:     srv.Deps.Timezone,
+		Shadbala:     srv.Deps.Shadbala,
+		Ashtakavarga: srv.Deps.Ashtakavarga,
+		Match:        srv.Deps.Match,
+		Rashifal:     srv.Deps.Rashifal,
+		Season:       srv.Deps.Season,
+		Cache:        srv.Deps.Cache,
+		Opts:         opts,
 	})
 }
 
@@ -100,13 +104,14 @@ func TestHandlerMaxInflight(t *testing.T) {
 		},
 	}
 	base := testServer(t)
+	placeSvc := &places.Service{Geocoder: geo, Timezone: places.StaticTimezone{Name: "Asia/Kolkata"}}
 	srv := api.NewServer(api.Deps{
 		Panchang: base.Deps.Panchang, Festival: base.Deps.Festival,
 		Muhurta: base.Deps.Muhurta, Electional: base.Deps.Electional, Planets: base.Deps.Planets,
 		Sankranti: base.Deps.Sankranti, BS: base.Deps.BS,
 		Eclipse: base.Deps.Eclipse, Kundali: base.Deps.Kundali,
-		Shadbala: base.Deps.Shadbala, Eph: base.Deps.Eph,
-		Places: &places.Service{Geocoder: geo, Timezone: places.StaticTimezone{Name: "Asia/Kolkata"}},
+		Shadbala: base.Deps.Shadbala, Rashifal: base.Deps.Rashifal, Season: base.Deps.Season,
+		Places: placeSvc, Timezone: placeSvc.Timezone,
 		Opts: api.Options{
 			MaxInflight:  1,
 			MaxRangeDays: 366,
