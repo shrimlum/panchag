@@ -192,7 +192,7 @@ func (c *Collection) matchIndependent(r Rule, ctx DayContext) (Match, bool) {
 	}
 	return Match{
 		ID:       r.ID,
-		Name:     r.DisplayName(),
+		Name:     matchName(r, sample),
 		Tags:     append([]string(nil), r.Tags...),
 		Anga:     angaLabel,
 		Priority: r.Timing.Priority,
@@ -225,7 +225,7 @@ func (c *Collection) matchVaishnavaEkadashi(r Rule, ctx DayContext) (Match, bool
 	}
 	return Match{
 		ID:       r.ID,
-		Name:     r.DisplayName(),
+		Name:     matchName(r, sample),
 		Tags:     append([]string(nil), r.Tags...),
 		Anga:     "tithi",
 		Priority: r.Timing.Priority,

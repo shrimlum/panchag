@@ -20,7 +20,9 @@ API load: `FESTIVAL_RULES` file or `FESTIVAL_RULES_DIR` (default `data/festivals
 
 Matching: sunrise (Udaya) by default; `निशीथः` samples Nishita midpoint; `अरुणोदयः` with `priority=vaishnava` uses Madhva/Drik Arunodaya (sunrise − 96 minutes) via [`internal/vaishnava`](../../internal/vaishnava). Relative rules use `anchor_festival_id` + `offset` (negative = day before). Lunar `month_number` follows classical **amanta** Chandramasa (1=Chaitra … 12=Phalguna), Drik-aligned. Catalog includes common Nepali observances (Teej, Basanta Panchami, Swasthani Brata start/end, Dashain/Tihar names, Chhath, Maghe/Saune/Baisakh sankrantis, etc.).
 
-**Ekadashi schools (parallel, never replace):** Smarta/Udaya IDs (`ekadashi-shukla`, `ekadashi-krishna`, `devutthana-ekadashi`, …) stay as-is. Vaishnava twins (`*-vaishnava`) are separate rows tagged `Vaishnava`. `/v1/festivals` returns **both** when each school’s civil day matches (same day or adjacent when Viddha postpones). UI should display both labels.
+**Ekadashi names:** Monthly rows `ekadashi-shukla` / `ekadashi-krishna` (and Vaishnava twins) keep stable IDs; the API `name` is the traditional amanta label for that lunar month (Kamada, Nirjala, Devutthana, Mokshada, Putrada, …). Adhika māsa uses Padmini / Parama.
+
+**Ekadashi schools (parallel, never replace):** Smarta/Udaya IDs (`ekadashi-shukla`, `ekadashi-krishna`, …) stay as-is. Vaishnava twins (`*-vaishnava`) are separate rows tagged `Vaishnava`. `/v1/festivals` returns **both** when each school’s civil day matches (same day or adjacent when Viddha postpones). UI should display both labels.
 
 **Somvar brata:** `saune-sombar` and `magh-sombar` use `anga_type=day` (Monday) with `solar_sidereal_month` 4 (Saun/Karka) and 10 (Magh/Makara). These are month-scoped Mondays only — not every Monday of the year.
 

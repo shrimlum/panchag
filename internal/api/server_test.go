@@ -140,7 +140,7 @@ func TestFestivalsDay(t *testing.T) {
 	}
 	found := false
 	for _, f := range body.Festivals {
-		if f.ID == "ekadashi-shukla" && f.Name == "Shukla Ekadashi" && f.Anga == "tithi" {
+		if f.ID == "ekadashi-shukla" && strings.Contains(f.Name, "Ekadashi") && f.Anga == "tithi" {
 			found = true
 		}
 	}
