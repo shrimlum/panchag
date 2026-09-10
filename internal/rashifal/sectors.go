@@ -39,7 +39,7 @@ var sectorCatalog = [13]sectorDef{
 	{ID: "fortune", LabelEN: "Fortune & travel", LabelNE: "भाग्य र यात्रा"},
 	{ID: "career", LabelEN: "Career & status", LabelNE: "करियर र प्रतिष्ठा"},
 	{ID: "gains", LabelEN: "Gains & network", LabelNE: "लाभ र सञ्जाल"},
-	{ID: "expenses", LabelEN: "Expenses & isolation", LabelNE: "खर्च र अलगाव"},
+	{ID: "expenses", LabelEN: "Expenses & isolation", LabelNE: "खर्च र एकान्त"},
 }
 
 func sectorByHouse(house int) sectorDef {
