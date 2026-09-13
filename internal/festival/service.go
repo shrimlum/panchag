@@ -43,10 +43,14 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 		return nil, err
 	}
 	// Previous Arunodaya enables Vaishnava Viddha/kshaya. Do not set PrevSunrise
-	// here: single-day MatchDay stays pure Udaya (vriddhi via MatchCalendar/Month).
+	// here: single-day MatchDay stays pure Udaya for vriddhi (vriddhi via MatchCalendar/Month).
 	prevCtx, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, -1), req.Ayanamsa)
 	if err == nil {
 		dayCtx.PrevArunodaya = prevCtx.Arunodaya
+	}
+	// Next sunrise enables puurvaviddha kshaya tithi observance (e.g. Magha Purnima).
+	if nextCtx, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, 1), req.Ayanamsa); err == nil {
+		dayCtx.NextSunrise = nextCtx.Sunrise
 	}
 	festivals := s.Rules.MatchDayContext(dayCtx)
 	seen := map[string]bool{}

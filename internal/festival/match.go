@@ -26,6 +26,7 @@ type DayContext struct {
 	Nishita       DayAngas // zero-value angas if not computed; kaala nishita then falls back to sunrise
 	Arunodaya     DayAngas // sunrise−96m; for Vaishnava Ekadashi (priority=vaishnava)
 	PrevSunrise   DayAngas // previous civil day's sunrise; enables puurvaviddha vriddhi handling
+	NextSunrise   DayAngas // next civil day's sunrise; enables puurvaviddha kshaya tithi observance
 	PrevArunodaya DayAngas // previous civil day's Arunodaya; Vaishnava Viddha/kshaya
 	// AnchorIDs are festival ids matched on this civil day after the primary pass
 	// (filled by MatchCalendar / ApplyRelative).
@@ -56,7 +57,10 @@ type Match struct {
 // Priority puurvaviddha (default) with sunrise kaala: Udaya anga at sunrise is
 // the civil day (Drik-class for curated rules). When PrevSunrise is set (e.g.
 // MatchCalendar / month views) and the target anga repeats (vriddhi), only the
-// first civil day matches. Single-day MatchDay is pure Udaya.
+// first civil day matches. When NextSunrise is set and the target tithi is
+// kshaya (sunrise jumps target−1 → target+1), the prior civil day observes
+// (same pattern as electional Chaturmas Ekadashi). Single-day MatchDay is pure
+// Udaya unless NextSunrise is supplied.
 //
 // Priority vaishnava (Ekadashi tithi 11/26): Madhva/Drik Arunodaya observance via
 // internal/vaishnava — parallel to Smarta Udaya IDs, never a replacement.
@@ -115,9 +119,9 @@ func (c *Collection) MatchDayWithAnchors(ctx DayContext, priorAnchorIDs map[stri
 }
 
 // MatchCalendar runs a primary pass then relative offset pass over consecutive civil days.
-// Fills PrevSunrise / PrevArunodaya from the previous day when unset so puurvaviddha
-// vriddhi and Vaishnava Viddha work, unless the whole range looks like a static/frozen
-// ephemeris (identical tithi every day).
+// Fills PrevSunrise / NextSunrise / PrevArunodaya from neighbors when unset so
+// puurvaviddha vriddhi/kshaya and Vaishnava Viddha work, unless the whole range
+// looks like a static/frozen ephemeris (identical tithi every day).
 func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 	n := len(days)
 	out := make([][]Match, n)
@@ -126,6 +130,9 @@ func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 	for i := range days {
 		if !static && i > 0 && days[i].PrevSunrise.TithiNumber == 0 && days[i].PrevSunrise.NakshatraNumber == 0 {
 			days[i].PrevSunrise = days[i-1].Sunrise
+		}
+		if !static && i+1 < n && days[i].NextSunrise.TithiNumber == 0 && days[i].NextSunrise.NakshatraNumber == 0 {
+			days[i].NextSunrise = days[i+1].Sunrise
 		}
 		if !static && i > 0 && days[i].PrevArunodaya.TithiNumber == 0 && days[i].PrevArunodaya.NakshatraNumber == 0 {
 			days[i].PrevArunodaya = days[i-1].Arunodaya
@@ -181,11 +188,19 @@ func (c *Collection) matchIndependent(r Rule, ctx DayContext) (Match, bool) {
 		return Match{}, false
 	}
 	ok, angaLabel := angaMatches(r.Timing, sample)
+	kshaya := false
+	if !ok && isPuurvaviddha(r.Timing.Priority) && isSunriseKaala(r.Timing.Kaala) &&
+		strings.ToLower(r.Timing.AngaType) == "tithi" &&
+		kshayaTithiObservance(r.Timing.AngaNumber, sample, ctx.NextSunrise) {
+		ok = true
+		angaLabel = "tithi"
+		kshaya = true
+	}
 	if !ok {
 		return Match{}, false
 	}
 	// Puurvaviddha Udaya: on vriddhi, only the first civil day observes.
-	if isPuurvaviddha(r.Timing.Priority) && isSunriseKaala(r.Timing.Kaala) {
+	if !kshaya && isPuurvaviddha(r.Timing.Priority) && isSunriseKaala(r.Timing.Kaala) {
 		if prevHasTargetAnga(r.Timing, ctx.PrevSunrise) {
 			return Match{}, false
 		}
@@ -269,6 +284,23 @@ func prevHasTargetAnga(t Timing, prev DayAngas) bool {
 	}
 	ok, _ := angaMatches(t, prev)
 	return ok
+}
+
+// kshayaTithiObservance is true when target tithi never prevails at sunrise:
+// today is target−1 and the next sunrise is target+1 (wrap 1↔30).
+func kshayaTithiObservance(target int, today, next DayAngas) bool {
+	if target < 1 || target > 30 || today.TithiNumber < 1 || next.TithiNumber < 1 {
+		return false
+	}
+	pred := target - 1
+	if pred < 1 {
+		pred = 30
+	}
+	succ := target + 1
+	if succ > 30 {
+		succ = 1
+	}
+	return today.TithiNumber == pred && next.TithiNumber == succ
 }
 
 // calendarLooksStatic is true when every sunrise tithi is identical (fake/frozen eph).

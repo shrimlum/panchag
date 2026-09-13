@@ -137,6 +137,25 @@ func TestSwasthaniBrataPaushaToMaghaPurnima(t *testing.T) {
 	}
 }
 
+// Kathmandu 2027-02-20/21: Magha Purnima is kshaya at sunrise (14→16).
+// Samapti must still land on the Chaturdashi sunrise day when NextSunrise is set.
+func TestSwasthaniSamaptiKshayaPurnima(t *testing.T) {
+	col := loadCatalog(t)
+	cal := col.MatchCalendar([]festival.DayContext{
+		{Sunrise: festival.DayAngas{TithiNumber: 14, LunarMonth: 11}},
+		{Sunrise: festival.DayAngas{TithiNumber: 16, LunarMonth: 11}},
+	})
+	if !matchIDs(cal[0])["swasthani-brata-samapti"] {
+		t.Fatalf("kshaya Magha Purnima day0 want samapti, got %+v", cal[0])
+	}
+	if matchIDs(cal[1])["swasthani-brata-samapti"] {
+		t.Fatalf("Pratipada day must not also match samapti: %+v", cal[1])
+	}
+	if !matchIDs(cal[0])["purnima"] {
+		t.Fatalf("monthly purnima should also observe on kshaya day: %+v", cal[0])
+	}
+}
+
 func TestGaiJatraDayAfterJanaiPurnima(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "festivals.tsv")
@@ -185,9 +204,45 @@ func TestIndraJatraBhadrapadaShuklaDwadashi(t *testing.T) {
 	}
 }
 
-func TestGhodeJatraChaitraAmavasya(t *testing.T) {
+// Nepali civic “Chaitra/Baisakh/Bhadra Aunsi” is the purnimanta label; festival month_number is amanta.
+func TestNepaliAunsiAmantaMonths(t *testing.T) {
 	col := loadCatalog(t)
-	m := col.MatchDay(festival.DayAngas{TithiNumber: 30, LunarMonth: 1})
+
+	kushe := matchIDs(col.MatchDay(festival.DayAngas{LunarMonth: 5, TithiNumber: 30}))
+	if !kushe["kushe-aunsi"] {
+		t.Fatalf("Shravana Amavasya missing kushe-aunsi: %+v", kushe)
+	}
+	wrongKushe := matchIDs(col.MatchDay(festival.DayAngas{LunarMonth: 6, TithiNumber: 30}))
+	if wrongKushe["kushe-aunsi"] {
+		t.Fatalf("Bhadrapada Amavasya must not match kushe-aunsi (Mahalaya): %+v", wrongKushe)
+	}
+
+	mata := matchIDs(col.MatchDay(festival.DayAngas{LunarMonth: 1, TithiNumber: 30}))
+	if !mata["mata-tirtha-aunsi"] {
+		t.Fatalf("Chaitra Amavasya missing mata-tirtha-aunsi: %+v", mata)
+	}
+	if mata["ghode-jatra"] {
+		t.Fatalf("Mata Tirtha day must not also match ghode-jatra: %+v", mata)
+	}
+	wrongMata := matchIDs(col.MatchDay(festival.DayAngas{LunarMonth: 2, TithiNumber: 30}))
+	if wrongMata["mata-tirtha-aunsi"] {
+		t.Fatalf("Vaishakha Amavasya must not match mata-tirtha-aunsi: %+v", wrongMata)
+	}
+
+	ghode := matchIDs(col.MatchDay(festival.DayAngas{LunarMonth: 12, TithiNumber: 30}))
+	if !ghode["ghode-jatra"] {
+		t.Fatalf("Phalguna Amavasya missing ghode-jatra: %+v", ghode)
+	}
+	wrongGhode := matchIDs(col.MatchDay(festival.DayAngas{LunarMonth: 1, TithiNumber: 30}))
+	if wrongGhode["ghode-jatra"] {
+		t.Fatalf("Chaitra Amavasya must not match ghode-jatra: %+v", wrongGhode)
+	}
+}
+
+func TestGhodeJatraPhalgunaAmavasya(t *testing.T) {
+	col := loadCatalog(t)
+	// Civic “Chaitra Aunsi” = purnimanta Chaitra Amavasya = amanta Phalguna (12).
+	m := col.MatchDay(festival.DayAngas{TithiNumber: 30, LunarMonth: 12})
 	found := false
 	for _, x := range m {
 		if x.ID == "ghode-jatra" {

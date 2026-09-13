@@ -11,7 +11,7 @@ func TestMoonSignAt(t *testing.T) {
 	if ms.Number != 2 || ms.Name != "Taurus" {
 		t.Fatalf("%+v", ms)
 	}
-	if ms.NameEN != "Vrishabha" || ms.NameNE != "वृषभ" {
+	if ms.NameEN != "Vrishabha" || ms.NameNE != "वृष" {
 		t.Fatalf("bilingual names: %+v", ms)
 	}
 	ms = eclipse.MoonSignAt(0)
