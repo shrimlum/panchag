@@ -137,6 +137,42 @@ func TestSwasthaniBrataPaushaToMaghaPurnima(t *testing.T) {
 	}
 }
 
+// Sorha Shraddha (सोह्र श्राद्ध / Pitru Paksha): Bhadrapada Purnima → Bhadrapada Amavasya (amanta).
+func TestSorhaShraddhaBhadrapadaPurnimaToAmavasya(t *testing.T) {
+	col := loadCatalog(t)
+	start := col.MatchDay(festival.DayAngas{TithiNumber: 15, LunarMonth: 6})
+	end := col.MatchDay(festival.DayAngas{TithiNumber: 30, LunarMonth: 6})
+	if !matchIDs(start)["sorha-shraddha-arambha"] {
+		t.Fatalf("Bhadrapada Purnima missing sorha-shraddha-arambha: %+v", start)
+	}
+	if !matchIDs(end)["sorha-shraddha-samapti"] {
+		t.Fatalf("Bhadrapada Amavasya missing sorha-shraddha-samapti: %+v", end)
+	}
+	var arambhaTags []string
+	for _, m := range start {
+		if m.ID == "sorha-shraddha-arambha" {
+			arambhaTags = m.Tags
+			break
+		}
+	}
+	hasVrat, hasDeath := false, false
+	for _, tag := range arambhaTags {
+		switch tag {
+		case "Vratam":
+			hasVrat = true
+		case "Pitru", "Shraddha":
+			hasDeath = true
+		}
+	}
+	if !hasVrat || !hasDeath {
+		t.Fatalf("want Vratam + Pitru/Shraddha tags for fasting/death side, got %+v", arambhaTags)
+	}
+	wrong := matchIDs(col.MatchDay(festival.DayAngas{TithiNumber: 15, LunarMonth: 7}))
+	if wrong["sorha-shraddha-arambha"] {
+		t.Fatalf("Ashwin Purnima must not start Sorha Shraddha: %+v", wrong)
+	}
+}
+
 // Kathmandu 2027-02-20/21: Magha Purnima is kshaya at sunrise (14→16).
 // Samapti must still land on the Chaturdashi sunrise day when NextSunrise is set.
 func TestSwasthaniSamaptiKshayaPurnima(t *testing.T) {

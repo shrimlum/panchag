@@ -17,6 +17,8 @@ krishna-janmashtami	Krishna Janmashtami	कृष्ण-जन्माष्ट
 ganesh-chaturthi	Ganesh Chaturthi	गणेश-चतुर्थी	Annual|Ganesha	lunar_month	6	tithi	4	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Chaturthi — Ganesh Chaturthi / Vinayaka Chaturthi.
 radhashtami	Radhashtami	राधाष्टमी	Annual|Radha	lunar_month	6	tithi	8	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Ashtami — Radha Ashtami.
 anant-chaturdashi	Anant Chaturdashi	अनन्त-चतुर्दशी	Annual	lunar_month	6	tithi	14	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Chaturdashi — Anant Chaturdashi.
+sorha-shraddha-arambha	Sorha Shraddha Begins	सोह्र-श्राद्ध-आरम्भ|पितृपक्ष-आरम्भ	Annual|Nepal|Vratam|Pitru|Shraddha	lunar_month	6	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Bhadrapada Shukla Purnima — Sorha Shraddha / Pitru Paksha begins; sixteen-day ancestral death rites (श्राद्ध) until Mahalaya Amavasya.
+sorha-shraddha-samapti	Sorha Shraddha Ends	सोह्र-श्राद्ध-समाप्ति|महालय-अमावस्या|सर्वपितृ-अमावस्या	Annual|Nepal|Vratam|Pitru|Shraddha	lunar_month	6	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Amanta Bhadrapada Amavasya — Sorha Shraddha ends (Mahalaya / Sarva Pitru Amavasya). Nepali civic “Ashwin Aunsi” is the purnimanta label.
 sharad-navaratri-pratipada	Sharad Navaratri Pratipada	शरद्-नवरात्र-प्रतिपदा	Annual|Navaratri	lunar_month	7	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Pratipada — Sharad Navaratri begins.
 maha-navami	Maha Navami	महा-नवमी	Annual|Navaratri|Durga	lunar_month	7	tithi	9	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Navami — Maha Navami.
 vijayadashami	Vijayadashami	विजयदशमी	Annual|Navaratri|Durga	lunar_month	7	tithi	10	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Dashami — Vijayadashami / Dussehra.
