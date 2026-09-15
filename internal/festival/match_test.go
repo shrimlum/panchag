@@ -650,6 +650,22 @@ func TestFulpatiAndMahaSaptami(t *testing.T) {
 	}
 }
 
+func TestBishwakarmaPujaOnKanyaSankranti(t *testing.T) {
+	col := loadCatalog(t)
+	m := col.MatchDay(festival.DayAngas{SolarMonth: 6, SankrantiInto: 6})
+	ids := matchIDs(m)
+	if !ids["bishwakarma-puja"] {
+		t.Fatalf("Kanya sankranti day missing bishwakarma-puja: %+v", m)
+	}
+	if !ids["kanya-sankranti"] {
+		t.Fatalf("Kanya sankranti day missing kanya-sankranti: %+v", m)
+	}
+	off := col.MatchDay(festival.DayAngas{SolarMonth: 6, SankrantiInto: 0})
+	if matchIDs(off)["bishwakarma-puja"] {
+		t.Fatalf("non-sankranti Kanya day must not match bishwakarma-puja: %+v", off)
+	}
+}
+
 func TestSauneAndMaghSombar(t *testing.T) {
 	col := loadCatalog(t)
 	// Monday = WeekdayIndex 1 (anga_number 2)
