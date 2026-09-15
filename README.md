@@ -2,7 +2,7 @@
 
 HTTP API for Hindu **panchang**, festivals, muhurta, kundali, and related Jyotish calculations — plus Nepali Bikram Sambat calendar helpers.
 
-Designed as a **private backend API** (call it from your own BFF or service with OAuth2 machine-to-machine tokens). Path-versioned under `/v1`.
+Designed as a **private backend API** (call it from your own BFF or service with OAuth2 machine-to-machine tokens). **Connect / Protobuf** contract under `panchang.v1` (JSON codec supported for curl/scripts).
 
 ## What the API covers
 
@@ -16,7 +16,7 @@ Designed as a **private backend API** (call it from your own BFF or service with
 | Calendar & sky | AD↔BS, sankranti, planetary events, eclipses |
 | Places | Geocode + timezone helpers for lat/lon/tz inputs |
 
-Unauthenticated probes: `GET /live`, `GET /ready`. Full route list: [docs/api.md](docs/api.md).
+Unauthenticated probes: `GET /live`, `GET /ready`. Full RPC list: [docs/api.md](docs/api.md). BFF codegen: [docs/bff-client.md](docs/bff-client.md).
 
 ## Swiss Ephemeris
 
@@ -28,7 +28,7 @@ Setup details: [third_party/swisseph.README.md](third_party/swisseph.README.md) 
 
 **AGPL-3.0** for this project **and** for the Swiss Ephemeris free edition it uses.
 
-If you run this API as a network service, you must offer corresponding source to users. See [LICENSE](LICENSE) and [NOTICE](NOTICE). `GET /v1/license` returns a short network notice.
+If you run this API as a network service, you must offer corresponding source to users. See [LICENSE](LICENSE) and [NOTICE](NOTICE). `MetaService/GetLicense` returns a short network notice.
 
 ## Build & test status
 
@@ -48,7 +48,7 @@ Preferred path uses **Podman** (or Docker Compose) so the Swiss image and `REQUI
 
 ```bash
 cp .env.example .env   # AUTH_DISABLED=true for smoke without an IdP
-make smoke             # compose-up + health + sample /v1 call
+make smoke             # compose-up + health + sample Connect RPC
 # API: http://localhost:8080
 make compose-down
 ```

@@ -1,10 +1,10 @@
-// Package api exposes HTTP handlers for the panchang service.
 package api
 
 import (
 	"log/slog"
 	"net/http"
 
+	"github.com/shrimlum/panchang/gen/panchang/v1/panchangv1connect"
 	"github.com/shrimlum/panchang/internal/cache"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
@@ -13,23 +13,23 @@ import (
 
 // Deps aggregates application ports for HTTP wiring (concretes live in cmd/api).
 type Deps struct {
-	Panchang   panchang.DailyComputer
-	Festival   FestivalFinder
-	Muhurta    muhurta.DailyComputer
-	Electional ElectionalFinder
-	Planets    PlanetEvents
-	Sankranti  SankrantiFinder
-	BS         BSCalendar
-	Eclipse    EclipseFinder
+	Panchang     panchang.DailyComputer
+	Festival     FestivalFinder
+	Muhurta      muhurta.DailyComputer
+	Electional   ElectionalFinder
+	Planets      PlanetEvents
+	Sankranti    SankrantiFinder
+	BS           BSCalendar
+	Eclipse      EclipseFinder
 	Kundali      ChartCaster
 	Places       PlaceFinder
-	Timezone     places.TimezoneLookup // optional; for /v1/places/timezone
+	Timezone     places.TimezoneLookup // optional; for PlacesService.LookupTimezone
 	Shadbala     ShadbalaComputer
 	Ashtakavarga AshtakavargaComputer
 	Match        MatchComputer
 	Rashifal     RashifalReader
 	Season       SeasonFinder
-	Cache        *cache.TTL // optional GET response cache
+	Cache        *cache.TTL // optional; unused for Connect POSTs (Redis compute cache remains)
 	Opts         Options
 }
 
@@ -38,10 +38,10 @@ type Server struct {
 	Deps    Deps
 	Opts    Options
 	Mux     *http.ServeMux
-	Handler http.Handler // Mux wrapped with policy middleware (+ optional cache)
+	Handler http.Handler // Mux wrapped with policy middleware
 }
 
-// NewServer constructs routes.
+// NewServer constructs routes (probes + Connect RPC services).
 func NewServer(d Deps) *Server {
 	s := &Server{Deps: d, Opts: d.Opts, Mux: http.NewServeMux()}
 	if s.Opts.Logger == nil {
@@ -53,38 +53,28 @@ func NewServer(d Deps) *Server {
 	s.Mux.HandleFunc("GET /health", s.handleLive)
 	s.Mux.HandleFunc("GET /live", s.handleLive)
 	s.Mux.HandleFunc("GET /ready", s.handleReady)
-	s.Mux.HandleFunc("GET /v1/license", s.handleLicense)
-	s.Mux.HandleFunc("GET /v1/panchang/daily", s.handleDailyPanchang)
-	s.Mux.HandleFunc("GET /v1/festivals", s.handleFestivalsDay)
-	s.Mux.HandleFunc("GET /v1/festivals/month", s.handleFestivalsMonth)
-	s.Mux.HandleFunc("GET /v1/muhurta/daily", s.handleMuhurtaDaily)
-	s.Mux.HandleFunc("GET /v1/muhurta/for", s.handleMuhurtaFor)
-	s.Mux.HandleFunc("GET /v1/muhurta/month", s.handleMuhurtaMonth)
-	s.Mux.HandleFunc("GET /v1/muhurta/purposes", s.handleMuhurtaPurposes)
-	s.Mux.HandleFunc("GET /v1/events", s.handleEvents)
-	s.Mux.HandleFunc("GET /v1/sankranti", s.handleSankranti)
-	s.Mux.HandleFunc("GET /v1/calendar/ad-to-bs", s.handleAdToBS)
-	s.Mux.HandleFunc("GET /v1/calendar/bs-to-ad", s.handleBSToAD)
-	s.Mux.HandleFunc("GET /v1/calendar/bs/year", s.handleBSYear)
-	s.Mux.HandleFunc("GET /v1/calendar/bs/month", s.handleBSMonth)
-	s.Mux.HandleFunc("GET /v1/calendar/bs-adjustments", s.handleBSAdjustments)
-	s.Mux.HandleFunc("GET /v1/eclipses", s.handleEclipses)
-	s.Mux.HandleFunc("POST /v1/kundali", s.handleKundali)
-	s.Mux.HandleFunc("POST /v1/dasha/vimshottari", s.handleVimshottari)
-	s.Mux.HandleFunc("GET /v1/places/search", s.handlePlacesSearch)
-	s.Mux.HandleFunc("GET /v1/places/timezone", s.handlePlacesTimezone)
-	s.Mux.HandleFunc("POST /v1/shadbala", s.handleShadbala)
-	s.Mux.HandleFunc("POST /v1/ashtakavarga", s.handleAshtakavarga)
-	s.Mux.HandleFunc("POST /v1/match", s.handleMatch)
-	s.Mux.HandleFunc("GET /v1/rashifal/daily", s.handleRashifalDaily)
-	s.Mux.HandleFunc("GET /v1/rashifal/weekly", s.handleRashifalWeekly)
-	s.Mux.HandleFunc("GET /v1/rashifal/monthly", s.handleRashifalMonthly)
-	s.Mux.HandleFunc("GET /v1/rashifal/yearly", s.handleRashifalYearly)
-	s.Mux.HandleFunc("GET /v1/seasons", s.handleSeasons)
+
+	path, h := panchangv1connect.NewMetaServiceHandler(&metaService{s: s})
+	s.Mux.Handle(path, h)
+	path, h = panchangv1connect.NewPlacesServiceHandler(&placesService{s: s})
+	s.Mux.Handle(path, h)
+	path, h = panchangv1connect.NewPanchangServiceHandler(&panchangService{s: s})
+	s.Mux.Handle(path, h)
+	path, h = panchangv1connect.NewMuhurtaServiceHandler(&muhurtaService{s: s})
+	s.Mux.Handle(path, h)
+	path, h = panchangv1connect.NewEventsServiceHandler(&eventsService{s: s})
+	s.Mux.Handle(path, h)
+	path, h = panchangv1connect.NewCalendarServiceHandler(&calendarService{s: s})
+	s.Mux.Handle(path, h)
+	path, h = panchangv1connect.NewChartServiceHandler(&chartService{s: s})
+	s.Mux.Handle(path, h)
+	path, h = panchangv1connect.NewRashifalServiceHandler(&rashifalService{s: s})
+	s.Mux.Handle(path, h)
+
 	inner := http.Handler(s.Mux)
-	if d.Cache != nil {
-		inner = d.Cache.Middleware(inner)
-	}
+	// HTTP GET TTL cache does not apply to Connect (POST). Leave hook for future
+	// procedure+request hashing; Redis compute cache still covers panchang/muhurta.
+	_ = d.Cache
 	s.Handler = s.wrap(inner)
 	return s
 }

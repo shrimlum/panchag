@@ -1,6 +1,7 @@
 package api_test
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"log/slog"
@@ -21,10 +22,7 @@ func TestRateLimitPerClient(t *testing.T) {
 	})
 
 	do := func() int {
-		req := httptest.NewRequest(http.MethodGet, "/v1/license", nil)
-		req.Header.Set("Authorization", "Bearer tok")
-		rr := httptest.NewRecorder()
-		srv.Handler.ServeHTTP(rr, req)
+		rr := connectJSONAuth(t, srv.Handler, "/panchang.v1.MetaService/GetLicense", map[string]any{}, "Bearer tok")
 		return rr.Code
 	}
 	if code := do(); code != 200 {
@@ -46,7 +44,8 @@ func TestRateLimitUsesIPWhenUnauthenticated(t *testing.T) {
 		Logger:          slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	do := func() int {
-		req := httptest.NewRequest(http.MethodGet, "/v1/license", nil)
+		req := httptest.NewRequest(http.MethodPost, "/panchang.v1.MetaService/GetLicense", bytes.NewReader([]byte("{}")))
+		req.Header.Set("Content-Type", "application/json")
 		req.RemoteAddr = "203.0.113.10:1234"
 		rr := httptest.NewRecorder()
 		srv.Handler.ServeHTTP(rr, req)

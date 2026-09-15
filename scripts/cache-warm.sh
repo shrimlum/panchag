@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Warm /v1/festivals/month for each city in data/cache-warm-cities.tsv
+# Warm festivals month (Connect) for each city in data/cache-warm-cities.tsv
 # (current + next Gregorian year), then verify Redis panchang:daily:v2 key count.
 set -euo pipefail
 
@@ -11,13 +11,17 @@ CITIES_FILE="${CACHE_WARM_CITIES:-$ROOT/data/cache-warm-cities.tsv}"
 COMPOSE="${COMPOSE:-}"
 TOKEN="${TOKEN:-}"
 
-api_get() {
-  local url="$1"
+api_connect() {
+  local procedure="$1"
+  local body="$2"
+  local args=(-sf --connect-timeout 2 --max-time 600
+    -H "Content-Type: application/json"
+    -d "$body"
+    "${API_BASE}${procedure}")
   if [[ -n "$TOKEN" ]]; then
-    curl -sf --connect-timeout 2 --max-time 600 -H "Authorization: Bearer ${TOKEN}" "$url"
-  else
-    curl -sf --connect-timeout 2 --max-time 600 "$url"
+    args+=(-H "Authorization: Bearer ${TOKEN}")
   fi
+  curl "${args[@]}"
 }
 
 if [[ ! -f "$CITIES_FILE" ]]; then
@@ -71,11 +75,13 @@ for row in "${cities[@]}"; do
     first_lat="$lat" first_lon="$lon" first_tz="$tz"
   fi
   echo "[$i/$n_cities] $name (${lat},${lon} ${tz})"
-  api_get "${API_BASE}/v1/festivals?lat=${lat}&lon=${lon}&tz=${tz}&date=${today}" >/dev/null
+  api_connect "/panchang.v1.PanchangService/GetFestivalsDay" \
+    "{\"location\":{\"lat\":${lat},\"lon\":${lon},\"tz\":\"${tz}\",\"date\":\"${today}\"}}" >/dev/null
   for year in "$Y" "$Y2"; do
     for month in $(seq 1 12); do
       echo "  warming ${name} ${year}-$(printf '%02d' "$month")..."
-      api_get "${API_BASE}/v1/festivals/month?lat=${lat}&lon=${lon}&tz=${tz}&year=${year}&month=${month}" >/dev/null
+      api_connect "/panchang.v1.PanchangService/GetFestivalsMonth" \
+        "{\"location\":{\"lat\":${lat},\"lon\":${lon},\"tz\":\"${tz}\"},\"year\":${year},\"month\":${month}}" >/dev/null
     done
   done
 done
@@ -129,7 +135,8 @@ verify_cluster_fallback() {
   month=$((10#$month))
   local start end elapsed
   start=$(date +%s)
-  api_get "${API_BASE}/v1/festivals/month?lat=${first_lat}&lon=${first_lon}&tz=${first_tz}&year=${year}&month=${month}" >/dev/null
+  api_connect "/panchang.v1.PanchangService/GetFestivalsMonth" \
+    "{\"location\":{\"lat\":${first_lat},\"lon\":${first_lon},\"tz\":\"${first_tz}\"},\"year\":${year},\"month\":${month}}" >/dev/null
   end=$(date +%s)
   elapsed=$((end - start))
   if [[ "$elapsed" -gt 5 ]]; then

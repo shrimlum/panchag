@@ -1,6 +1,7 @@
 package api_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -52,6 +53,33 @@ func testServerOpts(t *testing.T, opts api.Options) *api.Server {
 	})
 }
 
+func connectJSONAuth(t *testing.T, h http.Handler, procedure string, body any, authHeader string) *httptest.ResponseRecorder {
+	t.Helper()
+	var r io.Reader
+	switch v := body.(type) {
+	case nil:
+		r = bytes.NewReader([]byte("{}"))
+	case string:
+		r = bytes.NewReader([]byte(v))
+	case []byte:
+		r = bytes.NewReader(v)
+	default:
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r = bytes.NewReader(b)
+	}
+	req := httptest.NewRequest(http.MethodPost, procedure, r)
+	req.Header.Set("Content-Type", "application/json")
+	if authHeader != "" {
+		req.Header.Set("Authorization", authHeader)
+	}
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+	return rr
+}
+
 func TestHandlerStackAuth(t *testing.T) {
 	srv := testServerOpts(t, api.Options{Auth: denyAll{}, MaxRangeDays: 366})
 
@@ -65,8 +93,7 @@ func TestHandlerStackAuth(t *testing.T) {
 		}
 	})
 	t.Run("v1_unauthorized", func(t *testing.T) {
-		rr := httptest.NewRecorder()
-		srv.Handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/v1/license", nil))
+		rr := connectJSON(t, srv.Handler, "/panchang.v1.MetaService/GetLicense", map[string]any{})
 		if rr.Code != http.StatusUnauthorized {
 			t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 		}
@@ -75,10 +102,7 @@ func TestHandlerStackAuth(t *testing.T) {
 
 func TestHandlerStackAuthAllow(t *testing.T) {
 	srv := testServerOpts(t, api.Options{Auth: allowAll{}, MaxRangeDays: 366})
-	req := httptest.NewRequest(http.MethodGet, "/v1/license", nil)
-	req.Header.Set("Authorization", "Bearer test-token")
-	rr := httptest.NewRecorder()
-	srv.Handler.ServeHTTP(rr, req)
+	rr := connectJSONAuth(t, srv.Handler, "/panchang.v1.MetaService/GetLicense", map[string]any{}, "Bearer test-token")
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -87,7 +111,7 @@ func TestHandlerStackAuthAllow(t *testing.T) {
 func TestHandlerMethodNotAllowed(t *testing.T) {
 	srv := testServerOpts(t, api.Options{MaxRangeDays: 366}) // auth nil = open
 	rr := httptest.NewRecorder()
-	srv.Handler.ServeHTTP(rr, httptest.NewRequest(http.MethodPost, "/v1/calendar/bs/month?year=2083&month=4", nil))
+	srv.Handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/panchang.v1.CalendarService/BsMonth", nil))
 	if rr.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("code=%d want 405", rr.Code)
 	}
@@ -121,8 +145,7 @@ func TestHandlerMaxInflight(t *testing.T) {
 
 	done := make(chan int, 1)
 	go func() {
-		rr := httptest.NewRecorder()
-		srv.Handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/v1/places/search?q=block", nil))
+		rr := connectJSON(t, srv.Handler, "/panchang.v1.PlacesService/Search", map[string]any{"q": "block"})
 		done <- rr.Code
 	}()
 
@@ -132,8 +155,7 @@ func TestHandlerMaxInflight(t *testing.T) {
 		t.Fatal("first request did not enter geocoder")
 	}
 
-	rr2 := httptest.NewRecorder()
-	srv.Handler.ServeHTTP(rr2, httptest.NewRequest(http.MethodGet, "/v1/places/search?q=other", nil))
+	rr2 := connectJSON(t, srv.Handler, "/panchang.v1.PlacesService/Search", map[string]any{"q": "other"})
 	if rr2.Code != http.StatusServiceUnavailable {
 		t.Fatalf("second code=%d body=%s want 503", rr2.Code, rr2.Body.String())
 	}
@@ -152,10 +174,7 @@ func TestHandlerMaxInflight(t *testing.T) {
 func TestHandlerMaxBodyBytes(t *testing.T) {
 	srv := testServerOpts(t, api.Options{MaxBodyBytes: 64, MaxRangeDays: 366})
 	huge := `{"lat":28.6,"lon":77.2,"tz":"Asia/Kolkata","birth_time":"1990-05-15T10:30:00Z","pad":"` + strings.Repeat("x", 200) + `"}`
-	req := httptest.NewRequest(http.MethodPost, "/v1/kundali", strings.NewReader(huge))
-	req.Header.Set("Content-Type", "application/json")
-	rr := httptest.NewRecorder()
-	srv.Handler.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Handler, "/panchang.v1.ChartService/CastKundali", huge)
 	if rr.Code == 200 {
 		t.Fatalf("expected rejection for oversized body, got 200")
 	}
@@ -203,10 +222,11 @@ func TestSmokeHTTPServer(t *testing.T) {
 		t.Fatalf("ready=%d", ready.StatusCode)
 	}
 
-	req, err := http.NewRequest(http.MethodGet, ts.URL+"/v1/calendar/bs/month?year=2083&month=4", nil)
+	req, err := http.NewRequest(http.MethodPost, ts.URL+"/panchang.v1.CalendarService/BsMonth", strings.NewReader(`{"year":2083,"month":4}`))
 	if err != nil {
 		t.Fatal(err)
 	}
+	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer smoke")
 	resp, err := client.Do(req)
 	if err != nil {
@@ -215,7 +235,7 @@ func TestSmokeHTTPServer(t *testing.T) {
 	defer func() { _ = resp.Body.Close() }()
 	body, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != 200 {
-		t.Fatalf("bs/month code=%d body=%s", resp.StatusCode, body)
+		t.Fatalf("BsMonth code=%d body=%s", resp.StatusCode, body)
 	}
 	var month map[string]any
 	if err := json.Unmarshal(body, &month); err != nil {
@@ -229,13 +249,18 @@ func TestSmokeHTTPServer(t *testing.T) {
 		t.Fatalf("days=%v", month["days"])
 	}
 
-	// Unauthenticated /v1 must fail through the real server stack.
-	unauth, err := client.Get(ts.URL + "/v1/license")
+	// Unauthenticated Connect RPC must fail through the real server stack.
+	unauth, err := http.NewRequest(http.MethodPost, ts.URL+"/panchang.v1.MetaService/GetLicense", strings.NewReader("{}"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = unauth.Body.Close() }()
-	if unauth.StatusCode != http.StatusUnauthorized {
-		t.Fatalf("unauth license=%d", unauth.StatusCode)
+	unauth.Header.Set("Content-Type", "application/json")
+	unauthResp, err := client.Do(unauth)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = unauthResp.Body.Close() }()
+	if unauthResp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("unauth license=%d", unauthResp.StatusCode)
 	}
 }

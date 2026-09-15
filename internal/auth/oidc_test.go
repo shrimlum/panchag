@@ -129,16 +129,19 @@ func TestMiddleware(t *testing.T) {
 			t.Fatal(rr.Code)
 		}
 	})
-	t.Run("v1 missing token", func(t *testing.T) {
+	t.Run("connect missing token", func(t *testing.T) {
 		rr := httptest.NewRecorder()
-		h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/v1/license", nil))
+		req := httptest.NewRequest(http.MethodPost, "/panchang.v1.MetaService/GetLicense", nil)
+		req.Header.Set("Content-Type", "application/json")
+		h.ServeHTTP(rr, req)
 		if rr.Code != 401 {
 			t.Fatal(rr.Code)
 		}
 	})
-	t.Run("v1 with bearer", func(t *testing.T) {
+	t.Run("connect with bearer", func(t *testing.T) {
 		rr := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/v1/license", nil)
+		req := httptest.NewRequest(http.MethodPost, "/panchang.v1.MetaService/GetLicense", nil)
+		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Authorization", "Bearer tok")
 		h.ServeHTTP(rr, req)
 		if rr.Code != 200 {

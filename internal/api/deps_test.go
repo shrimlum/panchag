@@ -2,8 +2,6 @@ package api_test
 
 import (
 	"context"
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -38,10 +36,9 @@ func TestFestivalHandlerWithFakeDeps(t *testing.T) {
 			Festivals: []festival.Match{{ID: "test", Name: "Test Festival"}},
 		}},
 	})
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/festivals?lat=27.7&lon=85.3&tz=Asia/Kathmandu&date=2024-01-15", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PanchangService/GetFestivalsDay", map[string]any{
+		"location": loc(27.7, 85.3, "Asia/Kathmandu", "2024-01-15"),
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}

@@ -29,7 +29,7 @@ var (
 	ErrClientDenied  = errors.New("auth: client not allowed")
 )
 
-// Middleware returns a handler that requires a valid M2M Bearer token for /v1 paths.
+// Middleware returns a handler that requires a valid M2M Bearer token for API RPCs.
 // Probe paths (/live, /ready, /health) are always public. If v is nil, auth is skipped.
 func Middleware(v Validator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -38,7 +38,7 @@ func Middleware(v Validator) func(http.Handler) http.Handler {
 				next.ServeHTTP(w, r)
 				return
 			}
-			if !strings.HasPrefix(r.URL.Path, "/v1/") {
+			if !requiresAuth(r.URL.Path) {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -73,6 +73,11 @@ func isPublicPath(path string) bool {
 	default:
 		return false
 	}
+}
+
+// requiresAuth is true for Connect RPC procedures under /panchang.v1.*
+func requiresAuth(path string) bool {
+	return strings.HasPrefix(path, "/panchang.v1.")
 }
 
 func bearerToken(h string) (string, error) {

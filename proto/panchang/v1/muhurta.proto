@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+package panchang.v1;
+
+option go_package = "github.com/shrimlum/panchang/gen/panchang/v1;panchangv1";
+
+import "panchang/v1/common.proto";
+
+service MuhurtaService {
+  rpc GetDaily(GetMuhurtaDailyRequest) returns (MuhurtaDaily);
+  rpc ForPurpose(MuhurtaForRequest) returns (MuhurtaFor);
+  rpc Month(MuhurtaMonthRequest) returns (MuhurtaMonth);
+  rpc ListPurposes(ListPurposesRequest) returns (ListPurposesResponse);
+}
+
+message GetMuhurtaDailyRequest {
+  LocationQuery location = 1 [json_name = "location"];
+  int32 birth_nakshatra = 2 [json_name = "birth_nakshatra"];
+  int32 birth_rashi = 3 [json_name = "birth_rashi"];
+}
+
+message ChoghadiyaSlot {
+  string name = 1 [json_name = "name"];
+  string kind = 2 [json_name = "kind"];
+  string start_time = 3 [json_name = "start_time"];
+  string end_time = 4 [json_name = "end_time"];
+  string start_local = 5 [json_name = "start_local"];
+  string end_local = 6 [json_name = "end_local"];
+  bool daytime = 7 [json_name = "daytime"];
+  bool inauspicious = 8 [json_name = "inauspicious"];
+  bool auspicious = 9 [json_name = "auspicious"];
+  bool vaar_vela = 10 [json_name = "vaar_vela"];
+  bool kaal_vela = 11 [json_name = "kaal_vela"];
+  bool kaal_ratri = 12 [json_name = "kaal_ratri"];
+}
+
+message HoraSlot {
+  int32 index = 1 [json_name = "index"];
+  string lord = 2 [json_name = "lord"];
+  string start_time = 3 [json_name = "start_time"];
+  string end_time = 4 [json_name = "end_time"];
+  string start_local = 5 [json_name = "start_local"];
+  string end_local = 6 [json_name = "end_local"];
+  bool day_hora = 7 [json_name = "day_hora"];
+}
+
+message LagnaWindow {
+  string sign = 1 [json_name = "sign"];
+  int32 sign_number = 2 [json_name = "sign_number"];
+  string lord = 3 [json_name = "lord"];
+  string start_time = 4 [json_name = "start_time"];
+  string end_time = 5 [json_name = "end_time"];
+  string start_local = 6 [json_name = "start_local"];
+  string end_local = 7 [json_name = "end_local"];
+}
+
+message PanchakaRahitaWindow {
+  string start_time = 1 [json_name = "start_time"];
+  string end_time = 2 [json_name = "end_time"];
+  string start_local = 3 [json_name = "start_local"];
+  string end_local = 4 [json_name = "end_local"];
+  string weekday = 5 [json_name = "weekday"];
+}
+
+message HighlightSlot {
+  string name = 1 [json_name = "name"];
+  string start_time = 2 [json_name = "start_time"];
+  string end_time = 3 [json_name = "end_time"];
+  string start_local = 4 [json_name = "start_local"];
+  string end_local = 5 [json_name = "end_local"];
+  string kind = 6 [json_name = "kind"];
+}
+
+message Highlights {
+  repeated HighlightSlot auspicious = 1 [json_name = "auspicious"];
+  repeated HighlightSlot avoid = 2 [json_name = "avoid"];
+  repeated HighlightSlot choghadiya_good = 3 [json_name = "choghadiya_good"];
+  repeated RecommendedWindow good_windows = 4 [json_name = "good_windows"];
+}
+
+message MuhurtaDaily {
+  string date = 1 [json_name = "date"];
+  string timezone = 2 [json_name = "timezone"];
+  string sunrise = 3 [json_name = "sunrise"];
+  string sunset = 4 [json_name = "sunset"];
+  string next_sunrise = 5 [json_name = "next_sunrise"];
+  string sunrise_local = 6 [json_name = "sunrise_local"];
+  string sunset_local = 7 [json_name = "sunset_local"];
+  repeated Window core = 8 [json_name = "core"];
+  repeated ChoghadiyaSlot choghadiya = 9 [json_name = "choghadiya"];
+  repeated HoraSlot hora = 10 [json_name = "hora"];
+  repeated YogaWindow yogas = 11 [json_name = "yogas"];
+  repeated DayFlag day_flags = 12 [json_name = "day_flags"];
+  repeated LagnaWindow udaya_lagna = 13 [json_name = "udaya_lagna"];
+  repeated PanchakaRahitaWindow panchaka_rahita = 14 [json_name = "panchaka_rahita"];
+  TaraResult tarabalam = 15 [json_name = "tarabalam"];
+  ChandraBalamResult chandrabalam = 16 [json_name = "chandrabalam"];
+  Highlights highlights = 17 [json_name = "highlights"];
+}
+
+message MuhurtaForRequest {
+  LocationQuery location = 1 [json_name = "location"];
+  string purpose = 2 [json_name = "purpose"];
+  int32 birth_nakshatra = 3 [json_name = "birth_nakshatra"];
+  int32 birth_rashi = 4 [json_name = "birth_rashi"];
+  string birth_date = 5 [json_name = "birth_date"];
+  int32 limit = 6 [json_name = "limit"];
+}
+
+message MuhurtaFor {
+  string date = 1 [json_name = "date"];
+  string timezone = 2 [json_name = "timezone"];
+  string purpose = 3 [json_name = "purpose"];
+  string purpose_name = 4 [json_name = "purpose_name"];
+  repeated string tags = 5 [json_name = "tags"];
+  string category = 6 [json_name = "category"];
+  string ui_mode = 7 [json_name = "ui_mode"];
+  bool eligible = 8 [json_name = "eligible"];
+  repeated string gate_reasons = 9 [json_name = "gate_reasons"];
+  int32 life_day = 10 [json_name = "life_day"];
+  repeated string expected_dates = 11 [json_name = "expected_dates"];
+  repeated RecommendedWindow best_times = 12 [json_name = "best_times"];
+  repeated RecommendedWindow windows = 13 [json_name = "windows"];
+  TaraResult tarabalam = 14 [json_name = "tarabalam"];
+  repeated string notes = 15 [json_name = "notes"];
+}
+
+message MuhurtaMonthRequest {
+  LocationQuery location = 1 [json_name = "location"];
+  int32 year = 2 [json_name = "year"];
+  int32 month = 3 [json_name = "month"];
+  string purpose = 4 [json_name = "purpose"];
+  int32 birth_nakshatra = 5 [json_name = "birth_nakshatra"];
+  int32 birth_rashi = 6 [json_name = "birth_rashi"];
+  string birth_date = 7 [json_name = "birth_date"];
+  int32 limit = 8 [json_name = "limit"];
+}
+
+message MuhurtaMonthDay {
+  string date = 1 [json_name = "date"];
+  string tithi = 2 [json_name = "tithi"];
+  string nakshatra = 3 [json_name = "nakshatra"];
+  double best_score = 4 [json_name = "best_score"];
+  RecommendedWindow best_time = 5 [json_name = "best_time"];
+  int32 window_count = 6 [json_name = "window_count"];
+}
+
+message MuhurtaMonth {
+  int32 year = 1 [json_name = "year"];
+  int32 month = 2 [json_name = "month"];
+  string purpose = 3 [json_name = "purpose"];
+  string purpose_name = 4 [json_name = "purpose_name"];
+  string timezone = 5 [json_name = "timezone"];
+  int32 scanned_days = 6 [json_name = "scanned_days"];
+  int32 eligible_days = 7 [json_name = "eligible_days"];
+  repeated MuhurtaMonthDay days = 8 [json_name = "days"];
+}
+
+message ListPurposesRequest {}
+
+message PurposeSummary {
+  string id = 1 [json_name = "id"];
+  string name_en = 2 [json_name = "name_en"];
+  string category = 3 [json_name = "category"];
+  string ui_mode = 4 [json_name = "ui_mode"];
+  string drik_ref = 5 [json_name = "drik_ref"];
+  repeated string tags = 6 [json_name = "tags"];
+  repeated string required_params = 7 [json_name = "required_params"];
+  string description = 8 [json_name = "description"];
+}
+
+message ListPurposesResponse {
+  repeated PurposeSummary purposes = 1 [json_name = "purposes"];
+}

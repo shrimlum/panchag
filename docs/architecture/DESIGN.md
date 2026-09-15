@@ -45,7 +45,7 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - **Decision:** OIDC M2M (`client_credentials`) validation in `internal/auth`, injected as HTTP middleware. Domain services are auth-free. Probes (`/live`, `/ready`, `/health`) stay unauthenticated.
 - **Why:** This API is BFF-facing; end-user sessions belong upstream.
 - **Consequence:** Do not forward end-user login tokens; use a confidential M2M client listed in `API_ALLOWED_CLIENTS`.
-- **Future:** A public BFF obtains tokens and calls `/v1` with `Authorization: Bearer`.
+- **Future:** A public BFF obtains tokens and calls Connect RPCs under `/panchang.v1.*` with `Authorization: Bearer` (binary protobuf preferred; see docs/bff-client.md).
 
 ### 4. Lat / lon / tz on every calculation
 
@@ -96,21 +96,21 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 
 ### 10. HTTP package layout (same package, split by concern)
 
-- **Decision:** Keep all HTTP types in package `api`. `server.go` holds only `Deps`, `Server`, and `NewServer` route registration (`HandleFunc`). Handlers live in domain-focused files (`handlers_panchang.go`, `handlers_calendar.go`, `handlers_events.go`, `handlers_chart.go`, `handlers_places.go`, `handlers_meta.go`, `handlers_rashifal.go`, `handlers_seasons.go`). Shared query/body parsing and JSON helpers live in `parse.go` and `respond.go`; client/calc error mapping stays in `errors.go`; middleware stays in `middleware.go`.
-- **Why:** A single multi-hundred-line handler file is hard to navigate; splitting by domain keeps stdlib `ServeMux` wiring obvious without a router framework or extra packages.
-- **Consequence:** Add new routes in `NewServer` and implement the handler next to its domain file; reuse `parseLocQuery`, `parseDateRange`, `decodeBirthBody`, etc. instead of re-parsing inline.
-- **Future:** Optionally split `server_test.go` to mirror handler files; still no separate `handlers` package unless API surface growth demands it.
+- **Decision:** Keep all HTTP types in package `api`. `server.go` holds only `Deps`, `Server`, and `NewServer` route registration (probes + Connect service handlers). Connect RPC implementations live in `connect_*.go`; domain↔proto mapping in `convert.go`. Probe JSON helpers live in `respond.go`; error mapping in `errors.go` / `connect_errors.go`; middleware stays in `middleware.go`. Protobuf contracts live under `proto/panchang/v1` with committed codegen in `gen/`.
+- **Why:** Typed BFF contracts without a third-party router; domain packages stay proto-free.
+- **Consequence:** Add new RPCs in `.proto`, run `make proto`, implement the Connect method, register in `NewServer`.
+- **Future:** Optionally split `server_test.go` to mirror service files; still no separate `handlers` package unless surface growth demands it.
 
 ### 11. Rashifal Moon-sign gochara (first-pass)
 
-- **Decision:** `/v1/rashifal/{daily,weekly,monthly,yearly}` exposes structured janma-Chandra gochara under scheme `moon_sign_gochara_v2`: numeric score/tier, `score_guide` + per-sign `score_explain_*`, life-sector `sectors.positive` / `sectors.cautious`, and short `summary_*` (no long narrative). Periods use **Gregorian** windows (week Mon–Sun in caller `tz`). Evaluation samples local sunrise; multi-day routes average scores. Whole-sign house impact at a fixed instant does not vary by reader location — place only sets sunrise / civil bounds.
+- **Decision:** `RashifalService/{Daily,Weekly,Monthly,Yearly}` exposes structured janma-Chandra gochara under scheme `moon_sign_gochara_v2`: numeric score/tier, `score_guide` + per-sign `score_explain_*`, life-sector `sectors.positive` / `sectors.cautious`, and short `summary_*` (no long narrative). Periods use **Gregorian** windows (week Mon–Sun in caller `tz`). Evaluation samples local sunrise; multi-day routes average scores. Whole-sign house impact at a fixed instant does not vary by reader location — place only sets sunrise / civil bounds.
 - **Why:** Newspaper-style 12-up fits Nepali Moon-sign Rashifal; keep astronomy and explainable heuristics in this API and leave longer prose to the BFF if needed.
 - **Consequence:** Scores are popular heuristics (Chandra balam + Jupiter/Saturn/Rahu house rules), not classical phalit parity. Birth chart ingestion stays out of scope unless a later scheme is added.
 - **Future:** Optional richer templates; BS month/year windows; more graha rules under a new scheme id.
 
 ### 12. Tropical equinox / solstice
 
-- **Decision:** `GET /v1/seasons?year=` returns four tropical Sun cardinals (`tropical_sun_cardinals_v1`) via `sidereal + ayanamsa` reconstruction. Separate from nirayana sankranti. Optional `tz` is display-only.
+- **Decision:** `EventsService/ListSeasons` returns four tropical Sun cardinals (`tropical_sun_cardinals_v1`) via `sidereal + ayanamsa` reconstruction. Separate from nirayana sankranti. Optional `tz` is display-only.
 - **Why:** Clients need astronomical season markers without conflating them with Makar/Karka sankranti.
 - **Consequence:** Times are UTC instants; no local Udaya observance shift in v1.
 - **Future:** Optional Swiss-native tropical flag; observance-day helpers.

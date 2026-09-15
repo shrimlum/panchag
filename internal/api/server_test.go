@@ -101,10 +101,9 @@ func TestHealth(t *testing.T) {
 
 func TestDailyPanchang(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/panchang/daily?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PanchangService/GetDaily", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", "2026-08-05"),
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -117,10 +116,9 @@ func TestFestivalsDay(t *testing.T) {
 	fe.SunSpeed = 0
 	fe.MoonSpeed = 0
 	srv := testServerWithEph(t, fe)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/festivals?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PanchangService/GetFestivalsDay", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", "2026-08-05"),
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -156,10 +154,11 @@ func TestFestivalsMonth(t *testing.T) {
 	fe.SunSpeed = 0
 	fe.MoonSpeed = 0
 	srv := testServerWithEph(t, fe)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/festivals/month?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026&month=8", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PanchangService/GetFestivalsMonth", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", ""),
+		"year":     2026,
+		"month":    8,
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -197,10 +196,9 @@ func TestFestivalsMonth(t *testing.T) {
 
 func TestMuhurtaDaily(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/daily?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/GetDaily", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", "2026-08-05"),
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -230,10 +228,10 @@ func TestMuhurtaDaily(t *testing.T) {
 
 func TestMuhurtaFor(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/for?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-15&purpose=buy_vehicle", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/ForPurpose", map[string]any{
+		"location": loc(27.71, 85.32, "Asia/Kathmandu", "2026-08-15"),
+		"purpose":  "buy_vehicle",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -242,7 +240,7 @@ func TestMuhurtaFor(t *testing.T) {
 		Eligible    bool     `json:"eligible"`
 		GateReasons []string `json:"gate_reasons"`
 		Windows     []struct {
-			Score int `json:"score"`
+			Score float64 `json:"score"`
 		} `json:"windows"`
 	}
 	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
@@ -261,10 +259,10 @@ func TestMuhurtaFor(t *testing.T) {
 
 func TestMuhurtaForRemovedPurposeUnknown(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/for?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05&purpose=medical", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/ForPurpose", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", "2026-08-05"),
+		"purpose":  "medical",
+	})
 	if rr.Code != 400 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -272,10 +270,10 @@ func TestMuhurtaForRemovedPurposeUnknown(t *testing.T) {
 
 func TestMuhurtaForStartPoojaRitual(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/for?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-08-05&purpose=start_pooja", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/ForPurpose", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", "2026-08-05"),
+		"purpose":  "start_pooja",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -292,10 +290,10 @@ func TestMuhurtaForStartPoojaRitual(t *testing.T) {
 
 func TestMuhurtaForNamkaranRequiresBirthDate(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/for?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-11&purpose=namkaran", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/ForPurpose", map[string]any{
+		"location": loc(27.71, 85.32, "Asia/Kathmandu", "2026-08-11"),
+		"purpose":  "namkaran",
+	})
 	if rr.Code != 400 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -303,9 +301,7 @@ func TestMuhurtaForNamkaranRequiresBirthDate(t *testing.T) {
 
 func TestMuhurtaPurposes(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/muhurta/purposes", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/ListPurposes", map[string]any{})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -333,16 +329,17 @@ func TestMuhurtaPurposes(t *testing.T) {
 
 func TestMuhurtaForBestTimes(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/for?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-15&purpose=buy_vehicle&limit=5", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/ForPurpose", map[string]any{
+		"location": loc(27.71, 85.32, "Asia/Kathmandu", "2026-08-15"),
+		"purpose":  "buy_vehicle",
+		"limit":    5,
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
 	var body struct {
 		BestTimes []struct {
-			Score int `json:"score"`
+			Score float64 `json:"score"`
 		} `json:"best_times"`
 		Windows []struct{} `json:"windows"`
 	}
@@ -359,10 +356,13 @@ func TestMuhurtaForBestTimes(t *testing.T) {
 
 func TestMuhurtaMonthMarriage(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/month?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026&month=2&purpose=marriage&limit=3", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/Month", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", ""),
+		"year":     2026,
+		"month":    2,
+		"purpose":  "marriage",
+		"limit":    3,
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -382,10 +382,12 @@ func TestMuhurtaMonthMarriage(t *testing.T) {
 
 func TestMuhurtaMonthRejectsTravel(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/month?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026&month=2&purpose=travel", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/Month", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", ""),
+		"year":     2026,
+		"month":    2,
+		"purpose":  "travel",
+	})
 	if rr.Code != 400 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -393,21 +395,20 @@ func TestMuhurtaMonthRejectsTravel(t *testing.T) {
 
 func TestMuhurtaDailyHighlights(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/muhurta/daily?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-08-15", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.MuhurtaService/GetDaily", map[string]any{
+		"location": loc(27.71, 85.32, "Asia/Kathmandu", "2026-08-15"),
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
 	var body struct {
 		Highlights struct {
-			Auspicious  []struct {
+			Auspicious []struct {
 				Name string `json:"name"`
 			} `json:"auspicious"`
 			GoodWindows []struct {
-				Choghadiya string `json:"choghadiya"`
-				Score      int    `json:"score"`
+				Choghadiya string  `json:"choghadiya"`
+				Score      float64 `json:"score"`
 			} `json:"good_windows"`
 		} `json:"highlights"`
 	}
@@ -424,10 +425,10 @@ func TestMuhurtaDailyHighlights(t *testing.T) {
 
 func TestEclipsesGlobal(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/eclipses?from=2026-01-01&to=2026-12-31", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.EventsService/ListEclipses", map[string]any{
+		"from": "2026-01-01",
+		"to":   "2026-12-31",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -473,10 +474,13 @@ func TestEclipsesGlobal(t *testing.T) {
 
 func TestEclipsesWithLocation(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/eclipses?from=2026-01-01&to=2026-12-31&lat=28.61&lon=77.21&tz=Asia/Kolkata", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.EventsService/ListEclipses", map[string]any{
+		"from": "2026-01-01",
+		"to":   "2026-12-31",
+		"lat":  28.61,
+		"lon":  77.21,
+		"tz":   "Asia/Kolkata",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -501,10 +505,9 @@ func TestFestivalsDayAnnual(t *testing.T) {
 	fe.SunSpeed = 0
 	fe.MoonSpeed = 0
 	srv := testServerWithEph(t, fe)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/festivals?lat=28.61&lon=77.21&tz=Asia/Kolkata&date=2026-09-04", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PanchangService/GetFestivalsDay", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", "2026-09-04"),
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -529,10 +532,10 @@ func TestFestivalsDayAnnual(t *testing.T) {
 
 func TestEvents(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/events?from=2026-08-01&to=2026-08-20", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.EventsService/ListEvents", map[string]any{
+		"from": "2026-08-01",
+		"to":   "2026-08-20",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -540,9 +543,9 @@ func TestEvents(t *testing.T) {
 
 func TestSankrantiAPI(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/sankranti?from=2026-08-01", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.EventsService/NextSankranti", map[string]any{
+		"from": "2026-08-01",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -557,9 +560,9 @@ func TestSankrantiAPI(t *testing.T) {
 
 func TestAdToBS(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/calendar/ad-to-bs?date=2024-01-27", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.CalendarService/AdToBs", map[string]any{
+		"date": "2024-01-27",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -576,11 +579,11 @@ func TestAdToBS(t *testing.T) {
 	if body.BS.Scheme != bs.SchemeCivil {
 		t.Fatalf("expected civil scheme, got %q", body.BS.Scheme)
 	}
-	// Round-trip via bs-to-ad
-	req2 := httptest.NewRequest(http.MethodGet,
-		"/v1/calendar/bs-to-ad?bs="+time.Date(body.BS.Year, time.Month(body.BS.Month), body.BS.Day, 0, 0, 0, 0, time.UTC).Format("2006-01-02"), nil)
-	rr2 := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr2, req2)
+	// Round-trip via BsToAd
+	bsStr := time.Date(body.BS.Year, time.Month(body.BS.Month), body.BS.Day, 0, 0, 0, 0, time.UTC).Format("2006-01-02")
+	rr2 := connectJSON(t, srv.Mux, "/panchang.v1.CalendarService/BsToAd", map[string]any{
+		"bs": bsStr,
+	})
 	if rr2.Code != 200 {
 		t.Fatalf("bs-to-ad code=%d %s", rr2.Code, rr2.Body.String())
 	}
@@ -588,9 +591,7 @@ func TestAdToBS(t *testing.T) {
 
 func TestBSAdjustments(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/calendar/bs-adjustments", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.CalendarService/BsAdjustments", map[string]any{})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -608,9 +609,9 @@ func TestBSAdjustments(t *testing.T) {
 
 func TestBSYearMonth(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/calendar/bs/year?year=2083", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.CalendarService/BsYear", map[string]any{
+		"year": 2083,
+	})
 	if rr.Code != 200 {
 		t.Fatalf("year code=%d %s", rr.Code, rr.Body.String())
 	}
@@ -621,9 +622,10 @@ func TestBSYearMonth(t *testing.T) {
 	if year.Year != 2083 || len(year.Months) != 12 || year.Source != "civil" {
 		t.Fatalf("year=%+v", year)
 	}
-	req2 := httptest.NewRequest(http.MethodGet, "/v1/calendar/bs/month?year=2083&month=4", nil)
-	rr2 := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr2, req2)
+	rr2 := connectJSON(t, srv.Mux, "/panchang.v1.CalendarService/BsMonth", map[string]any{
+		"year":  2083,
+		"month": 4,
+	})
 	if rr2.Code != 200 {
 		t.Fatalf("month code=%d %s", rr2.Code, rr2.Body.String())
 	}
@@ -648,11 +650,14 @@ func TestBSYearMonth(t *testing.T) {
 
 func TestKundali(t *testing.T) {
 	srv := testServer(t)
-	body := `{"lat":28.6,"lon":77.2,"tz":"Asia/Kolkata","birth_time":"1990-05-15T10:30:00Z","include_vargas":true,"include_dasha":true}`
-	req := httptest.NewRequest(http.MethodPost, "/v1/kundali", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.ChartService/CastKundali", map[string]any{
+		"lat":            28.6,
+		"lon":            77.2,
+		"tz":             "Asia/Kolkata",
+		"birth_time":     "1990-05-15T10:30:00Z",
+		"include_vargas": true,
+		"include_dasha":  true,
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -660,9 +665,9 @@ func TestKundali(t *testing.T) {
 
 func TestPlacesSearch(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/places/search?q=Delhi", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PlacesService/Search", map[string]any{
+		"q": "Delhi",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -678,22 +683,20 @@ func TestPlacesSearch(t *testing.T) {
 
 func TestPlacesSearchRequiresQuery(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/places/search", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PlacesService/Search", map[string]any{})
 	if rr.Code != http.StatusBadRequest {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
-	if !strings.Contains(rr.Body.String(), `"query required"`) {
+	if !strings.Contains(rr.Body.String(), "query required") {
 		t.Fatalf("body=%s", rr.Body.String())
 	}
 }
 
 func TestBSOutOfRangeSanitized(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/calendar/bs/year?year=1", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.CalendarService/BsYear", map[string]any{
+		"year": 1,
+	})
 	if rr.Code != http.StatusBadRequest {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -708,9 +711,10 @@ func TestBSOutOfRangeSanitized(t *testing.T) {
 
 func TestPlacesTimezone(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet, "/v1/places/timezone?lat=28.61&lon=77.21", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.PlacesService/LookupTimezone", map[string]any{
+		"lat": 28.61,
+		"lon": 77.21,
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -718,11 +722,12 @@ func TestPlacesTimezone(t *testing.T) {
 
 func TestShadbala(t *testing.T) {
 	srv := testServer(t)
-	body := `{"lat":28.6,"lon":77.2,"tz":"Asia/Kolkata","birth_time":"1990-05-15T10:30:00Z"}`
-	req := httptest.NewRequest(http.MethodPost, "/v1/shadbala", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.ChartService/Shadbala", map[string]any{
+		"lat":        28.6,
+		"lon":        77.2,
+		"tz":         "Asia/Kolkata",
+		"birth_time": "1990-05-15T10:30:00Z",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -730,11 +735,12 @@ func TestShadbala(t *testing.T) {
 
 func TestAshtakavarga(t *testing.T) {
 	srv := testServer(t)
-	body := `{"lat":28.6,"lon":77.2,"tz":"Asia/Kolkata","birth_time":"1990-05-15T10:30:00Z"}`
-	req := httptest.NewRequest(http.MethodPost, "/v1/ashtakavarga", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.ChartService/Ashtakavarga", map[string]any{
+		"lat":        28.6,
+		"lon":        77.2,
+		"tz":         "Asia/Kolkata",
+		"birth_time": "1990-05-15T10:30:00Z",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -742,11 +748,16 @@ func TestAshtakavarga(t *testing.T) {
 
 func TestMatch(t *testing.T) {
 	srv := testServer(t)
-	body := `{"boy":{"lat":28.6,"lon":77.2,"tz":"Asia/Kolkata","birth_time":"1990-05-15T10:30:00Z"},"girl":{"lat":19.07,"lon":72.87,"tz":"Asia/Kolkata","birth_time":"1992-08-20T14:00:00Z"}}`
-	req := httptest.NewRequest(http.MethodPost, "/v1/match", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.ChartService/Match", map[string]any{
+		"boy": map[string]any{
+			"lat": 28.6, "lon": 77.2, "tz": "Asia/Kolkata",
+			"birth_time": "1990-05-15T10:30:00Z",
+		},
+		"girl": map[string]any{
+			"lat": 19.07, "lon": 72.87, "tz": "Asia/Kolkata",
+			"birth_time": "1992-08-20T14:00:00Z",
+		},
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -755,9 +766,10 @@ func TestMatch(t *testing.T) {
 func TestEventsRangeCap(t *testing.T) {
 	srv := testServer(t)
 	srv.Opts.MaxRangeDays = 30
-	req := httptest.NewRequest(http.MethodGet, "/v1/events?from=2020-01-01&to=2021-01-01", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.EventsService/ListEvents", map[string]any{
+		"from": "2020-01-01",
+		"to":   "2021-01-01",
+	})
 	if rr.Code != http.StatusBadRequest {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -767,9 +779,7 @@ func TestAuthRequiredOnV1(t *testing.T) {
 	srv := testServer(t)
 	h := auth.Middleware(denyAll{})(srv.Mux)
 
-	req := httptest.NewRequest(http.MethodGet, "/v1/license", nil)
-	rr := httptest.NewRecorder()
-	h.ServeHTTP(rr, req)
+	rr := connectJSON(t, h, "/panchang.v1.MetaService/GetLicense", map[string]any{})
 	if rr.Code != http.StatusUnauthorized {
 		t.Fatalf("code=%d", rr.Code)
 	}
@@ -784,25 +794,30 @@ func TestAuthRequiredOnV1(t *testing.T) {
 
 func TestMatchClientValidationError(t *testing.T) {
 	srv := testServer(t)
-	body := `{"boy":{"lat":28.6,"lon":77.2,"tz":"Asia/Kolkata","birth_time":"not-rfc3339"},"girl":{"lat":19.07,"lon":72.87,"tz":"Asia/Kolkata","birth_time":"1992-08-20T14:00:00Z"}}`
-	req := httptest.NewRequest(http.MethodPost, "/v1/match", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.ChartService/Match", map[string]any{
+		"boy": map[string]any{
+			"lat": 28.6, "lon": 77.2, "tz": "Asia/Kolkata",
+			"birth_time": "not-rfc3339",
+		},
+		"girl": map[string]any{
+			"lat": 19.07, "lon": 72.87, "tz": "Asia/Kolkata",
+			"birth_time": "1992-08-20T14:00:00Z",
+		},
+	})
 	if rr.Code != http.StatusBadRequest {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
-	if !strings.Contains(rr.Body.String(), "boy:") || !strings.Contains(rr.Body.String(), "birth_time") {
-		t.Fatalf("body=%s", rr.Body.String())
+	msg := connectErrMessage(t, rr)
+	if !strings.Contains(msg, "boy:") || !strings.Contains(msg, "birth_time") {
+		t.Fatalf("message=%s", msg)
 	}
 }
 
 func TestRashifalDailyAPI(t *testing.T) {
 	srv := testServer(t)
-	req := httptest.NewRequest(http.MethodGet,
-		"/v1/rashifal/daily?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-09-06", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.RashifalService/Daily", map[string]any{
+		"location": loc(27.71, 85.32, "Asia/Kathmandu", "2026-09-06"),
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
@@ -837,10 +852,10 @@ func TestRashifalDailyAPI(t *testing.T) {
 
 func TestRashifalWeeklyMonthlyYearlyAPI(t *testing.T) {
 	srv := testServer(t)
-	week := httptest.NewRequest(http.MethodGet,
-		"/v1/rashifal/weekly?lat=27.71&lon=85.32&tz=Asia/Kathmandu&date=2026-09-09&rashi=5", nil)
-	wrr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(wrr, week)
+	wrr := connectJSON(t, srv.Mux, "/panchang.v1.RashifalService/Weekly", map[string]any{
+		"location": loc(27.71, 85.32, "Asia/Kathmandu", "2026-09-09"),
+		"rashi":    5,
+	})
 	if wrr.Code != 200 {
 		t.Fatalf("weekly code=%d body=%s", wrr.Code, wrr.Body.String())
 	}
@@ -858,18 +873,19 @@ func TestRashifalWeeklyMonthlyYearlyAPI(t *testing.T) {
 		t.Fatalf("%+v", wbody)
 	}
 
-	month := httptest.NewRequest(http.MethodGet,
-		"/v1/rashifal/monthly?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026&month=9", nil)
-	mrr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(mrr, month)
+	mrr := connectJSON(t, srv.Mux, "/panchang.v1.RashifalService/Monthly", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", ""),
+		"year":     2026,
+		"month":    9,
+	})
 	if mrr.Code != 200 {
 		t.Fatalf("monthly code=%d body=%s", mrr.Code, mrr.Body.String())
 	}
 
-	year := httptest.NewRequest(http.MethodGet,
-		"/v1/rashifal/yearly?lat=28.61&lon=77.21&tz=Asia/Kolkata&year=2026", nil)
-	yrr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(yrr, year)
+	yrr := connectJSON(t, srv.Mux, "/panchang.v1.RashifalService/Yearly", map[string]any{
+		"location": loc(28.61, 77.21, "Asia/Kolkata", ""),
+		"year":     2026,
+	})
 	if yrr.Code != 200 {
 		t.Fatalf("yearly code=%d body=%s", yrr.Code, yrr.Body.String())
 	}
@@ -895,9 +911,10 @@ func TestSeasonsAPI(t *testing.T) {
 	fe.SunLon0 = ephemeris.Norm360(280.0 - fe.AyanamsaDeg)
 	srv := testServerWithEph(t, fe)
 
-	req := httptest.NewRequest(http.MethodGet, "/v1/seasons?year=2026&tz=Asia/Kathmandu", nil)
-	rr := httptest.NewRecorder()
-	srv.Mux.ServeHTTP(rr, req)
+	rr := connectJSON(t, srv.Mux, "/panchang.v1.EventsService/ListSeasons", map[string]any{
+		"year": 2026,
+		"tz":   "Asia/Kathmandu",
+	})
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}

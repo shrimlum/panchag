@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package panchang.v1;
+
+option go_package = "github.com/shrimlum/panchang/gen/panchang/v1;panchangv1";
+
+import "panchang/v1/common.proto";
+
+service RashifalService {
+  rpc Daily(RashifalDailyRequest) returns (RashifalResult);
+  rpc Weekly(RashifalDailyRequest) returns (RashifalResult);
+  rpc Monthly(RashifalMonthlyRequest) returns (RashifalResult);
+  rpc Yearly(RashifalYearlyRequest) returns (RashifalResult);
+}
+
+message RashifalDailyRequest {
+  LocationQuery location = 1 [json_name = "location"];
+  int32 rashi = 2 [json_name = "rashi"];
+}
+
+message RashifalMonthlyRequest {
+  LocationQuery location = 1 [json_name = "location"];
+  int32 year = 2 [json_name = "year"];
+  int32 month = 3 [json_name = "month"];
+  int32 rashi = 4 [json_name = "rashi"];
+}
+
+message RashifalYearlyRequest {
+  LocationQuery location = 1 [json_name = "location"];
+  int32 year = 2 [json_name = "year"];
+  int32 rashi = 3 [json_name = "rashi"];
+}
+
+message ScoreGuide {
+  string scheme = 1 [json_name = "scheme"];
+  repeated string rules_en = 2 [json_name = "rules_en"];
+  repeated string rules_ne = 3 [json_name = "rules_ne"];
+  map<string, string> tiers_en = 4 [json_name = "tiers_en"];
+  map<string, string> tiers_ne = 5 [json_name = "tiers_ne"];
+}
+
+message PlanetPos {
+  string body = 1 [json_name = "body"];
+  int32 rashi = 2 [json_name = "rashi"];
+  string name_en = 3 [json_name = "name_en"];
+  double longitude = 4 [json_name = "longitude"];
+}
+
+message TransitSnapshot {
+  int32 moon_rashi = 1 [json_name = "moon_rashi"];
+  string moon_name_en = 2 [json_name = "moon_name_en"];
+  string moon_name_ne = 3 [json_name = "moon_name_ne"];
+  int32 moon_nakshatra = 4 [json_name = "moon_nakshatra"];
+  string moon_nakshatra_name = 5 [json_name = "moon_nakshatra_name"];
+  repeated PlanetPos planets = 6 [json_name = "planets"];
+}
+
+message SectorHit {
+  int32 house = 1 [json_name = "house"];
+  string id = 2 [json_name = "id"];
+  string label_en = 3 [json_name = "label_en"];
+  string label_ne = 4 [json_name = "label_ne"];
+  string reason = 5 [json_name = "reason"];
+}
+
+message Sectors {
+  repeated SectorHit positive = 1 [json_name = "positive"];
+  repeated SectorHit cautious = 2 [json_name = "cautious"];
+}
+
+message SignEntry {
+  int32 rashi = 1 [json_name = "rashi"];
+  string name_en = 2 [json_name = "name_en"];
+  string name_ne = 3 [json_name = "name_ne"];
+  bool chandra_balam = 4 [json_name = "chandra_balam"];
+  map<string, int32> houses = 5 [json_name = "houses"];
+  double score = 6 [json_name = "score"];
+  string tier = 7 [json_name = "tier"];
+  repeated string factors = 8 [json_name = "factors"];
+  Sectors sectors = 9 [json_name = "sectors"];
+  string summary_en = 10 [json_name = "summary_en"];
+  string summary_ne = 11 [json_name = "summary_ne"];
+  string score_explain_en = 12 [json_name = "score_explain_en"];
+  string score_explain_ne = 13 [json_name = "score_explain_ne"];
+}
+
+message RashifalResult {
+  string period = 1 [json_name = "period"];
+  string scheme = 2 [json_name = "scheme"];
+  ScoreGuide score_guide = 3 [json_name = "score_guide"];
+  string timezone = 4 [json_name = "timezone"];
+  string date = 5 [json_name = "date"];
+  string from = 6 [json_name = "from"];
+  string to = 7 [json_name = "to"];
+  int32 sample_count = 8 [json_name = "sample_count"];
+  string sunrise = 9 [json_name = "sunrise"];
+  TransitSnapshot transit = 10 [json_name = "transit"];
+  repeated SignEntry signs = 11 [json_name = "signs"];
+}

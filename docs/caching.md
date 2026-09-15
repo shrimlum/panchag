@@ -6,7 +6,7 @@ Layers used by the API for performance. Deterministic astronomy results are safe
 
 | Layer | Where | Default TTL | Scope |
 |-------|--------|-------------|--------|
-| HTTP GET response | In-process (`CACHE_TTL_SECONDS`, default 60s) | ~60s | Per pod; successful GETs only; auth still applied before cache |
+| HTTP GET response | In-process (`CACHE_TTL_SECONDS`) | ~60s | **Not used for Connect RPCs** (POST). Kept for probes only if ever applicable; prefer Redis + BFF cache |
 | Compute (panchang/muhurta daily) | Redis (`COMPUTE_CACHE_TTL_SECONDS`, default 86400) | ~24h | Shared across pods; keys `panchang:daily:v2:…` / `muhurta:daily:v2:…` |
 | Nominatim search | In-process on the geocoder | 1h | Per process; max 512 entries |
 | Electional chaturmas / eclipse sutak | In-process maps on `electional.Service` | Process lifetime | Cleared on API restart |
@@ -37,7 +37,7 @@ make smoke          # fast health checks
 make cache-warm     # festivals for all cities in data/cache-warm-cities.tsv, then verify Redis
 ```
 
-`make cache-warm` waits for `/ready`, then for each row in [`data/cache-warm-cities.tsv`](../data/cache-warm-cities.tsv) (Nepal majors + Nepali diaspora hubs) calls `/v1/festivals/month` for all 12 months of the **current and next** Gregorian year (~730 daily Redis keys per city). Default verify threshold is **`cities × 700`** keys matching `panchang:daily:v2:*` (override with `CACHE_WARM_MIN_KEYS`).
+`make cache-warm` waits for `/ready`, then for each row in [`data/cache-warm-cities.tsv`](../data/cache-warm-cities.tsv) (Nepal majors + Nepali diaspora hubs) calls `PanchangService/GetFestivalsMonth` (Connect JSON) for all 12 months of the **current and next** Gregorian year (~730 daily Redis keys per city). Default verify threshold is **`cities × 700`** keys matching `panchang:daily:v2:*` (override with `CACHE_WARM_MIN_KEYS`).
 
 Expect the first full run to take a long time (Swiss process mutex × ~47 cities × ~730 days).
 

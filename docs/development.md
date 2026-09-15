@@ -65,7 +65,7 @@ cp .env.example .env   # local only; gitignored
 | `HTTP_*_TIMEOUT_SECONDS` | see `.env.example` | Server / request / shutdown timeouts |
 | `HTTP_MAX_BODY_BYTES` | `65536` | POST body cap |
 | `HTTP_MAX_INFLIGHT` | `64` | Concurrency limit |
-| `API_MAX_RANGE_DAYS` | `366` | Max span for `/v1/events` and `/v1/eclipses` |
+| `API_MAX_RANGE_DAYS` | `366` | Max span for `EventsService/ListEvents` and `ListEclipses` |
 | `CACHE_TTL_SECONDS` | `60` | `0` disables HTTP GET response cache |
 | `CACHE_MAX_ENTRIES` | `2048` | In-memory GET cache size |
 | `COMPUTE_CACHE_ENABLED` | `true` when Redis set | Shared daily panchang/muhurta cache |
@@ -88,7 +88,7 @@ Full comments: [`.env.example`](../.env.example).
 1. Use OAuth2 **client_credentials** against your IdP.
 2. Request audience = `API_AUDIENCE`.
 3. Use a confidential client listed in `API_ALLOWED_CLIENTS`.
-4. Send `Authorization: Bearer <access_token>` on every `/v1/*` call.
+4. Send `Authorization: Bearer <access_token>` on every `/panchang.v1.*` RPC.
 5. Do **not** forward end-user login tokens to this API.
 
 ## Packaging & deploy

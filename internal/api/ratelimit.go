@@ -16,7 +16,7 @@ type rateBucket struct {
 	last   time.Time
 }
 
-// rateLimitPerClient limits /v1 requests per client_id (or per IP when unauthenticated).
+// rateLimitPerClient limits API RPC requests per client_id (or per IP when unauthenticated).
 // perMin <= 0 disables. Runs after auth so ClaimsFromContext is populated when auth is on.
 func rateLimitPerClient(perMin int) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -29,7 +29,7 @@ func rateLimitPerClient(perMin int) func(http.Handler) http.Handler {
 		capacity := float64(perMin)
 
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if isProbePath(r.URL.Path) || !hasV1Prefix(r.URL.Path) {
+			if isProbePath(r.URL.Path) || !isAPIPath(r.URL.Path) {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -93,6 +93,6 @@ func evictOldestRateClient(clients map[string]*rateBucket) {
 	}
 }
 
-func hasV1Prefix(path string) bool {
-	return len(path) >= 3 && path[:3] == "/v1"
+func isAPIPath(path string) bool {
+	return len(path) >= 13 && path[:13] == "/panchang.v1."
 }
