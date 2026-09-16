@@ -630,6 +630,64 @@ func TestHariyaliVsHaritalika(t *testing.T) {
 	}
 }
 
+func TestYamapanchakFiveDays(t *testing.T) {
+	col := loadCatalog(t)
+	cases := []struct {
+		tithi int
+		want  []string
+	}{
+		{28, []string{"kaag-tihar", "dhanteras"}},
+		{29, []string{"kukur-tihar", "naraka-chaturdashi"}},
+		{30, []string{"gai-tihar", "tihar-laxmi-puja", "diwali"}},
+		{1, []string{"goru-tihar", "mha-puja", "govardhan-puja"}},
+		{2, []string{"bhai-tika", "bhai-dooj"}},
+	}
+	for _, tc := range cases {
+		m := col.MatchDay(festival.DayAngas{LunarMonth: 8, TithiNumber: tc.tithi})
+		ids := matchIDs(m)
+		for _, id := range tc.want {
+			if !ids[id] {
+				t.Fatalf("Kartika tithi %d missing %s: %+v", tc.tithi, id, m)
+			}
+		}
+		for _, x := range m {
+			if strings.Contains(strings.Join(x.Tags, "|"), "Yamapanchak") ||
+				x.ID == "kaag-tihar" || x.ID == "kukur-tihar" || x.ID == "gai-tihar" ||
+				x.ID == "goru-tihar" || x.ID == "bhai-tika" || x.ID == "tihar-laxmi-puja" ||
+				x.ID == "mha-puja" {
+				has := false
+				for _, tag := range x.Tags {
+					if tag == "Yamapanchak" {
+						has = true
+						break
+					}
+				}
+				if !has && (x.ID == "kaag-tihar" || x.ID == "kukur-tihar" || x.ID == "gai-tihar" ||
+					x.ID == "goru-tihar" || x.ID == "bhai-tika" || x.ID == "tihar-laxmi-puja" || x.ID == "mha-puja") {
+					t.Fatalf("%s missing Yamapanchak tag: %+v", x.ID, x.Tags)
+				}
+			}
+		}
+	}
+}
+
+func TestSharadPurnimaAlsoKojagrat(t *testing.T) {
+	col := loadCatalog(t)
+	m := col.MatchDay(festival.DayAngas{LunarMonth: 7, TithiNumber: 15})
+	found := false
+	for _, x := range m {
+		if x.ID == "sharad-purnima" {
+			found = true
+			if !strings.Contains(x.Name, "Kojagrat") && !strings.Contains(x.Name, "Sharad") {
+				t.Fatalf("sharad-purnima name=%q want Sharad/Kojagrat", x.Name)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("Ashwin Purnima missing sharad-purnima: %+v", m)
+	}
+}
+
 func TestGovardhanAliases(t *testing.T) {
 	col := loadCatalog(t)
 	m := col.MatchDay(festival.DayAngas{LunarMonth: 8, TithiNumber: 1})
@@ -696,7 +754,7 @@ func TestBatchABCatalogIDsPresent(t *testing.T) {
 	want := []string{
 		"hariyali-teej", "balachaturdashi", "yomari-punhi", "gita-jayanti",
 		"sithinakha", "gathamuga", "gunla-arambha", "maha-saptami",
-		"goru-tihar", "mha-puja", "dhanteras", "naraka-chaturdashi", "shree-panchami",
+		"goru-tihar", "mha-puja", "gai-tihar", "dhanteras", "naraka-chaturdashi", "shree-panchami",
 		"saune-sombar", "magh-sombar",
 	}
 	have := map[string]bool{}

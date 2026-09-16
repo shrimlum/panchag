@@ -22,11 +22,11 @@ sorha-shraddha-samapti	Sorha Shraddha Ends	सोह्र-श्राद्ध
 sharad-navaratri-pratipada	Sharad Navaratri Pratipada	शरद्-नवरात्र-प्रतिपदा	Annual|Navaratri	lunar_month	7	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Pratipada — Sharad Navaratri begins.
 maha-navami	Maha Navami	महा-नवमी	Annual|Navaratri|Durga	lunar_month	7	tithi	9	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Navami — Maha Navami.
 vijayadashami	Vijayadashami	विजयदशमी	Annual|Navaratri|Durga	lunar_month	7	tithi	10	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Dashami — Vijayadashami / Dussehra.
-sharad-purnima	Sharad Purnima	शरद्-पूर्णिमा	Annual|Purnima	lunar_month	7	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Purnima — Sharad / Kojagiri Purnima.
+sharad-purnima	Sharad Purnima / Kojagrat Purnima	शरद्-पूर्णिमा|कोजागर-पूर्णिमा	Annual|Purnima	lunar_month	7	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Purnima — Sharad Purnima, also called Kojagrat / Kojagiri Purnima (कोजागर).
 karva-chauth	Karva Chauth	करवा-चौथ	Annual	lunar_month	8	tithi	19	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Chaturthi — Karva Chauth (ritual often at moonrise; matched at sunrise for civil day).
-diwali	Diwali	दीपावली	Annual|Diwali	lunar_month	8	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Amavasya — Diwali / Lakshmi Puja day (sunrise marking).
-govardhan-puja	Govardhan Puja	गोवर्धन-पूजा	Annual|Diwali	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Pratipada — Govardhan Puja / Annakut.
-bhai-dooj	Bhai Dooj	भाई-दूज	Annual|Diwali	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Dwitiya — Bhai Dooj / Bhau Beej.
+diwali	Diwali	दीपावली	Annual|Diwali	lunar_month	8	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Amavasya — Diwali / Lakshmi Puja day (sunrise marking); coincides with Tihar Laxmi Puja / Gai Tihar (Yamapanchak day 3).
+govardhan-puja	Govardhan Puja	गोवर्धन-पूजा	Annual|Diwali|Tihar|Yamapanchak	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Pratipada — Govardhan Puja / Annakut; Yamapanchak day 4 with Goru Tihar / Mha Puja.
+bhai-dooj	Bhai Dooj	भाई-दूज	Annual|Diwali|Tihar|Yamapanchak	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Dwitiya — Bhai Dooj / Bhau Beej; same tithi as Nepali Bhai Tika (Yamapanchak day 5).
 maha-shivaratri	Maha Shivaratri	महा-शिवरात्रि	Annual|Shiva	lunar_month	11	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Magha Krishna Chaturdashi — Maha Shivaratri (sunrise civil day).
 holi-holika	Holi / Holika Dahan	होली|होलिका	Annual|Holi	lunar_month	12	tithi	15	सूर्योदयः	puurvaviddha	nija_only		0	Phalguna Purnima — Holika Dahan / Holi eve.
 holi-color	Holi (Color)	रंग-होली	Annual|Holi	lunar_month	0		0	सूर्योदयः	puurvaviddha		holi-holika	1	Day after Holika Dahan — Holi color play (relative +1).
@@ -47,10 +47,13 @@ chaite-dashain	Chaite Dashain	चैते-दशैं	Annual|Nepal|Dashain	lun
 ghatasthapana	Ghatasthapana	घटस्थापना	Annual|Nepal|Dashain	lunar_month	7	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Pratipada — Ghatasthapana / Dashain begins (same tithi as Sharad Navaratri Pratipada).
 fulpati	Fulpati	फूलपाती	Annual|Nepal|Dashain	lunar_month	7	tithi	7	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Saptami — Fulpati (Dashain).
 maha-ashtami	Maha Ashtami	महा-अष्टमी	Annual|Nepal|Dashain|Navaratri	lunar_month	7	tithi	8	सूर्योदयः	puurvaviddha	nija_only		0	Ashwin Shukla Ashtami — Maha Ashtami (Dashain / Navaratri).
-tihar-laxmi-puja	Tihar Laxmi Puja	तिहार लक्ष्मी-पूजा	Annual|Nepal|Tihar	lunar_month	8	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Amavasya — Laxmi Puja / main Tihar lights day (same tithi as Diwali).
-kukur-tihar	Kukur Tihar	कुकुर-तिहार	Annual|Nepal|Tihar	lunar_month	8	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Chaturdashi — Kukur Tihar (dog worship day in Nepal; near Narak Chaturdashi).
-kaag-tihar	Kaag Tihar	काग-तिहार	Annual|Nepal|Tihar	lunar_month	8	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Trayodashi — Kaag Tihar / crow day (often aligned with Dhanteras timing).
-bhai-tika	Bhai Tika	भाई-टीका	Annual|Nepal|Tihar	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Dwitiya — Bhai Tika (Nepali sibling festival; same tithi as Bhai Dooj).
+kaag-tihar	Kaag Tihar	काग-तिहार	Annual|Nepal|Tihar|Yamapanchak	lunar_month	8	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Yamapanchak day 1 — Kartika Krishna Trayodashi; Kaag Tihar (crows as Yama’s messengers). Often same civil tithi as Dhanteras.
+kukur-tihar	Kukur Tihar	कुकुर-तिहार	Annual|Nepal|Tihar|Yamapanchak	lunar_month	8	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Yamapanchak day 2 — Kartika Krishna Chaturdashi; Kukur Tihar (dogs). Same tithi as Naraka Chaturdashi.
+gai-tihar	Gai Tihar	गाई-तिहार	Annual|Nepal|Tihar|Yamapanchak	lunar_month	8	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Yamapanchak day 3 — Kartika Amavasya morning; Gai Tihar (cows). Evening is Laxmi Puja / Diwali lights.
+tihar-laxmi-puja	Tihar Laxmi Puja	तिहार लक्ष्मी-पूजा	Annual|Nepal|Tihar|Yamapanchak	lunar_month	8	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Yamapanchak day 3 evening — Kartika Amavasya Laxmi Puja / main Tihar lights (same civil day as Gai Tihar and Diwali).
+goru-tihar	Goru Tihar	गोरु-तिहार	Annual|Nepal|Tihar|Yamapanchak	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Yamapanchak day 4 — Kartika Shukla Pratipada; Goru Tihar (oxen). Same day as Govardhan Puja / Mha Puja.
+mha-puja	Mha Puja	म्ह-पूजा	Annual|Nepal|Kathmandu|Tihar|Yamapanchak	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Yamapanchak day 4 — Newar Mha Puja and Nepal Sambat New Year; same civil day as Goru Tihar / Govardhan.
+bhai-tika	Bhai Tika	भाई-टीका	Annual|Nepal|Tihar|Yamapanchak	lunar_month	8	tithi	2	सूर्योदयः	puurvaviddha	nija_only		0	Yamapanchak day 5 — Kartika Shukla Dwitiya; Bhai Tika (Nepali sibling festival; same tithi as Bhai Dooj).
 chhath-parva	Chhath Parva	छठ-पर्व	Annual|Nepal	lunar_month	8	tithi	6	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Shukla Shashthi — Chhath Parva (sunrise civil-day marking; evening rituals are separate).
 kushe-aunsi	Kushe Aunsi	कुशेऔंसी|बुवाको मुख हेर्ने	Annual|Nepal	lunar_month	5	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Amanta Shravana Amavasya — Kushe Aunsi (कुशेऔंसी / बुवाको मुख हेर्ने). Nepali civic “Bhadra Aunsi” is the purnimanta label; not amanta Bhadrapada (Mahalaya).
 mata-tirtha-aunsi	Mata Tirtha Aunsi	माता-तीर्थ-औंसी	Annual|Nepal	lunar_month	1	tithi	30	सूर्योदयः	puurvaviddha	nija_only		0	Amanta Chaitra Amavasya — Mata Tirtha Aunsi (Mother's Day). Nepali civic “Baisakh Aunsi” is the purnimanta label.
@@ -79,10 +82,8 @@ sithinakha	Sithinakha	सिथिनखा	Annual|Nepal|Kathmandu	lunar_month	3
 gathamuga	Gathamuga / Ghantakarna	गथम्मुगः	Annual|Nepal|Kathmandu	lunar_month	5	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Shravana Krishna Chaturdashi — Newar Gathamuga (Ghantakarna).
 gunla-arambha	Gunla Begins	गुंला-आरम्भ	Annual|Nepal|Kathmandu	lunar_month	5	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Shravana Shukla Pratipada — Gunla month begins (Newar Buddhist).
 maha-saptami	Maha Saptami	महा-सप्तमी	Annual|Navaratri	lunar_month	7	tithi	7	सूर्योदयः	puurvaviddha	nija_only		0	Same civil tithi as Fulpati (primary Dashain name); Navaratri / India naming.
-goru-tihar	Goru Tihar	गोरु-तिहार	Annual|Nepal|Tihar	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Same day as Govardhan Puja — cow/ox day in Nepal Tihar.
-mha-puja	Mha Puja	म्ह-पूजा	Annual|Nepal|Kathmandu|Tihar	lunar_month	8	tithi	1	सूर्योदयः	puurvaviddha	nija_only		0	Same day as Govardhan / Goru Tihar — Newar Mha Puja; Nepal Sambat New Year.
-dhanteras	Dhanteras	धनतेरस	Annual|Diwali	lunar_month	8	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Same tithi as Kaag Tihar — Dhanteras (India naming).
-naraka-chaturdashi	Naraka Chaturdashi	नरक-चतुर्दशी	Annual|Diwali	lunar_month	8	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Same tithi as Kukur Tihar — Naraka Chaturdashi / Choti Diwali.
+dhanteras	Dhanteras	धनतेरस	Annual|Diwali	lunar_month	8	tithi	28	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Trayodashi — Dhanteras (India naming); often same civil day as Kaag Tihar.
+naraka-chaturdashi	Naraka Chaturdashi	नरक-चतुर्दशी	Annual|Diwali	lunar_month	8	tithi	29	सूर्योदयः	puurvaviddha	nija_only		0	Kartika Krishna Chaturdashi — Naraka Chaturdashi / Choti Diwali; same tithi as Kukur Tihar.
 shree-panchami	Shree Panchami	श्री-पञ्चमी	Annual|Nepal|Saraswati	lunar_month	11	tithi	5	सूर्योदयः	puurvaviddha	nija_only		0	Same day as Basanta Panchami — alternate Sri / Shree Panchami name.
 saune-sombar	Saune Sombar	साउने-सोमबार	Annual|Nepal|Somvar	solar_sidereal_month	4	day	2	सूर्योदयः	puurvaviddha	nija_only		0	Mondays in solar Saun (Karka month) — main Shiva Somvar brata; also Bol Bam season. Not every Monday of the year.
 magh-sombar	Magh Sombar	माघे-सोमबार	Annual|Nepal|Somvar	solar_sidereal_month	10	day	2	सूर्योदयः	puurvaviddha	nija_only		0	Mondays in solar Magh (Makara month) — Magh Somvar brata only; not year-round Mondays.
