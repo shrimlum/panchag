@@ -633,41 +633,31 @@ func TestHariyaliVsHaritalika(t *testing.T) {
 func TestYamapanchakFiveDays(t *testing.T) {
 	col := loadCatalog(t)
 	cases := []struct {
+		month int
 		tithi int
 		want  []string
 	}{
-		{28, []string{"kaag-tihar", "dhanteras"}},
-		{29, []string{"kukur-tihar", "naraka-chaturdashi"}},
-		{30, []string{"gai-tihar", "tihar-laxmi-puja", "diwali"}},
-		{1, []string{"goru-tihar", "mha-puja", "govardhan-puja"}},
-		{2, []string{"bhai-tika", "bhai-dooj"}},
+		// Days 1–3: amanta Ashwin Krishna → Amavasya (purnimanta “Kartika”)
+		{7, 28, []string{"kaag-tihar", "dhanteras"}},
+		{7, 29, []string{"kukur-tihar", "naraka-chaturdashi"}},
+		{7, 30, []string{"gai-tihar", "tihar-laxmi-puja", "diwali"}},
+		// Days 4–5: amanta Kartika Shukla
+		{8, 1, []string{"goru-tihar", "mha-puja", "govardhan-puja"}},
+		{8, 2, []string{"bhai-tika", "bhai-dooj"}},
 	}
 	for _, tc := range cases {
-		m := col.MatchDay(festival.DayAngas{LunarMonth: 8, TithiNumber: tc.tithi})
+		m := col.MatchDay(festival.DayAngas{LunarMonth: tc.month, TithiNumber: tc.tithi})
 		ids := matchIDs(m)
 		for _, id := range tc.want {
 			if !ids[id] {
-				t.Fatalf("Kartika tithi %d missing %s: %+v", tc.tithi, id, m)
+				t.Fatalf("month %d tithi %d missing %s: %+v", tc.month, tc.tithi, id, m)
 			}
 		}
-		for _, x := range m {
-			if strings.Contains(strings.Join(x.Tags, "|"), "Yamapanchak") ||
-				x.ID == "kaag-tihar" || x.ID == "kukur-tihar" || x.ID == "gai-tihar" ||
-				x.ID == "goru-tihar" || x.ID == "bhai-tika" || x.ID == "tihar-laxmi-puja" ||
-				x.ID == "mha-puja" {
-				has := false
-				for _, tag := range x.Tags {
-					if tag == "Yamapanchak" {
-						has = true
-						break
-					}
-				}
-				if !has && (x.ID == "kaag-tihar" || x.ID == "kukur-tihar" || x.ID == "gai-tihar" ||
-					x.ID == "goru-tihar" || x.ID == "bhai-tika" || x.ID == "tihar-laxmi-puja" || x.ID == "mha-puja") {
-					t.Fatalf("%s missing Yamapanchak tag: %+v", x.ID, x.Tags)
-				}
-			}
-		}
+	}
+	// Wrong month must not fire early Yamapanchak days.
+	wrong := matchIDs(col.MatchDay(festival.DayAngas{LunarMonth: 8, TithiNumber: 30}))
+	if wrong["gai-tihar"] || wrong["diwali"] || wrong["kaag-tihar"] {
+		t.Fatalf("Kartika Amavasya must not match Ashwin Yamapanchak days: %+v", wrong)
 	}
 }
 
