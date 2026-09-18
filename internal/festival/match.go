@@ -296,6 +296,11 @@ func (c *Collection) matchAtKaala(r Rule, ctx DayContext, kaala string) (Match, 
 				return Match{}, false
 			}
 		}
+		// Prefer earlier kaalas in the chain on the previous day: Madhyahna Tritiya
+		// day1 must not also fire Udaya Tritiya day2 (Akshaya KTM 2026).
+		if priorDayHigherKaalaHadTarget(r.Timing, ctx, kaala) {
+			return Match{}, false
+		}
 	}
 	// Uttaraviddha: on vriddhi, only the last civil day observes (per sample kaala).
 	if !kshaya && isUttaraviddha(r.Timing.Priority) {
@@ -511,6 +516,21 @@ func prevHasTargetAnga(t Timing, prev DayAngas) bool {
 	return ok
 }
 
+// priorDayHigherKaalaHadTarget is true when a kaala preferred over currentKaala
+// (earlier in KaalaChain) already carried the target on the previous civil day.
+func priorDayHigherKaalaHadTarget(t Timing, ctx DayContext, currentKaala string) bool {
+	cur := normalizeKaala(currentKaala)
+	for _, k := range t.KaalaChain() {
+		if normalizeKaala(k) == cur {
+			return false
+		}
+		if prevHasTargetAnga(t, prevSampleForKaala(k, ctx)) {
+			return true
+		}
+	}
+	return false
+}
+
 func nextHasTargetAnga(t Timing, next DayAngas) bool {
 	if next.TithiNumber == 0 && next.NakshatraNumber == 0 && next.YogaNumber == 0 {
 		return false
@@ -651,6 +671,11 @@ func monthOK(t Timing, day DayAngas) bool {
 }
 
 func adhikaOK(t Timing, day DayAngas) bool {
+	// Solar sankranti festivals are independent of lunar adhika māsa.
+	if strings.EqualFold(t.AngaType, "sankranti") ||
+		strings.EqualFold(t.MonthType, "solar_sidereal_month") {
+		return true
+	}
 	switch strings.ToLower(strings.TrimSpace(t.AdhikaMaasaHandling)) {
 	case "nija_only":
 		return !day.Adhika

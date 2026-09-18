@@ -34,7 +34,7 @@ func TestDrikFestivalDates2026Swiss(t *testing.T) {
 
 	for _, p := range []pin{
 		{"maha-shivaratri", 2026, 2, 15},
-		{"akshaya-tritiya", 2026, 4, 20},
+		{"akshaya-tritiya", 2026, 4, 19},
 		{"ganesh-chaturthi", 2026, 9, 14},
 		{"vijayadashami", 2026, 10, 20},
 		{"diwali", 2026, 11, 8},
@@ -46,13 +46,13 @@ func TestDrikFestivalDates2026Swiss(t *testing.T) {
 			t.Errorf("KTM missing %s on %04d-%02d-%02d", p.id, p.y, p.m, p.d)
 		}
 	}
-	// Must not remain on prior Udaya-only civil days.
+	// Must not remain on prior Udaya-only civil days / wrong Madhyahna neighbors.
 	for _, p := range []pin{
 		{"maha-shivaratri", 2026, 2, 16},
 		{"diwali", 2026, 11, 9},
 		{"vijayadashami", 2026, 10, 21},
 		{"ganesh-chaturthi", 2026, 9, 15},
-		{"akshaya-tritiya", 2026, 4, 19},
+		{"akshaya-tritiya", 2026, 4, 20},
 	} {
 		if has(ktm, p) {
 			t.Errorf("KTM unexpected %s on %04d-%02d-%02d", p.id, p.y, p.m, p.d)

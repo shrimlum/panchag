@@ -52,13 +52,13 @@ export CGO_ENABLED=1 SE_EPHE_PATH=$PWD/third_party/swisseph/ephe
 go test -tags swiss ./internal/festival -run 'TestDrikFestival'
 ```
 
-Open mismatches (some Diwali/Mesha/Radha/Shivaratri ahead years; Holika Bhadra
-edges) are omitted from the pin file until criteria settle. Makara uses
-sunset→next-sunrise observation (Drik Observation Date). Akshaya Tritiya pins
-follow **Udaya Tritiya** (may differ from Drik calendar days where Tritiya
-begins after sunrise — e.g. KTM 2026 lists Apr 19 on Drik, engine Apr 20).
-**Krishna Janmashtami:** `krishna-janmashtami` = Smarta (Nishita Ashtami–Rohini /
-Jayanti); `krishna-janmashtami-vaishnava` = Vaishnava/ISKCON (Udaya Ashtami, never
-Saptami).
+Open mismatches (some Diwali/Shivaratri ahead years; Holika Bhadra edges;
+Ganesh when Chaturthi starts after midday; Vijaya Aparahna vs Udaya listing) are
+omitted from the pin file until criteria settle. Makara uses sunset→next-sunrise
+observation (Drik Observation Date). **Akshaya Tritiya** and **Radha Ashtami** use
+**Madhyahna** (+Aparahna/Udaya fallbacks as catalogued). Solar sankranti festivals
+ignore lunar adhika/`nija_only`. **Krishna Janmashtami:** `krishna-janmashtami` =
+Smarta (Nishita Ashtami–Rohini / Jayanti); `krishna-janmashtami-vaishnava` =
+Vaishnava/ISKCON (Udaya Ashtami, never Saptami).
 
 
