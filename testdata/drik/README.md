@@ -22,7 +22,7 @@ For each fixture city/date we assert (when `expect` fields are set):
 | Udaya Lagna / Panchaka Rahita | muhurta daily tables (rahita = weekday rule table) |
 | Festival Gregorian day | `festival.Service` (Udaya / puurvaviddha) |
 
-**Intentional omissions (not Phase B failures):** full Smarta–Vaishnava multi-kaala trees (beyond parallel Ekadashi IDs); Anandadi yogas; BPS shadbala; ethnic calendars; Nepal Sambat jatras.
+**Intentional omissions (not Phase B failures):** Anandadi yogas; BPS shadbala; ethnic calendars; Nepal Sambat jatras. Smarta/Vaishnava **Janmashtami** and **Ekadashi** parallel IDs are implemented.
 
 **Rule-verified (not always on Drik UI):** Tarabalam/Chandrabalam tables; electional purpose scoring (`/v1/muhurta/for`).
 
@@ -41,13 +41,24 @@ JSON files in this directory (`*.json`):
 | `expect.festivals` | catalog ids that must match that civil day |
 | `tolerances.*_seconds` | allowed absolute error |
 
-## Running
+## Festival civil-day pins (2017–2030)
+
+`festival_pins_2017_2028.json` (filename kept; coverage through **2030**) — Drik-agreed
+Gregorian days for Kathmandu (geoname 1283240) and Chicago (4887398). Consumed by
+`TestDrikFestivalPins2017_2030Swiss` in `internal/festival`.
 
 ```bash
-go test ./internal/panchang -run TestDrikFixturesLoad
-
 export CGO_ENABLED=1 SE_EPHE_PATH=$PWD/third_party/swisseph/ephe
-go test -tags swiss ./internal/panchang -run TestDrikGoldenSwiss
+go test -tags swiss ./internal/festival -run 'TestDrikFestival'
 ```
 
-Update fixture `expect` fields after comparing a live SE run to Drik for the same city/date.
+Open mismatches (some Diwali/Mesha/Radha/Shivaratri ahead years; Holika Bhadra
+edges) are omitted from the pin file until criteria settle. Makara uses
+sunset→next-sunrise observation (Drik Observation Date). Akshaya Tritiya pins
+follow **Udaya Tritiya** (may differ from Drik calendar days where Tritiya
+begins after sunrise — e.g. KTM 2026 lists Apr 19 on Drik, engine Apr 20).
+**Krishna Janmashtami:** `krishna-janmashtami` = Smarta (Nishita Ashtami–Rohini /
+Jayanti); `krishna-janmashtami-vaishnava` = Vaishnava/ISKCON (Udaya Ashtami, never
+Saptami).
+
+

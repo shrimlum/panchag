@@ -90,6 +90,18 @@ Auth: `Authorization: Bearer <m2m-token>` on all `/panchang.v1.*` procedures.
 | `RashifalService/Monthly` | Gregorian month aggregation |
 | `RashifalService/Yearly` | Gregorian year aggregation |
 
+Scheme `moon_sign_gochara_v2`. Each sign includes overall `score` / `tier`, `sectors`, short `summary_*` / `score_explain_*`, and a fixed **`topics[]`** life-area card list (always five):
+
+| Topic `id` | Houses (from janma) | Labels |
+|------------|---------------------|--------|
+| `health` | 1, 6, 8 | Health / स्वास्थ्य |
+| `finance` | 2, 11, 12 | Finance / वित्त |
+| `family` | 2, 4 | Family / परिवार |
+| `love` | 5, 7 | Love / प्रेम |
+| `career` | 9, 10 | Career / करियर |
+
+Each topic has `status` (`positive` \| `cautious` \| `neutral`), `drivers` (e.g. `jupiter_5`, `saturn_1`), and one-line `blurb_en` / `blurb_ne`. Status prefers cautious over positive when both apply. Not Drik-length narrative and not dated transit windows.
+
 ## Example (Connect JSON)
 
 ```bash

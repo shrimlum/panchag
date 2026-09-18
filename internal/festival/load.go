@@ -9,15 +9,44 @@ import (
 
 // Timing mirrors adyatithi HinduCalendarEventTiming.
 type Timing struct {
-	MonthType           string `toml:"month_type" json:"month_type"`
-	MonthNumber         int    `toml:"month_number" json:"month_number"` // 0 = any
-	AngaType            string `toml:"anga_type" json:"anga_type"`       // tithi | nakshatra | yoga | day
-	AngaNumber          int    `toml:"anga_number" json:"anga_number"`
-	Kaala               string `toml:"kaala" json:"kaala,omitempty"`
-	Priority            string `toml:"priority" json:"priority,omitempty"`
-	AdhikaMaasaHandling string `toml:"adhika_maasa_handling" json:"adhika_maasa_handling,omitempty"`
-	AnchorFestivalID    string `toml:"anchor_festival_id" json:"anchor_festival_id,omitempty"`
-	Offset              int    `toml:"offset" json:"offset,omitempty"`
+	MonthType           string   `toml:"month_type" json:"month_type"`
+	MonthNumber         int      `toml:"month_number" json:"month_number"` // 0 = any
+	AngaType            string   `toml:"anga_type" json:"anga_type"`       // tithi | nakshatra | yoga | day
+	AngaNumber          int      `toml:"anga_number" json:"anga_number"`
+	Kaala               string   `toml:"kaala" json:"kaala,omitempty"`
+	KaalaFallbacks      []string `toml:"kaala_fallbacks" json:"kaala_fallbacks,omitempty"` // ordered after Kaala
+	Priority            string   `toml:"priority" json:"priority,omitempty"`
+	AdhikaMaasaHandling string   `toml:"adhika_maasa_handling" json:"adhika_maasa_handling,omitempty"`
+	AnchorFestivalID    string   `toml:"anchor_festival_id" json:"anchor_festival_id,omitempty"`
+	Offset              int      `toml:"offset" json:"offset,omitempty"`
+}
+
+// KaalaChain returns primary kaala then fallbacks (empty primary → sunrise).
+func (t Timing) KaalaChain() []string {
+	primary := strings.TrimSpace(t.Kaala)
+	out := make([]string, 0, 1+len(t.KaalaFallbacks))
+	if primary != "" {
+		out = append(out, primary)
+	} else {
+		out = append(out, "सूर्योदयः")
+	}
+	for _, fb := range t.KaalaFallbacks {
+		fb = strings.TrimSpace(fb)
+		if fb == "" {
+			continue
+		}
+		dup := false
+		for _, e := range out {
+			if e == fb {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			out = append(out, fb)
+		}
+	}
+	return out
 }
 
 // Rule is one festival definition (adyatithi TOML shape).

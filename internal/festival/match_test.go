@@ -59,6 +59,261 @@ func TestMatchAllCatalogTithis(t *testing.T) {
 	}
 }
 
+func TestSharadNavaratriCookbookKaalas(t *testing.T) {
+	col := loadCatalog(t)
+	want := map[string]struct {
+		month, anga int
+		kaala       string
+		fb          string
+	}{
+		"ghatasthapana":              {7, 1, "सूर्योदयः", ""},
+		"sharad-navaratri-pratipada": {7, 1, "सूर्योदयः", ""},
+		"maha-ashtami":               {7, 8, "मध्याह्नः", "सूर्योदयः"},
+		"maha-navami":                {7, 9, "मध्याह्नः", "सूर्योदयः"},
+		"vijayadashami":              {7, 10, "अपराह्णः", ""},
+	}
+	for id, w := range want {
+		r, ok := col.Get(id)
+		if !ok {
+			t.Fatalf("missing %s", id)
+		}
+		if r.Timing.MonthNumber != w.month || r.Timing.AngaNumber != w.anga {
+			t.Errorf("%s month/anga=%d/%d want %d/%d", id, r.Timing.MonthNumber, r.Timing.AngaNumber, w.month, w.anga)
+		}
+		if r.Timing.Kaala != w.kaala {
+			t.Errorf("%s kaala=%q want %q", id, r.Timing.Kaala, w.kaala)
+		}
+		if w.fb != "" {
+			if len(r.Timing.KaalaFallbacks) == 0 || r.Timing.KaalaFallbacks[0] != w.fb {
+				t.Errorf("%s fallbacks=%v want %q", id, r.Timing.KaalaFallbacks, w.fb)
+			}
+		}
+	}
+}
+
+func TestKrishnaJanmashtamiSmartaNishitaRohini(t *testing.T) {
+	col := loadCatalog(t)
+	r, ok := col.Get("krishna-janmashtami")
+	if !ok {
+		t.Fatal("missing krishna-janmashtami")
+	}
+	if r.Timing.Kaala != "निशीथः" {
+		t.Fatalf("kaala=%q want निशीथः (Smarta Nishita)", r.Timing.Kaala)
+	}
+	if !strings.EqualFold(r.Timing.Priority, "janmashtami_smarta") {
+		t.Fatalf("priority=%q want janmashtami_smarta", r.Timing.Priority)
+	}
+	// CHI-style: Saptami sunrise, Ashtami+Rohini at Nishita → Smarta; not Vaishnava.
+	night := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 22, LunarMonth: 5},
+		Nishita:     festival.DayAngas{TithiNumber: 23, NakshatraNumber: 4, LunarMonth: 5},
+		PrevNishita: festival.DayAngas{TithiNumber: 22, NakshatraNumber: 3, LunarMonth: 5},
+		NextNishita: festival.DayAngas{TithiNumber: 24, NakshatraNumber: 5, LunarMonth: 5},
+	}
+	ids := matchIDs(col.MatchDayContext(night))
+	if !ids["krishna-janmashtami"] {
+		t.Fatalf("Smarta should observe Ashtami+Rohini Nishita on Saptami civil day; got %v", ids)
+	}
+	if ids["krishna-janmashtami-vaishnava"] {
+		t.Fatalf("Vaishnava must reject Saptami sunrise; got %v", ids)
+	}
+}
+
+func TestKrishnaJanmashtamiVaishnavaRejectsSaptami(t *testing.T) {
+	col := loadCatalog(t)
+	r, ok := col.Get("krishna-janmashtami-vaishnava")
+	if !ok {
+		t.Fatal("missing krishna-janmashtami-vaishnava")
+	}
+	if r.Timing.Kaala != "सूर्योदयः" {
+		t.Fatalf("kaala=%q want सूर्योदयः", r.Timing.Kaala)
+	}
+	if !strings.EqualFold(r.Timing.Priority, "janmashtami_vaishnava") {
+		t.Fatalf("priority=%q want janmashtami_vaishnava", r.Timing.Priority)
+	}
+	// Next day: Ashtami sunrise → Vaishnava; Nishita Navami (Ashtami already taken) → no Smarta.
+	day := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 23, LunarMonth: 5},
+		Nishita:     festival.DayAngas{TithiNumber: 24, NakshatraNumber: 5, LunarMonth: 5},
+		PrevNishita: festival.DayAngas{TithiNumber: 23, NakshatraNumber: 4, LunarMonth: 5},
+		NextNishita: festival.DayAngas{TithiNumber: 25, NakshatraNumber: 6, LunarMonth: 5},
+	}
+	ids := matchIDs(col.MatchDayContext(day))
+	if !ids["krishna-janmashtami-vaishnava"] {
+		t.Fatalf("Vaishnava Ashtami sunrise; got %v", ids)
+	}
+	if ids["krishna-janmashtami"] {
+		t.Fatalf("Smarta should stay on prior Rohini Nishita night; got %v", ids)
+	}
+}
+
+func TestKrishnaJanmashtamiSmartaPrefersRohiniAmongAshtamiNights(t *testing.T) {
+	col := loadCatalog(t)
+	// Two Ashtami Nishita nights: night1 without Rohini → defer; night2 with Rohini → take.
+	night1 := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 22, LunarMonth: 5},
+		Nishita:     festival.DayAngas{TithiNumber: 23, NakshatraNumber: 3, LunarMonth: 5},
+		PrevNishita: festival.DayAngas{TithiNumber: 22, NakshatraNumber: 2, LunarMonth: 5},
+		NextNishita: festival.DayAngas{TithiNumber: 23, NakshatraNumber: 4, LunarMonth: 5},
+	}
+	night2 := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 23, LunarMonth: 5},
+		Nishita:     festival.DayAngas{TithiNumber: 23, NakshatraNumber: 4, LunarMonth: 5},
+		PrevNishita: festival.DayAngas{TithiNumber: 23, NakshatraNumber: 3, LunarMonth: 5},
+		NextNishita: festival.DayAngas{TithiNumber: 24, NakshatraNumber: 5, LunarMonth: 5},
+	}
+	if matchIDs(col.MatchDayContext(night1))["krishna-janmashtami"] {
+		t.Fatal("first Ashtami Nishita without Rohini should defer")
+	}
+	if !matchIDs(col.MatchDayContext(night2))["krishna-janmashtami"] {
+		t.Fatal("Ashtami+Rohini Nishita should observe Smarta")
+	}
+}
+
+func TestKrishnaJanmashtamiVaishnavaUttaraOnVriddhi(t *testing.T) {
+	col := loadCatalog(t)
+	day1 := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 23, LunarMonth: 5},
+		NextSunrise: festival.DayAngas{TithiNumber: 23, LunarMonth: 5},
+	}
+	day2 := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 23, LunarMonth: 5},
+		PrevSunrise: festival.DayAngas{TithiNumber: 23, LunarMonth: 5},
+		NextSunrise: festival.DayAngas{TithiNumber: 24, LunarMonth: 5},
+	}
+	if matchIDs(col.MatchDayContext(day1))["krishna-janmashtami-vaishnava"] {
+		t.Fatal("first of two Ashtami sunrises should defer (uttara)")
+	}
+	if !matchIDs(col.MatchDayContext(day2))["krishna-janmashtami-vaishnava"] {
+		t.Fatal("last Ashtami sunrise should observe Vaishnava")
+	}
+}
+
+func TestKrishnaJanmashtamiSmartaPuurvaBareAshtami(t *testing.T) {
+	col := loadCatalog(t)
+	night1 := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 22, LunarMonth: 5},
+		Nishita:     festival.DayAngas{TithiNumber: 23, NakshatraNumber: 3, LunarMonth: 5},
+		PrevNishita: festival.DayAngas{TithiNumber: 22, NakshatraNumber: 2, LunarMonth: 5},
+		NextNishita: festival.DayAngas{TithiNumber: 23, NakshatraNumber: 3, LunarMonth: 5},
+	}
+	night2 := festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 23, LunarMonth: 5},
+		Nishita:     festival.DayAngas{TithiNumber: 23, NakshatraNumber: 3, LunarMonth: 5},
+		PrevNishita: festival.DayAngas{TithiNumber: 23, NakshatraNumber: 3, LunarMonth: 5},
+		NextNishita: festival.DayAngas{TithiNumber: 24, NakshatraNumber: 5, LunarMonth: 5},
+	}
+	if !matchIDs(col.MatchDayContext(night1))["krishna-janmashtami"] {
+		t.Fatal("first bare Ashtami Nishita should observe")
+	}
+	if matchIDs(col.MatchDayContext(night2))["krishna-janmashtami"] {
+		t.Fatal("second bare Ashtami Nishita should defer")
+	}
+}
+
+func TestMahaShivaratriNishitaChaturdashiUttaraviddha(t *testing.T) {
+	col := loadCatalog(t)
+	r, ok := col.Get("maha-shivaratri")
+	if !ok {
+		t.Fatal("missing maha-shivaratri")
+	}
+	if r.Timing.Kaala != "निशीथः" {
+		t.Fatalf("kaala=%q want निशीथः", r.Timing.Kaala)
+	}
+	if r.Timing.AngaNumber != 29 || r.Timing.MonthNumber != 11 {
+		t.Fatalf("want Magha Krishna Chaturdashi (11/29); month=%d anga=%d", r.Timing.MonthNumber, r.Timing.AngaNumber)
+	}
+	if !strings.EqualFold(r.Timing.Priority, "uttaraviddha") {
+		t.Fatalf("priority=%q want uttaraviddha (last Nishita night when Chaturdashi spans two)", r.Timing.Priority)
+	}
+	// CHI 2028-style: Chaturdashi at Nishita on night1 and night2 → only night2.
+	chatur := festival.DayAngas{TithiNumber: 29, LunarMonth: 11}
+	trayo := festival.DayAngas{TithiNumber: 28, LunarMonth: 11}
+	amavas := festival.DayAngas{TithiNumber: 30, LunarMonth: 11}
+	night1 := col.MatchDayContext(festival.DayContext{
+		Sunrise: trayo, Nishita: chatur, PrevNishita: trayo, NextNishita: chatur,
+	})
+	for _, x := range night1 {
+		if x.ID == "maha-shivaratri" {
+			t.Fatalf("first Nishita night must defer when next Nishita also has Chaturdashi; got %+v", night1)
+		}
+	}
+	night2 := col.MatchDayContext(festival.DayContext{
+		Sunrise: chatur, Nishita: chatur, PrevNishita: chatur, NextNishita: amavas,
+	})
+	found := false
+	for _, x := range night2 {
+		if x.ID == "maha-shivaratri" {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("last Nishita night with Chaturdashi should observe; got %+v", night2)
+	}
+}
+
+func TestAkshayaTritiyaUsesSunriseKaala(t *testing.T) {
+	col := loadCatalog(t)
+	r, ok := col.Get("akshaya-tritiya")
+	if !ok {
+		t.Fatal("missing akshaya-tritiya")
+	}
+	if r.Timing.Kaala != "सूर्योदयः" {
+		t.Fatalf("akshaya kaala=%q want सूर्योदयः (Vaishakha Shukla Tritiya at sunrise)", r.Timing.Kaala)
+	}
+	if r.Timing.MonthNumber != 2 || r.Timing.AngaNumber != 3 {
+		t.Fatalf("want Vaishakha(2) Shukla Tritiya(3); month=%d anga=%d", r.Timing.MonthNumber, r.Timing.AngaNumber)
+	}
+	m := col.MatchDay(festival.DayAngas{TithiNumber: 3, LunarMonth: 2})
+	found := false
+	for _, x := range m {
+		if x.ID == "akshaya-tritiya" {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("sunrise Tritiya should match akshaya; got %+v", m)
+	}
+	// Dwitiya at sunrise must not match (Tritiya starts after sunrise that day).
+	m = col.MatchDay(festival.DayAngas{TithiNumber: 2, LunarMonth: 2})
+	for _, x := range m {
+		if x.ID == "akshaya-tritiya" {
+			t.Fatalf("Dwitiya sunrise must not match akshaya")
+		}
+	}
+}
+
+// Tritiya starts after sunrise on day 1 but is present at sunrise on day 2 → day 2
+// (Udaya rule; not Madhyahna / sunset / midnight).
+func TestAkshayaTritiyaSelectsNextSunriseWhenTritiyaStartsAfterSunrise(t *testing.T) {
+	col := loadCatalog(t)
+	day1 := festival.DayAngas{TithiNumber: 2, LunarMonth: 2} // Dwitiya at sunrise
+	day2 := festival.DayAngas{TithiNumber: 3, LunarMonth: 2} // Tritiya at sunrise
+	m1 := col.MatchDayContext(festival.DayContext{
+		Sunrise: day1, NextSunrise: day2, PrevSunrise: festival.DayAngas{TithiNumber: 1, LunarMonth: 2},
+	})
+	for _, x := range m1 {
+		if x.ID == "akshaya-tritiya" {
+			t.Fatalf("day1 (Tritiya not at sunrise) must not observe; got %+v", m1)
+		}
+	}
+	m2 := col.MatchDayContext(festival.DayContext{
+		Sunrise: day2, PrevSunrise: day1, NextSunrise: festival.DayAngas{TithiNumber: 4, LunarMonth: 2},
+	})
+	found := false
+	for _, x := range m2 {
+		if x.ID == "akshaya-tritiya" {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("day2 sunrise Tritiya should observe; got %+v", m2)
+	}
+}
+
 func TestAnnualCatalogRowsMatch(t *testing.T) {
 	col := loadCatalog(t)
 	if len(col.Rules) < 50 {
@@ -434,6 +689,233 @@ func TestMatchNishitaKaala(t *testing.T) {
 	}
 }
 
+func TestMatchPradoshMadhyahnaAparahnaKaala(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"diwali-pradosh\tDiwali\t\t\tlunar_month\t0\ttithi\t30\tप्रदोषः\tpuurvaviddha\tnija_only\t\t0\t",
+		"ganesh-madhyahna\tGanesh\t\t\tlunar_month\t0\ttithi\t4\tमध्याह्नः\tpuurvaviddha\tnija_only\t\t0\t",
+		"dashami-aparahna\tVijaya\t\t\tlunar_month\t0\ttithi\t10\tअपराह्णः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Sunrise Chaturdashi, Pradosh Amavasya → Diwali on this civil day.
+	m := col.MatchDayContext(festival.DayContext{
+		Sunrise:   festival.DayAngas{TithiNumber: 29, LunarMonth: 7},
+		Pradosh:   festival.DayAngas{TithiNumber: 30, LunarMonth: 7},
+		Madhyahna: festival.DayAngas{TithiNumber: 29, LunarMonth: 7},
+		Aparahna:  festival.DayAngas{TithiNumber: 29, LunarMonth: 7},
+	})
+	if len(m) != 1 || m[0].ID != "diwali-pradosh" {
+		t.Fatalf("pradosh %+v", m)
+	}
+	// Sunrise Tritiya, Madhyahna Chaturthi → Ganesh.
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:   festival.DayAngas{TithiNumber: 3, LunarMonth: 6},
+		Pradosh:   festival.DayAngas{TithiNumber: 4, LunarMonth: 6},
+		Madhyahna: festival.DayAngas{TithiNumber: 4, LunarMonth: 6},
+		Aparahna:  festival.DayAngas{TithiNumber: 4, LunarMonth: 6},
+	})
+	ids := map[string]bool{}
+	for _, x := range m {
+		ids[x.ID] = true
+	}
+	if !ids["ganesh-madhyahna"] {
+		t.Fatalf("madhyahna %+v", m)
+	}
+	// Sunrise Navami, Aparahna Dashami → Vijaya.
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:   festival.DayAngas{TithiNumber: 9, LunarMonth: 7},
+		Pradosh:   festival.DayAngas{TithiNumber: 10, LunarMonth: 7},
+		Madhyahna: festival.DayAngas{TithiNumber: 9, LunarMonth: 7},
+		Aparahna:  festival.DayAngas{TithiNumber: 10, LunarMonth: 7},
+	})
+	ids = map[string]bool{}
+	for _, x := range m {
+		ids[x.ID] = true
+	}
+	if !ids["dashami-aparahna"] {
+		t.Fatalf("aparahna %+v", m)
+	}
+	// Aparahna Dashami on two civil days → only the first (puurvaviddha).
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:      festival.DayAngas{TithiNumber: 10, LunarMonth: 7},
+		Aparahna:     festival.DayAngas{TithiNumber: 10, LunarMonth: 7},
+		PrevAparahna: festival.DayAngas{TithiNumber: 10, LunarMonth: 7},
+	})
+	for _, x := range m {
+		if x.ID == "dashami-aparahna" {
+			t.Fatalf("expected aparahna vriddhi skip, got %+v", m)
+		}
+	}
+}
+
+func TestMatchUttaraviddhaPradosh(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"diwali\tDiwali\t\t\tlunar_month\t7\ttithi\t30\tप्रदोषः\tuttaraviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// First of two Pradosh Amavasya evenings → skipped (uttaraviddha).
+	m := col.MatchDayContext(festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 29, LunarMonth: 7},
+		Pradosh:     festival.DayAngas{TithiNumber: 30, LunarMonth: 7},
+		NextPradosh: festival.DayAngas{TithiNumber: 30, LunarMonth: 7},
+	})
+	if len(m) != 0 {
+		t.Fatalf("expected skip first vriddhi day %+v", m)
+	}
+	// Second evening → observes.
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 30, LunarMonth: 7},
+		Pradosh:     festival.DayAngas{TithiNumber: 30, LunarMonth: 7},
+		NextPradosh: festival.DayAngas{TithiNumber: 1, LunarMonth: 8},
+	})
+	if len(m) != 1 || m[0].ID != "diwali" {
+		t.Fatalf("expected diwali on last pradosh day %+v", m)
+	}
+}
+
+func TestMatchKshayaUsesNextLunarMonth(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"ghatasthapana\tGhatasthapana\t\t\tlunar_month\t7\ttithi\t1\tसूर्योदयः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Sunrise Amavasya still prior month; Pratipada kshaya → next sunrise Ashwin.
+	m := col.MatchDayContext(festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 30, LunarMonth: 6},
+		NextSunrise: festival.DayAngas{TithiNumber: 2, LunarMonth: 7},
+	})
+	if len(m) != 1 || m[0].ID != "ghatasthapana" {
+		t.Fatalf("expected ghatasthapana on kshaya day %+v", m)
+	}
+}
+
+// Short daytime tithi: target prevails at sunrise but ends before Madhyahna/Aparahna.
+// Drik still assigns Basanta/Ganesh/Vijaya to that civil day (KTM 2023 Basanta, KTM 2022 Vijaya).
+func TestMatchKaalaFallbacksTryOrder(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tkaala_fallbacks\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"holika\tHolika\t\t\tlunar_month\t12\ttithi\t15\tप्रदोषः\tनिशीथः\tpuurvaviddha\tnija_only\t\t0\t",
+		"diwali\tDiwali\t\t\tlunar_month\t7\ttithi\t30\tप्रदोषः\tनिशीथः\tuttaraviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Pradosh misses Purnima; Nishita has it → Holika via fallback.
+	m := col.MatchDayContext(festival.DayContext{
+		Sunrise: festival.DayAngas{TithiNumber: 14, LunarMonth: 12},
+		Pradosh: festival.DayAngas{TithiNumber: 14, LunarMonth: 12},
+		Nishita: festival.DayAngas{TithiNumber: 15, LunarMonth: 12},
+	})
+	if len(m) != 1 || m[0].ID != "holika" {
+		t.Fatalf("holika nishita fallback %+v", m)
+	}
+	// Pradosh misses Amavasya; Nishita has it → Diwali via Nishita fallback (uttaraviddha).
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:     festival.DayAngas{TithiNumber: 29, LunarMonth: 7},
+		Pradosh:     festival.DayAngas{TithiNumber: 29, LunarMonth: 7},
+		Nishita:     festival.DayAngas{TithiNumber: 30, LunarMonth: 7},
+		NextPradosh: festival.DayAngas{TithiNumber: 1, LunarMonth: 8},
+		NextNishita: festival.DayAngas{TithiNumber: 1, LunarMonth: 8},
+	})
+	if len(m) != 1 || m[0].ID != "diwali" {
+		t.Fatalf("diwali nishita fallback %+v", m)
+	}
+}
+
+func TestMatchDaytimeKaalaFallsBackToSunriseWhenTithiEndsEarly(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"basanta\tBasanta\t\t\tlunar_month\t11\ttithi\t5\tमध्याह्नः\tpuurvaviddha\tnija_only\t\t0\t",
+		"vijaya\tVijaya\t\t\tlunar_month\t7\ttithi\t10\tअपराह्णः\tpuurvaviddha\tnija_only\t\t0\t",
+		"ganesh\tGanesh\t\t\tlunar_month\t6\ttithi\t4\tमध्याह्नः\tpuurvaviddha\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Sunrise Panchami, Madhyahna already Shashthi.
+	m := col.MatchDayContext(festival.DayContext{
+		Sunrise:   festival.DayAngas{TithiNumber: 5, LunarMonth: 11},
+		Madhyahna: festival.DayAngas{TithiNumber: 6, LunarMonth: 11},
+	})
+	if len(m) != 1 || m[0].ID != "basanta" {
+		t.Fatalf("basanta short tithi %+v", m)
+	}
+	// Sunrise Dashami, Aparahna already Ekadashi.
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:  festival.DayAngas{TithiNumber: 10, LunarMonth: 7},
+		Aparahna: festival.DayAngas{TithiNumber: 11, LunarMonth: 7},
+	})
+	if len(m) != 1 || m[0].ID != "vijaya" {
+		t.Fatalf("vijaya short tithi %+v", m)
+	}
+	// Sunrise Chaturthi, Madhyahna Panchami — still no ganesh (target never at Madhyahna nor sunrise-only fallback for wrong sunrise).
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:   festival.DayAngas{TithiNumber: 4, LunarMonth: 6},
+		Madhyahna: festival.DayAngas{TithiNumber: 5, LunarMonth: 6},
+	})
+	if len(m) != 1 || m[0].ID != "ganesh" {
+		t.Fatalf("ganesh short tithi %+v", m)
+	}
+	// Must not fire when sunrise also lacks the target.
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:   festival.DayAngas{TithiNumber: 3, LunarMonth: 6},
+		Madhyahna: festival.DayAngas{TithiNumber: 5, LunarMonth: 6},
+	})
+	for _, x := range m {
+		if x.ID == "ganesh" {
+			t.Fatalf("ganesh must not match without sunrise/madhyahna Chaturthi %+v", m)
+		}
+	}
+	// Vriddhi: second morning still has target at sunrise but Madhyahna moved on — skip.
+	m = col.MatchDayContext(festival.DayContext{
+		Sunrise:       festival.DayAngas{TithiNumber: 5, LunarMonth: 11},
+		Madhyahna:     festival.DayAngas{TithiNumber: 6, LunarMonth: 11},
+		PrevMadhyahna: festival.DayAngas{TithiNumber: 5, LunarMonth: 11},
+	})
+	for _, x := range m {
+		if x.ID == "basanta" {
+			t.Fatalf("basanta must not fire on second vriddhi morning %+v", m)
+		}
+	}
+}
+
 func TestMatchSankrantiAnga(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "festivals.tsv")
@@ -566,8 +1048,8 @@ func TestAdhikaNijaOnly(t *testing.T) {
 func TestPuurvaviddhaVriddhiFirstDayOnly(t *testing.T) {
 	col := festival.NewCollection()
 	if err := col.Add(festival.Rule{
-		ID: "ashtami-fest",
-		Names: map[string][]string{"en": {"Ashtami"}},
+		ID:     "ashtami-fest",
+		Names:  map[string][]string{"en": {"Ashtami"}},
 		Timing: festival.Timing{AngaType: "tithi", AngaNumber: 23, Priority: "puurvaviddha", Kaala: "सूर्योदयः"},
 	}); err != nil {
 		t.Fatal(err)
@@ -630,6 +1112,46 @@ func TestHariyaliVsHaritalika(t *testing.T) {
 	}
 }
 
+func TestYamapanchakCookbookKaalas(t *testing.T) {
+	col := loadCatalog(t)
+	want := map[string]struct {
+		kaala string
+		fb    string // first fallback, optional
+	}{
+		// Day 1 evening: Trayodashi at Pradosh (Yama Deepam / Dhanteras evening)
+		"dhanteras":   {kaala: "प्रदोषः", fb: "सूर्योदयः"},
+		"yama-deepam": {kaala: "प्रदोषः", fb: "सूर्योदयः"},
+		"kaag-tihar":  {kaala: "सूर्योदयः"}, // Nepal day-1 crow worship (daytime calendar)
+		// Day 2: Chaturdashi civil day; pre-sunrise snana is muhurta on that day
+		"naraka-chaturdashi": {kaala: "सूर्योदयः"},
+		"kukur-tihar":        {kaala: "सूर्योदयः"},
+		// Day 3: Amavasya at Pradosh
+		"diwali":           {kaala: "प्रदोषः", fb: "निशीथः"},
+		"gai-tihar":        {kaala: "प्रदोषः", fb: "निशीथः"},
+		"tihar-laxmi-puja": {kaala: "प्रदोषः", fb: "निशीथः"},
+		// Days 4–5: daytime Pratipada / Dwitiya
+		"govardhan-puja": {kaala: "मध्याह्नः", fb: "सूर्योदयः"},
+		"goru-tihar":     {kaala: "मध्याह्नः", fb: "सूर्योदयः"},
+		"mha-puja":       {kaala: "मध्याह्नः", fb: "सूर्योदयः"},
+		"bhai-dooj":      {kaala: "मध्याह्नः", fb: "सूर्योदयः"},
+		"bhai-tika":      {kaala: "मध्याह्नः", fb: "सूर्योदयः"},
+	}
+	for id, w := range want {
+		r, ok := col.Get(id)
+		if !ok {
+			t.Fatalf("missing %s", id)
+		}
+		if r.Timing.Kaala != w.kaala {
+			t.Errorf("%s kaala=%q want %q", id, r.Timing.Kaala, w.kaala)
+		}
+		if w.fb != "" {
+			if len(r.Timing.KaalaFallbacks) == 0 || r.Timing.KaalaFallbacks[0] != w.fb {
+				t.Errorf("%s fallbacks=%v want first %q", id, r.Timing.KaalaFallbacks, w.fb)
+			}
+		}
+	}
+}
+
 func TestYamapanchakFiveDays(t *testing.T) {
 	col := loadCatalog(t)
 	cases := []struct {
@@ -638,7 +1160,7 @@ func TestYamapanchakFiveDays(t *testing.T) {
 		want  []string
 	}{
 		// Days 1–3: amanta Ashwin Krishna → Amavasya (purnimanta “Kartika”)
-		{7, 28, []string{"kaag-tihar", "dhanteras"}},
+		{7, 28, []string{"kaag-tihar", "dhanteras", "yama-deepam"}},
 		{7, 29, []string{"kukur-tihar", "naraka-chaturdashi"}},
 		{7, 30, []string{"gai-tihar", "tihar-laxmi-puja", "diwali"}},
 		// Days 4–5: amanta Kartika Shukla

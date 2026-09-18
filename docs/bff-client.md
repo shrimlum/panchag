@@ -57,4 +57,14 @@ Use `@connectrpc/connect` + `@bufbuild/protobuf` generated from the same protos 
 4. Send `Authorization: Bearer` with a client id listed in `API_ALLOWED_CLIENTS` (e.g. `panchang-bff`).
 5. Remove any leftover `/v1/...` REST callers.
 
+## Rashifal `topics[]` (BFF UI)
+
+After regenerating from `rashifal.proto`, each `SignEntry` includes five life-area cards (`health`, `finance`, `family`, `love`, `career`).
+
+1. Regenerate the Connect client from this repo’s protos (same commit as the API deploy).
+2. **Monthly / yearly:** render section list or cards per topic — color by `status`, copy from `blurb_en` / `blurb_ne`, optional details row for `drivers`.
+3. **Daily / weekly:** compact chips or hide `neutral` — product choice; API always sends all five.
+4. Do not invent long Drik-style paragraphs when drivers are empty; keep one-liners or expand only when `status != neutral`.
+5. Deploy API (with `topics`) before BFF, or feature-flag until the field is present.
+
 Smoke/scripts in this repo use Connect **JSON** for convenience; production BFF should use **protobuf**.

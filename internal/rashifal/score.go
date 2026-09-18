@@ -39,6 +39,7 @@ type SignEntry struct {
 	Tier            Tier           `json:"tier"`
 	Factors         []string       `json:"factors"`
 	Sectors         Sectors        `json:"sectors"`
+	Topics          []Topic        `json:"topics"`
 	SummaryEN       string         `json:"summary_en,omitempty"`
 	SummaryNE       string         `json:"summary_ne,omitempty"`
 	ScoreExplainEN  string         `json:"score_explain_en,omitempty"`
@@ -116,6 +117,7 @@ func ScoreSign(janma int, p PlanetRashis) (SignEntry, error) {
 
 	tier := tierFromScore(score)
 	sectors := ClassifySectors(houses, cb.Auspicious)
+	topics := BuildTopics(sectors)
 	sumEN, sumNE := BuildSummary(sectors)
 	exEN, exNE := ExplainScore(score, tier, factors)
 
@@ -129,6 +131,7 @@ func ScoreSign(janma int, p PlanetRashis) (SignEntry, error) {
 		Tier:           tier,
 		Factors:        factors,
 		Sectors:        sectors,
+		Topics:         topics,
 		SummaryEN:      sumEN,
 		SummaryNE:      sumNE,
 		ScoreExplainEN: exEN,
@@ -213,6 +216,7 @@ func aggregateSigns(daily [][]SignEntry, minFactorDays int) []SignEntry {
 		sort.Strings(factors)
 		tier := tierFromScore(mean)
 		sectors := AggregateSectors(a.sectors, minFactorDays)
+		topics := BuildTopics(sectors)
 		sumEN, sumNE := BuildSummary(sectors)
 		exEN, exNE := ExplainScore(mean, tier, factors)
 		out = append(out, SignEntry{
@@ -225,6 +229,7 @@ func aggregateSigns(daily [][]SignEntry, minFactorDays int) []SignEntry {
 			Tier:           tier,
 			Factors:        factors,
 			Sectors:        sectors,
+			Topics:         topics,
 			SummaryEN:      sumEN,
 			SummaryNE:      sumNE,
 			ScoreExplainEN: exEN,

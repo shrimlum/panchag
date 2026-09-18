@@ -42,15 +42,26 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Previous Arunodaya enables Vaishnava Viddha/kshaya. Do not set PrevSunrise
-	// here: single-day MatchDay stays pure Udaya for vriddhi (vriddhi via MatchCalendar/Month).
+	// Previous-day kaala samples enable puurvaviddha vriddhi for Nishita/Pradosh/
+	// Madhyahna/Aparahna. Do not set PrevSunrise here: single-day Udaya stays
+	// pure sunrise for vriddhi (vriddhi via MatchCalendar/Month).
 	prevCtx, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, -1), req.Ayanamsa)
 	if err == nil {
 		dayCtx.PrevArunodaya = prevCtx.Arunodaya
+		dayCtx.PrevNishita = prevCtx.Nishita
+		dayCtx.PrevNishitaStart = prevCtx.NishitaStart
+		dayCtx.PrevPradosh = prevCtx.Pradosh
+		dayCtx.PrevMadhyahna = prevCtx.Madhyahna
+		dayCtx.PrevAparahna = prevCtx.Aparahna
 	}
-	// Next sunrise enables puurvaviddha kshaya tithi observance (e.g. Magha Purnima).
+	// Next-day samples enable kshaya (sunrise) and uttaraviddha (Pradosh Diwali).
 	if nextCtx, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, 1), req.Ayanamsa); err == nil {
 		dayCtx.NextSunrise = nextCtx.Sunrise
+		dayCtx.NextNishita = nextCtx.Nishita
+		dayCtx.NextNishitaStart = nextCtx.NishitaStart
+		dayCtx.NextPradosh = nextCtx.Pradosh
+		dayCtx.NextMadhyahna = nextCtx.Madhyahna
+		dayCtx.NextAparahna = nextCtx.Aparahna
 	}
 	festivals := s.Rules.MatchDayContext(dayCtx)
 	seen := map[string]bool{}
@@ -196,31 +207,68 @@ func (s *Service) contextFromDaily(ctx context.Context, loc domain.Location, aya
 		sunrise.SankrantiInto = daily.SolarMonth.Sankranti.IntoSign
 	}
 
+	stamp := func(na DayAngas) DayAngas {
+		na.LunarMonth = sunrise.LunarMonth
+		na.SolarMonth = sunrise.SolarMonth
+		na.WeekdayIndex = sunrise.WeekdayIndex
+		na.SankrantiInto = sunrise.SankrantiInto
+		na.Adhika = sunrise.Adhika
+		return na
+	}
+
 	nishitaAngas := sunrise
+	nishitaStartAngas := sunrise
 	if nish, ok := muhurta.Nishita(daily.Sunset, daily.NextSunrise); ok {
 		mid := nish.Start.Add(nish.End.Sub(nish.Start) / 2)
-		na, err := s.angasAt(ctx, aya, mid)
-		if err == nil {
-			na.LunarMonth = sunrise.LunarMonth
-			na.SolarMonth = sunrise.SolarMonth
-			na.WeekdayIndex = sunrise.WeekdayIndex
-			na.SankrantiInto = sunrise.SankrantiInto
-			na.Adhika = sunrise.Adhika
-			nishitaAngas = na
+		if na, err := s.angasAt(ctx, aya, mid); err == nil {
+			nishitaAngas = stamp(na)
+		}
+		// Start-of-window sample: tithis that expire early in Nishita still count
+		// for Janmashtami Nishita-vyapini (midpoint would already be the next tithi).
+		if na, err := s.angasAt(ctx, aya, nish.Start); err == nil {
+			nishitaStartAngas = stamp(na)
 		}
 	}
 
 	arunodayaAngas := sunrise
 	arun := vaishnava.ArunodayaInstant(daily.Sunrise)
 	if na, err := s.angasAt(ctx, aya, arun); err == nil {
-		na.LunarMonth = sunrise.LunarMonth
-		na.SolarMonth = sunrise.SolarMonth
-		na.WeekdayIndex = sunrise.WeekdayIndex
-		na.SankrantiInto = sunrise.SankrantiInto
-		na.Adhika = sunrise.Adhika
-		arunodayaAngas = na
+		arunodayaAngas = stamp(na)
 	}
-	return DayContext{Sunrise: sunrise, Nishita: nishitaAngas, Arunodaya: arunodayaAngas}, nil
+
+	pradoshAngas := sunrise
+	// Pradosh / Godhuli: shortly after sunset (Drik Diwali Pradosh+Amavasya).
+	pradoshT := daily.Sunset.Add(12 * time.Minute)
+	if na, err := s.angasAt(ctx, aya, pradoshT); err == nil {
+		pradoshAngas = stamp(na)
+	}
+
+	madhyahnaAngas := sunrise
+	if daily.Sunset.After(daily.Sunrise) {
+		mid := daily.Sunrise.Add(daily.Sunset.Sub(daily.Sunrise) / 2)
+		if na, err := s.angasAt(ctx, aya, mid); err == nil {
+			madhyahnaAngas = stamp(na)
+		}
+	}
+
+	aparahnaAngas := sunrise
+	// Classical 5-part day: Aparahna starts at 3/5 of daytime.
+	if parts := muhurta.DayParts(daily.Sunrise, daily.Sunset, 5); len(parts) == 5 {
+		mid := parts[3].Start.Add(parts[3].End.Sub(parts[3].Start) / 2)
+		if na, err := s.angasAt(ctx, aya, mid); err == nil {
+			aparahnaAngas = stamp(na)
+		}
+	}
+
+	return DayContext{
+		Sunrise:      sunrise,
+		Nishita:      nishitaAngas,
+		NishitaStart: nishitaStartAngas,
+		Arunodaya:    arunodayaAngas,
+		Pradosh:      pradoshAngas,
+		Madhyahna:    madhyahnaAngas,
+		Aparahna:     aparahnaAngas,
+	}, nil
 }
 
 func (s *Service) angasAt(ctx context.Context, aya ephemeris.Ayanamsa, t time.Time) (DayAngas, error) {

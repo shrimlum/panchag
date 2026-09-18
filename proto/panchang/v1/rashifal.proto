@@ -68,6 +68,17 @@ message Sectors {
   repeated SectorHit cautious = 2 [json_name = "cautious"];
 }
 
+message Topic {
+  string id = 1 [json_name = "id"];
+  string label_en = 2 [json_name = "label_en"];
+  string label_ne = 3 [json_name = "label_ne"];
+  string status = 4 [json_name = "status"];
+  repeated int32 houses = 5 [json_name = "houses"];
+  repeated string drivers = 6 [json_name = "drivers"];
+  string blurb_en = 7 [json_name = "blurb_en"];
+  string blurb_ne = 8 [json_name = "blurb_ne"];
+}
+
 message SignEntry {
   int32 rashi = 1 [json_name = "rashi"];
   string name_en = 2 [json_name = "name_en"];
@@ -82,6 +93,7 @@ message SignEntry {
   string summary_ne = 11 [json_name = "summary_ne"];
   string score_explain_en = 12 [json_name = "score_explain_en"];
   string score_explain_ne = 13 [json_name = "score_explain_ne"];
+  repeated Topic topics = 14 [json_name = "topics"];
 }
 
 message RashifalResult {

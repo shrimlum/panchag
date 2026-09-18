@@ -557,6 +557,106 @@ func (x *Sectors) GetCautious() []*SectorHit {
 	return nil
 }
 
+type Topic struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	LabelEn       string                 `protobuf:"bytes,2,opt,name=label_en,proto3" json:"label_en,omitempty"`
+	LabelNe       string                 `protobuf:"bytes,3,opt,name=label_ne,proto3" json:"label_ne,omitempty"`
+	Status        string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	Houses        []int32                `protobuf:"varint,5,rep,packed,name=houses,proto3" json:"houses,omitempty"`
+	Drivers       []string               `protobuf:"bytes,6,rep,name=drivers,proto3" json:"drivers,omitempty"`
+	BlurbEn       string                 `protobuf:"bytes,7,opt,name=blurb_en,proto3" json:"blurb_en,omitempty"`
+	BlurbNe       string                 `protobuf:"bytes,8,opt,name=blurb_ne,proto3" json:"blurb_ne,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Topic) Reset() {
+	*x = Topic{}
+	mi := &file_panchang_v1_rashifal_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Topic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Topic) ProtoMessage() {}
+
+func (x *Topic) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_rashifal_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Topic.ProtoReflect.Descriptor instead.
+func (*Topic) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_rashifal_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *Topic) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Topic) GetLabelEn() string {
+	if x != nil {
+		return x.LabelEn
+	}
+	return ""
+}
+
+func (x *Topic) GetLabelNe() string {
+	if x != nil {
+		return x.LabelNe
+	}
+	return ""
+}
+
+func (x *Topic) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *Topic) GetHouses() []int32 {
+	if x != nil {
+		return x.Houses
+	}
+	return nil
+}
+
+func (x *Topic) GetDrivers() []string {
+	if x != nil {
+		return x.Drivers
+	}
+	return nil
+}
+
+func (x *Topic) GetBlurbEn() string {
+	if x != nil {
+		return x.BlurbEn
+	}
+	return ""
+}
+
+func (x *Topic) GetBlurbNe() string {
+	if x != nil {
+		return x.BlurbNe
+	}
+	return ""
+}
+
 type SignEntry struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Rashi          int32                  `protobuf:"varint,1,opt,name=rashi,proto3" json:"rashi,omitempty"`
@@ -572,13 +672,14 @@ type SignEntry struct {
 	SummaryNe      string                 `protobuf:"bytes,11,opt,name=summary_ne,proto3" json:"summary_ne,omitempty"`
 	ScoreExplainEn string                 `protobuf:"bytes,12,opt,name=score_explain_en,proto3" json:"score_explain_en,omitempty"`
 	ScoreExplainNe string                 `protobuf:"bytes,13,opt,name=score_explain_ne,proto3" json:"score_explain_ne,omitempty"`
+	Topics         []*Topic               `protobuf:"bytes,14,rep,name=topics,proto3" json:"topics,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
 
 func (x *SignEntry) Reset() {
 	*x = SignEntry{}
-	mi := &file_panchang_v1_rashifal_proto_msgTypes[8]
+	mi := &file_panchang_v1_rashifal_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -590,7 +691,7 @@ func (x *SignEntry) String() string {
 func (*SignEntry) ProtoMessage() {}
 
 func (x *SignEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_rashifal_proto_msgTypes[8]
+	mi := &file_panchang_v1_rashifal_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -603,7 +704,7 @@ func (x *SignEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignEntry.ProtoReflect.Descriptor instead.
 func (*SignEntry) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_rashifal_proto_rawDescGZIP(), []int{8}
+	return file_panchang_v1_rashifal_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SignEntry) GetRashi() int32 {
@@ -697,6 +798,13 @@ func (x *SignEntry) GetScoreExplainNe() string {
 	return ""
 }
 
+func (x *SignEntry) GetTopics() []*Topic {
+	if x != nil {
+		return x.Topics
+	}
+	return nil
+}
+
 type RashifalResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Period        string                 `protobuf:"bytes,1,opt,name=period,proto3" json:"period,omitempty"`
@@ -716,7 +824,7 @@ type RashifalResult struct {
 
 func (x *RashifalResult) Reset() {
 	*x = RashifalResult{}
-	mi := &file_panchang_v1_rashifal_proto_msgTypes[9]
+	mi := &file_panchang_v1_rashifal_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -728,7 +836,7 @@ func (x *RashifalResult) String() string {
 func (*RashifalResult) ProtoMessage() {}
 
 func (x *RashifalResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_rashifal_proto_msgTypes[9]
+	mi := &file_panchang_v1_rashifal_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -741,7 +849,7 @@ func (x *RashifalResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RashifalResult.ProtoReflect.Descriptor instead.
 func (*RashifalResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_rashifal_proto_rawDescGZIP(), []int{9}
+	return file_panchang_v1_rashifal_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RashifalResult) GetPeriod() string {
@@ -873,7 +981,16 @@ const file_panchang_v1_rashifal_proto_rawDesc = "" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\"q\n" +
 	"\aSectors\x122\n" +
 	"\bpositive\x18\x01 \x03(\v2\x16.panchang.v1.SectorHitR\bpositive\x122\n" +
-	"\bcautious\x18\x02 \x03(\v2\x16.panchang.v1.SectorHitR\bcautious\"\xfe\x03\n" +
+	"\bcautious\x18\x02 \x03(\v2\x16.panchang.v1.SectorHitR\bcautious\"\xd1\x01\n" +
+	"\x05Topic\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\blabel_en\x18\x02 \x01(\tR\blabel_en\x12\x1a\n" +
+	"\blabel_ne\x18\x03 \x01(\tR\blabel_ne\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\x12\x16\n" +
+	"\x06houses\x18\x05 \x03(\x05R\x06houses\x12\x18\n" +
+	"\adrivers\x18\x06 \x03(\tR\adrivers\x12\x1a\n" +
+	"\bblurb_en\x18\a \x01(\tR\bblurb_en\x12\x1a\n" +
+	"\bblurb_ne\x18\b \x01(\tR\bblurb_ne\"\xaa\x04\n" +
 	"\tSignEntry\x12\x14\n" +
 	"\x05rashi\x18\x01 \x01(\x05R\x05rashi\x12\x18\n" +
 	"\aname_en\x18\x02 \x01(\tR\aname_en\x12\x18\n" +
@@ -892,7 +1009,8 @@ const file_panchang_v1_rashifal_proto_rawDesc = "" +
 	"summary_ne\x18\v \x01(\tR\n" +
 	"summary_ne\x12*\n" +
 	"\x10score_explain_en\x18\f \x01(\tR\x10score_explain_en\x12*\n" +
-	"\x10score_explain_ne\x18\r \x01(\tR\x10score_explain_ne\x1a9\n" +
+	"\x10score_explain_ne\x18\r \x01(\tR\x10score_explain_ne\x12*\n" +
+	"\x06topics\x18\x0e \x03(\v2\x12.panchang.v1.TopicR\x06topics\x1a9\n" +
 	"\vHousesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\xf3\x02\n" +
@@ -927,7 +1045,7 @@ func file_panchang_v1_rashifal_proto_rawDescGZIP() []byte {
 	return file_panchang_v1_rashifal_proto_rawDescData
 }
 
-var file_panchang_v1_rashifal_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_panchang_v1_rashifal_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_panchang_v1_rashifal_proto_goTypes = []any{
 	(*RashifalDailyRequest)(nil),   // 0: panchang.v1.RashifalDailyRequest
 	(*RashifalMonthlyRequest)(nil), // 1: panchang.v1.RashifalMonthlyRequest
@@ -937,40 +1055,42 @@ var file_panchang_v1_rashifal_proto_goTypes = []any{
 	(*TransitSnapshot)(nil),        // 5: panchang.v1.TransitSnapshot
 	(*SectorHit)(nil),              // 6: panchang.v1.SectorHit
 	(*Sectors)(nil),                // 7: panchang.v1.Sectors
-	(*SignEntry)(nil),              // 8: panchang.v1.SignEntry
-	(*RashifalResult)(nil),         // 9: panchang.v1.RashifalResult
-	nil,                            // 10: panchang.v1.ScoreGuide.TiersEnEntry
-	nil,                            // 11: panchang.v1.ScoreGuide.TiersNeEntry
-	nil,                            // 12: panchang.v1.SignEntry.HousesEntry
-	(*LocationQuery)(nil),          // 13: panchang.v1.LocationQuery
+	(*Topic)(nil),                  // 8: panchang.v1.Topic
+	(*SignEntry)(nil),              // 9: panchang.v1.SignEntry
+	(*RashifalResult)(nil),         // 10: panchang.v1.RashifalResult
+	nil,                            // 11: panchang.v1.ScoreGuide.TiersEnEntry
+	nil,                            // 12: panchang.v1.ScoreGuide.TiersNeEntry
+	nil,                            // 13: panchang.v1.SignEntry.HousesEntry
+	(*LocationQuery)(nil),          // 14: panchang.v1.LocationQuery
 }
 var file_panchang_v1_rashifal_proto_depIdxs = []int32{
-	13, // 0: panchang.v1.RashifalDailyRequest.location:type_name -> panchang.v1.LocationQuery
-	13, // 1: panchang.v1.RashifalMonthlyRequest.location:type_name -> panchang.v1.LocationQuery
-	13, // 2: panchang.v1.RashifalYearlyRequest.location:type_name -> panchang.v1.LocationQuery
-	10, // 3: panchang.v1.ScoreGuide.tiers_en:type_name -> panchang.v1.ScoreGuide.TiersEnEntry
-	11, // 4: panchang.v1.ScoreGuide.tiers_ne:type_name -> panchang.v1.ScoreGuide.TiersNeEntry
+	14, // 0: panchang.v1.RashifalDailyRequest.location:type_name -> panchang.v1.LocationQuery
+	14, // 1: panchang.v1.RashifalMonthlyRequest.location:type_name -> panchang.v1.LocationQuery
+	14, // 2: panchang.v1.RashifalYearlyRequest.location:type_name -> panchang.v1.LocationQuery
+	11, // 3: panchang.v1.ScoreGuide.tiers_en:type_name -> panchang.v1.ScoreGuide.TiersEnEntry
+	12, // 4: panchang.v1.ScoreGuide.tiers_ne:type_name -> panchang.v1.ScoreGuide.TiersNeEntry
 	4,  // 5: panchang.v1.TransitSnapshot.planets:type_name -> panchang.v1.PlanetPos
 	6,  // 6: panchang.v1.Sectors.positive:type_name -> panchang.v1.SectorHit
 	6,  // 7: panchang.v1.Sectors.cautious:type_name -> panchang.v1.SectorHit
-	12, // 8: panchang.v1.SignEntry.houses:type_name -> panchang.v1.SignEntry.HousesEntry
+	13, // 8: panchang.v1.SignEntry.houses:type_name -> panchang.v1.SignEntry.HousesEntry
 	7,  // 9: panchang.v1.SignEntry.sectors:type_name -> panchang.v1.Sectors
-	3,  // 10: panchang.v1.RashifalResult.score_guide:type_name -> panchang.v1.ScoreGuide
-	5,  // 11: panchang.v1.RashifalResult.transit:type_name -> panchang.v1.TransitSnapshot
-	8,  // 12: panchang.v1.RashifalResult.signs:type_name -> panchang.v1.SignEntry
-	0,  // 13: panchang.v1.RashifalService.Daily:input_type -> panchang.v1.RashifalDailyRequest
-	0,  // 14: panchang.v1.RashifalService.Weekly:input_type -> panchang.v1.RashifalDailyRequest
-	1,  // 15: panchang.v1.RashifalService.Monthly:input_type -> panchang.v1.RashifalMonthlyRequest
-	2,  // 16: panchang.v1.RashifalService.Yearly:input_type -> panchang.v1.RashifalYearlyRequest
-	9,  // 17: panchang.v1.RashifalService.Daily:output_type -> panchang.v1.RashifalResult
-	9,  // 18: panchang.v1.RashifalService.Weekly:output_type -> panchang.v1.RashifalResult
-	9,  // 19: panchang.v1.RashifalService.Monthly:output_type -> panchang.v1.RashifalResult
-	9,  // 20: panchang.v1.RashifalService.Yearly:output_type -> panchang.v1.RashifalResult
-	17, // [17:21] is the sub-list for method output_type
-	13, // [13:17] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	8,  // 10: panchang.v1.SignEntry.topics:type_name -> panchang.v1.Topic
+	3,  // 11: panchang.v1.RashifalResult.score_guide:type_name -> panchang.v1.ScoreGuide
+	5,  // 12: panchang.v1.RashifalResult.transit:type_name -> panchang.v1.TransitSnapshot
+	9,  // 13: panchang.v1.RashifalResult.signs:type_name -> panchang.v1.SignEntry
+	0,  // 14: panchang.v1.RashifalService.Daily:input_type -> panchang.v1.RashifalDailyRequest
+	0,  // 15: panchang.v1.RashifalService.Weekly:input_type -> panchang.v1.RashifalDailyRequest
+	1,  // 16: panchang.v1.RashifalService.Monthly:input_type -> panchang.v1.RashifalMonthlyRequest
+	2,  // 17: panchang.v1.RashifalService.Yearly:input_type -> panchang.v1.RashifalYearlyRequest
+	10, // 18: panchang.v1.RashifalService.Daily:output_type -> panchang.v1.RashifalResult
+	10, // 19: panchang.v1.RashifalService.Weekly:output_type -> panchang.v1.RashifalResult
+	10, // 20: panchang.v1.RashifalService.Monthly:output_type -> panchang.v1.RashifalResult
+	10, // 21: panchang.v1.RashifalService.Yearly:output_type -> panchang.v1.RashifalResult
+	18, // [18:22] is the sub-list for method output_type
+	14, // [14:18] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_panchang_v1_rashifal_proto_init() }
@@ -985,7 +1105,7 @@ func file_panchang_v1_rashifal_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_panchang_v1_rashifal_proto_rawDesc), len(file_panchang_v1_rashifal_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

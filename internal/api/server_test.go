@@ -831,6 +831,10 @@ func TestRashifalDailyAPI(t *testing.T) {
 		Signs []struct {
 			Rashi          int    `json:"rashi"`
 			ScoreExplainEN string `json:"score_explain_en"`
+			Topics         []struct {
+				ID     string `json:"id"`
+				Status string `json:"status"`
+			} `json:"topics"`
 		} `json:"signs"`
 	}
 	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
@@ -847,6 +851,12 @@ func TestRashifalDailyAPI(t *testing.T) {
 	}
 	if body.Signs[0].ScoreExplainEN == "" {
 		t.Fatalf("sign explain missing: %+v", body.Signs[0])
+	}
+	if len(body.Signs[0].Topics) != 5 {
+		t.Fatalf("topics=%d want 5: %+v", len(body.Signs[0].Topics), body.Signs[0].Topics)
+	}
+	if body.Signs[0].Topics[0].ID != "health" {
+		t.Fatalf("first topic=%+v", body.Signs[0].Topics[0])
 	}
 }
 

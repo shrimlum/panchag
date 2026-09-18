@@ -1,8 +1,8 @@
 // Package sankranti finds nirayana Sun ingresses and saura (solar) months.
 //
-// Observance follows a Drik-style rule: if the ingress falls after local sunset,
-// the festival / Magh-1 civil day is the next Udaya day; daytime ingresses are
-// observed on the same sunrise day.
+// Most sankranti festival days follow the local civil Y-M-D of the ingress
+// moment (Drik Mesha/Kanya listing). Makara (Maghe) uses Drik’s sunset rule:
+// daytime transit → that civil day; after sunset → next sunrise’s civil day.
 package sankranti
 
 import (
@@ -68,15 +68,46 @@ type DayWindows struct {
 	PrevSunset  time.Time
 }
 
-// Observes reports whether this Udaya day owns the ingress for festival / Magh-1.
-func Observes(ingress, sunrise, sunset, prevSunset time.Time) bool {
-	if !ingress.Before(sunrise) && !ingress.After(sunset) {
+// Observes reports whether ingress falls on the same local civil Y-M-D as
+// dayStart (midnight in the location timezone). Used for non-Makara sankrantis
+// (Drik Mesha/Kanya festival listing = transit civil date).
+func Observes(ingress, dayStart time.Time) bool {
+	loc := dayStart.Location()
+	if loc == nil {
+		loc = time.UTC
+	}
+	iy, im, id := ingress.In(loc).Date()
+	dy, dm, dd := dayStart.In(loc).Date()
+	return iy == dy && im == dm && id == dd
+}
+
+// ObservesMakara reports Makara (Maghe) festival / Magh-1 observation for a
+// civil day using Drik’s sunset rule: daytime transit → that day; after sunset
+// → next sunrise’s civil day (Punya Kaal postponed until next sunrise).
+func ObservesMakara(ingress time.Time, w DayWindows) bool {
+	if w.Sunrise.IsZero() || w.Sunset.IsZero() {
+		return false
+	}
+	// Daytime: [sunrise, sunset] on this civil day.
+	if !ingress.Before(w.Sunrise) && !ingress.After(w.Sunset) {
 		return true
 	}
-	if ingress.After(prevSunset) && ingress.Before(sunrise) {
+	// After previous sunset and before this sunrise → observe this morning.
+	if !w.PrevSunset.IsZero() && !ingress.Before(w.PrevSunset) && ingress.Before(w.Sunrise) {
 		return true
 	}
 	return false
+}
+
+// ObservesIngress chooses Makara sunset-school vs civil-date listing.
+func ObservesIngress(ing *Ingress, dayStart time.Time, w DayWindows) bool {
+	if ing == nil {
+		return false
+	}
+	if ing.IntoSign == 10 { // Makara
+		return ObservesMakara(ing.Time, w)
+	}
+	return Observes(ing.Time, dayStart)
 }
 
 // NextIngress finds the next Sun sign crossing at or after from.
@@ -231,6 +262,8 @@ func (s *Service) DayInfo(ctx context.Context, loc domain.Location, aya ephemeri
 	}
 
 	var todayIng *Ingress
+	y0, m0, d0 := date.In(locTZ).Date()
+	dayStart := time.Date(y0, m0, d0, 0, 0, 0, 0, locTZ)
 	t := w.PrevSunset.Add(-2 * time.Hour)
 	for i := 0; i < 10; i++ {
 		ing, err := s.NextIngress(ctx, t, aya)
@@ -240,7 +273,7 @@ func (s *Service) DayInfo(ctx context.Context, loc domain.Location, aya ephemeri
 		if ing.Time.After(w.NextSunrise.Add(time.Hour)) {
 			break
 		}
-		if Observes(ing.Time, w.Sunrise, w.Sunset, w.PrevSunset) {
+		if ObservesIngress(ing, dayStart, w) {
 			todayIng = ing
 			break
 		}
@@ -265,8 +298,6 @@ func (s *Service) DayInfo(ctx context.Context, loc domain.Location, aya ephemeri
 		obsDate = time.Date(y, m, d, 0, 0, 0, 0, locTZ)
 	}
 
-	y, m, d := date.In(locTZ).Date()
-	dayStart := time.Date(y, m, d, 0, 0, 0, 0, locTZ)
 	dayNum := int(dayStart.Sub(obsDate).Hours()/24) + 1
 	if dayNum < 1 {
 		dayNum = 1
@@ -330,7 +361,9 @@ func almostSameIngress(a, b *Ingress) bool {
 }
 
 // ObservationCivilDate returns the civil Y-M-D (timezone of loc) that observes ingress.
+// Makara uses the sunset/Punya rule; other signs use the transit civil date.
 func (s *Service) ObservationCivilDate(ctx context.Context, loc domain.Location, aya ephemeris.Ayanamsa, ing *Ingress) (time.Time, error) {
+	_ = aya
 	tz := loc.Timezone
 	if tz == "" {
 		tz = "UTC"
@@ -340,18 +373,23 @@ func (s *Service) ObservationCivilDate(ctx context.Context, loc domain.Location,
 		return time.Time{}, err
 	}
 	local := ing.Time.In(locTZ)
-	for _, delta := range []int{0, 1, -1, 2} {
-		y, m, d := local.AddDate(0, 0, delta).Date()
-		cand := time.Date(y, m, d, 0, 0, 0, 0, locTZ)
-		w, err := s.RiseSetWindows(ctx, loc, cand)
-		if err != nil {
-			continue
-		}
-		if Observes(ing.Time, w.Sunrise, w.Sunset, w.PrevSunset) {
-			return cand, nil
-		}
+	y, m, d := local.Date()
+	dayStart := time.Date(y, m, d, 0, 0, 0, 0, locTZ)
+	if ing.IntoSign != 10 {
+		return dayStart, nil
 	}
-	return time.Time{}, fmt.Errorf("sankranti: observation day not found for %v", ing.Time)
+	w, err := s.RiseSetWindows(ctx, loc, dayStart)
+	if err != nil {
+		return dayStart, nil
+	}
+	if ObservesMakara(ing.Time, w) {
+		return dayStart, nil
+	}
+	// After sunset on transit day → next sunrise civil day.
+	if local.After(w.Sunset) {
+		return dayStart.AddDate(0, 0, 1), nil
+	}
+	return dayStart, nil
 }
 
 // RiseSetWindows computes sunrise/sunset/next sunrise/prev sunset for a civil date.

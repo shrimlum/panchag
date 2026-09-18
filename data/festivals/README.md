@@ -18,9 +18,33 @@ go run ./cmd/festivals-import-adyatithi -adyatithi /path/to/adyatithi
 
 API load: `FESTIVAL_RULES` file or `FESTIVAL_RULES_DIR` (default `data/festivals`) → **`festivals.tsv` only**. TOML trees are for import tools (`festivals-import-adyatithi` / `festivals-dump -in <dir>`).
 
-Matching: sunrise (Udaya) by default; `निशीथः` samples Nishita midpoint; `अरुणोदयः` with `priority=vaishnava` uses Madhva/Drik Arunodaya (sunrise − 96 minutes) via [`internal/vaishnava`](../../internal/vaishnava). Relative rules use `anchor_festival_id` + `offset` (negative = day before). Lunar `month_number` follows classical **amanta** Chandramasa (1=Chaitra … 12=Phalguna), Drik-aligned. Nepali civic month names on Krishna/Amavasya days are often **purnimanta** (e.g. Kushe “Bhadra Aunsi” → amanta Shravana 5; Mata Tirtha “Baisakh Aunsi” → amanta Chaitra 1; Ghode Jatra “Chaitra Aunsi” → amanta Phalguna 12). Catalog includes common Nepali observances (Teej, Basanta Panchami, Swasthani Brata start/end, Sorha Shraddha / Pitru Paksha start–end on Bhadrapada Purnima→Amavasya, Dashain, **Tihar / Yamapanchak** five days, Chhath, Maghe/Saune/Baisakh sankrantis, Bishwakarma Puja on Kanya sankranti, etc.).
+Matching: sunrise (Udaya) by default; optional `kaala_fallbacks` (pipe-separated) tried in order when the preferred kaala misses. `निशीथः` samples Nishita midpoint (Shivaratri; Holika fallback); `प्रदोषः` shortly after sunset (Diwali/Lakshmi/Holika/Pradosha vrat/Yama Deepam) with **uttaraviddha** for Diwali/Laxmi when Pradosh Amavasya spans two evenings; `मध्याह्नः` midday (Ganesh/Basanta/Rama Navami); `अपराह्णः` 4th fifth of daytime (Vijayadashami); `अरुणोदयः` with `priority=vaishnava` uses Madhva/Drik Arunodaya (sunrise − 96 minutes) via [`internal/vaishnava`](../../internal/vaishnava). Kshaya tithi observance may use the **next sunrise lunar month** when the skipped tithi opens the new māsa (e.g. Ghatasthapana). Relative rules use `anchor_festival_id` + `offset` (negative = day before). Lunar `month_number` follows classical **amanta** Chandramasa (1=Chaitra … 12=Phalguna), Drik-aligned. Nepali civic month names on Krishna/Amavasya days are often **purnimanta** (e.g. Kushe “Bhadra Aunsi” → amanta Shravana 5; Mata Tirtha “Baisakh Aunsi” → amanta Chaitra 1; Ghode Jatra “Chaitra Aunsi” → amanta Phalguna 12). Catalog includes common Nepali observances (Teej, Basanta Panchami, Swasthani Brata start/end, Sorha Shraddha / Pitru Paksha start–end on Bhadrapada Purnima→Amavasya, Dashain, **Tihar / Yamapanchak** five days, Chhath, Maghe/Saune/Baisakh sankrantis, Bishwakarma Puja on Kanya sankranti, etc.).
 
-**Tihar / Yamapanchak (five days):** Engine months are **amanta**. Days 1–3 fall in **Ashwin** Krishna → Amavasya (purnimanta speech: Kartika); days 4–5 are **Kartika** Shukla Pratipada → Dwitiya. (1) Kaag Tihar — Krishna Trayodashi; (2) Kukur Tihar — Krishna Chaturdashi; (3) Gai Tihar + Laxmi Puja — Amavasya; (4) Goru Tihar / Govardhan / Mha Puja — Shukla Pratipada; (5) Bhai Tika — Shukla Dwitiya. India Diwali names share the same tithis where applicable.
+**Cookbook (civil-day kaala):** Ekadashi → Udaya (Parana = next-morning Dwadashi muhurta); Rama Navami / Ganga Dussehra → Madhyahna (+Udaya fallback); Ganesh → Madhyahna; **Akshaya Tritiya → Udaya** (Vaishakha Shukla Tritiya at sunrise; if Tritiya starts after sunrise but spans the next sunrise, the next day is used; tithi end lengthens the auspicious window only); **Sharad Navaratri** begins Ashwin Shukla Pratipada (Udaya); Durga Ashtami / Mahanavami → Madhyahna (+Udaya); **Vijaya → Aparahna** Dashami; **Maha Shivaratri → Nishita** Krishna Chaturdashi (**uttaraviddha** if two Nishita nights); Holika → Pradosh (+Nishita/Udaya fallbacks; Bhadra = Phase 2); Diwali/Laxmi/Gai → Pradosh (+Nishita fallback); Dhanteras / Yama Deepam → Pradosh (+Udaya); Govardhan / Goru / Mha / Bhai → Madhyahna (+Udaya); monthly Pradosha → Pradosh; **Krishna Janmashtami Smarta → Nishita** best Ashtami–Rohini (`janmashtami_smarta`); **Vaishnava twin → Udaya** Ashtami never on Saptami (`janmashtami_vaishnava`); Sankashti → Udaya (moonrise Parana).
+
+**Sharad Navaratri / Dashain → Vijaya (Ashwin Shukla):** Not a fixed nine Gregorian dates — each day follows when that tithi is active locally (vriddhi may repeat a civil day; kshaya may skip a number; ritual structure stays Navadurga nine nights).
+
+| Marker | Tithi | Civil-day rule | Muhurta note |
+|--------|-------|----------------|--------------|
+| `ghatasthapana` / `sharad-navaratri-pratipada` | Pratipada (Day 1) | **Udaya** Pratipada | Kalash in first ~⅓ of daytime after sunrise (Abhijit alt.); avoid Amavasya; Chitra/Vaidhriti filters deferred |
+| Days 2–7 | Dwitiya…Saptami | Udaya (catalog markers where present, e.g. `fulpati` Saptami) | — |
+| `maha-ashtami` (Durga Ashtami) | Ashtami (Day 8) | **Madhyahna** (+Udaya) | Kanya Puja Ashtami or Navami by custom |
+| `maha-navami` | Navami (Day 9) | **Madhyahna** (+Udaya) | — |
+| `vijayadashami` | Dashami | **Aparahna** (+short-tithi Udaya) | Ravana Dahan evening on that civil day |
+
+Sequence: **Pratipada → nine-night Navaratri → Dashami at Aparahna → Vijaya Dashami**.
+
+**Tihar / Yamapanchak (five days — not nakshatra Panchak):** Amanta months: days 1–3 = **Ashwin** Krishna Trayodashi → Amavasya (purnimanta speech: Kartika); days 4–5 = **Kartika** Shukla Pratipada → Dwitiya. Each day uses the tithi active in its observance window — not “five dates after Diwali.”
+
+| Day | India / Nepal IDs | Tithi | Civil-day kaala |
+|-----|-------------------|-------|-----------------|
+| 1 | `dhanteras`, `yama-deepam`, `kaag-tihar` | Krishna Trayodashi | Evening **Pradosh** (Dhanteras / Yama Deepam); Kaag calendar often Udaya |
+| 2 | `naraka-chaturdashi`, `kukur-tihar` | Krishna Chaturdashi | **Udaya** civil day; traditional abhyanga snana before sunrise that morning |
+| 3 | `diwali`, `tihar-laxmi-puja`, `gai-tihar` | Amavasya | **Pradosh** (Amavasya after sunset); uttaraviddha + Nishita fallback |
+| 4 | `govardhan-puja`, `goru-tihar`, `mha-puja` | Shukla Pratipada | **Madhyahna** daytime (+Udaya fallback) |
+| 5 | `bhai-dooj`, `bhai-tika` | Shukla Dwitiya | **Madhyahna** daytime (+Udaya fallback) |
+
+Same-day India/Nepal aliases are intentional. Vriddhi/kshaya or mismatched kaalas across the sequence can put two observances on one civil date or open a gap — that is regional timing, not a forced 5-day rewriter.
 
 **Ekadashi names:** Monthly rows `ekadashi-shukla` / `ekadashi-krishna` (and Vaishnava twins) keep stable IDs; the API `name` is the traditional amanta label for that lunar month (Kamada, Nirjala, Devutthana, Mokshada, Putrada, …). Adhika māsa uses Padmini / Parama.
 

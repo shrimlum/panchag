@@ -8,7 +8,7 @@ title Calculation domain & ephemeris — Components (C3)
 Container_Boundary(domain, "Domain calculation layer") {
     Component(panchang, "Panchang Service", "internal/panchang", "Orchestrates civil day → sunrise-led result")
     Component(anga, "Anga", "internal/anga", "Tithi, nakshatra, yoga, karana, vara, lunar month")
-    Component(sankranti, "Sankranti Service", "internal/sankranti", "Precise nirayana ingress; Drik after-sunset → next Udaya day")
+    Component(sankranti, "Sankranti Service", "internal/sankranti", "Precise nirayana ingress; Drik civil date of ingress moment")
     Component(muhurta, "Muhurta", "internal/muhurta", "Classical windows + Choghadiya + Hora")
     Component(planets, "Planets", "internal/planets", "Sign ingress / stations")
     Component(eclipse, "Eclipse", "internal/eclipse", "Approximate solar/lunar geometry")

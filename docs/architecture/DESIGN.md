@@ -68,17 +68,17 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - **Consequence:** Janmashtami = amanta Shravana (5); civic “Bhadra” is the purnimanta label.
 ### 6. Sankranti observance (Drik-style)
 
-- **Decision:** If nirayana Sun ingress falls after sunset, observance uses the next Udaya (sunrise) day. Saura month and sankranti-day festivals follow that rule.
-- **Why:** Align with Drik-class published practice used for Maghe/Saune/Baisakh-style markers.
-- **Consequence:** Festival `anga_type=sankranti` and daily `solar_month.is_sankranti_day` share one engine (`internal/sankranti`).
-- **Future:** Document any regional exceptions as explicit festival overrides, not silent engine forks.
+- **Decision:** Most sankranti festival / saura month-1 civil days use the **local civil Y-M-D of the ingress moment** (Drik Mesha/Kanya listing: daytime and after-sunset-before-midnight share that Gregorian date). **Makara (Maghe)** uses Drik’s **sunset / Punya Kaal** rule: daytime Capricorn ingress → that civil day; after sunset → **next sunrise’s** civil day.
+- **Why:** Drik publishes distinct Observation vs Transit dates for Makara when transit is after sunset; Mesha/Kanya festival listing stays on transit civil date.
+- **Consequence:** Festival `anga_type=sankranti` and daily `solar_month.is_sankranti_day` share one engine (`internal/sankranti`). Maghe after-sunset nights (e.g. KTM 2027, CHI 2029) list the following morning.
+- **Future:** Document any regional exceptions (Tamil Puthandu, Odisha midnight, Bengali rules) as explicit festival overrides, not silent engine forks.
 
 ### 7. Festivals: curated catalog first
 
-- **Decision:** Prefer curated `data/festivals/festivals.tsv`. Runtime load is TSV (or TOML dir for legacy/import). Adyatithi import is filtered and must preserve existing IDs. Default match at sunrise (Udaya = puurvaviddha civil day for curated rules); Nishita optional. Month calendars apply **vriddhi → first day** when consecutive sunrises share the target anga (`MatchCalendar`). `nija_only` / `adhika_only` honor amanta `Adhika`. Daily tithi/nak/yoga expose `ends_at`. **Vaishnava Ekadashi** (monthly + named twins) uses `priority=vaishnava` + Arunodaya via `internal/vaishnava` — **parallel IDs only**, never replacing Smarta Udaya rows; API returns both for display. Full multi-kaala school trees beyond Ekadashi still deferred.
-- **Why:** Nepal-focused product quality over dumping an entire third-party catalog; avoid SQLite as a second catalog format.
+- **Decision:** Prefer curated `data/festivals/festivals.tsv`. Runtime load is TSV (or TOML dir for legacy/import). Adyatithi import is filtered and must preserve existing IDs. Default match at sunrise (Udaya); curated Drik-aligned rules also use **Nishita** (Shivaratri; **Smarta Janmashtami** Ashtami–Rohini), **Pradosh** (Diwali/Lakshmi/Holika/Pradosha vrat/Yama Deepam), **Madhyahna** (Ganesh/Rama Navami/Basanta), **Aparahna** (Vijayadashami). **Akshaya Tritiya** uses Udaya (Vaishakha Shukla Tritiya at local sunrise). Optional `kaala_fallbacks` try ordered alternate samples when the preferred kaala misses. Month calendars apply **vriddhi → first day** when consecutive sunrises share the target anga (`MatchCalendar`). `nija_only` / `adhika_only` honor amanta `Adhika`. Daily tithi/nak/yoga expose `ends_at`. **Vaishnava Ekadashi** (monthly + named twins) uses `priority=vaishnava` + Arunodaya via `internal/vaishnava` — **parallel IDs only**, never replacing Smarta Udaya rows; API returns both for display. **Janmashtami** twins: `priority=janmashtami_smarta` (Nishita Ashtami–Rohini via `internal/janmashtami`) and `priority=janmashtami_vaishnava` (Udaya Ashtami, never Saptami).
+- **Why:** Nepal-focused product quality over dumping an entire third-party catalog; avoid SQLite as a second catalog format. Cookbook kaalas without Holika-style Bhadra trees until Bhadra anga exists (Phase 2).
 - **Consequence:** New festivals are catalog edits (plus relative anchors like Gai Jatra), not one-off API hacks. Phase B goldens live under `testdata/drik/`.
-- **Future:** Ethnic/regional calendars stay out of core until rules are explicit; optional kshaya / school-specific priority trees for non-Ekadashi festivals.
+- **Future:** Ethnic/regional calendars stay out of core until rules are explicit; Bhadra-gated Holika/Raksha trees; optional school-specific priority profiles.
 
 ### 8. AGPL + NOTICE
 
@@ -103,10 +103,10 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 
 ### 11. Rashifal Moon-sign gochara (first-pass)
 
-- **Decision:** `RashifalService/{Daily,Weekly,Monthly,Yearly}` exposes structured janma-Chandra gochara under scheme `moon_sign_gochara_v2`: numeric score/tier, `score_guide` + per-sign `score_explain_*`, life-sector `sectors.positive` / `sectors.cautious`, and short `summary_*` (no long narrative). Periods use **Gregorian** windows (week Mon–Sun in caller `tz`). Evaluation samples local sunrise; multi-day routes average scores. Whole-sign house impact at a fixed instant does not vary by reader location — place only sets sunrise / civil bounds.
-- **Why:** Newspaper-style 12-up fits Nepali Moon-sign Rashifal; keep astronomy and explainable heuristics in this API and leave longer prose to the BFF if needed.
-- **Consequence:** Scores are popular heuristics (Chandra balam + Jupiter/Saturn/Rahu house rules), not classical phalit parity. Birth chart ingestion stays out of scope unless a later scheme is added.
-- **Future:** Optional richer templates; BS month/year windows; more graha rules under a new scheme id.
+- **Decision:** `RashifalService/{Daily,Weekly,Monthly,Yearly}` exposes structured janma-Chandra gochara under scheme `moon_sign_gochara_v2`: numeric score/tier, `score_guide` + per-sign `score_explain_*`, life-sector `sectors.positive` / `sectors.cautious`, fixed Drik-aligned `topics[]` cards (`health` / `finance` / `family` / `love` / `career` with status + short blurbs), and short `summary_*` (no long narrative). Periods use **Gregorian** windows (week Mon–Sun in caller `tz`). Evaluation samples local sunrise; multi-day routes average scores. Whole-sign house impact at a fixed instant does not vary by reader location — place only sets sunrise / civil bounds.
+- **Why:** Newspaper-style 12-up fits Nepali Moon-sign Rashifal; topic cards give BFF stable life-area UI without claiming editorial phalit parity. Keep astronomy and explainable heuristics in this API and leave longer prose to the BFF if needed.
+- **Consequence:** Scores are popular heuristics (Chandra balam + Jupiter/Saturn/Rahu house rules), not classical phalit parity. Topics are derived from the same sector hits (cautious wins). Birth chart ingestion stays out of scope unless a later scheme is added.
+- **Future:** Optional richer templates; dated transit windows; BS month/year windows; Suggestion tips; more graha rules under a new scheme id.
 
 ### 12. Tropical equinox / solstice
 
