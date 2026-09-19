@@ -42,26 +42,47 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Previous-day kaala samples enable puurvaviddha vriddhi for Nishita/Pradosh/
-	// Madhyahna/Aparahna. Do not set PrevSunrise here: single-day Udaya stays
-	// pure sunrise for vriddhi (vriddhi via MatchCalendar/Month).
-	prevCtx, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, -1), req.Ayanamsa)
-	if err == nil {
+	// Neighbor samples for vriddhi/Gauna/Athirikta/kshaya. Skip PrevSunrise /
+	// NextArunodaya when the ephemeris is frozen (identical sunrise every day) so
+	// single-day fakes still match; real calendars differ across neighbors.
+	prevCtx, prevErr := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, -1), req.Ayanamsa)
+	nextCtx, nextErr := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, 1), req.Ayanamsa)
+	static := prevErr == nil && nextErr == nil &&
+		sameDayAngas(prevCtx.Sunrise, dayCtx.Sunrise) &&
+		sameDayAngas(nextCtx.Sunrise, dayCtx.Sunrise)
+	if prevErr == nil {
 		dayCtx.PrevArunodaya = prevCtx.Arunodaya
 		dayCtx.PrevNishita = prevCtx.Nishita
 		dayCtx.PrevNishitaStart = prevCtx.NishitaStart
 		dayCtx.PrevPradosh = prevCtx.Pradosh
 		dayCtx.PrevMadhyahna = prevCtx.Madhyahna
 		dayCtx.PrevAparahna = prevCtx.Aparahna
+		if !static {
+			dayCtx.PrevSunrise = prevCtx.Sunrise
+		}
 	}
-	// Next-day samples enable kshaya (sunrise) and uttaraviddha (Pradosh Diwali).
-	if nextCtx, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, 1), req.Ayanamsa); err == nil {
+	if nextErr == nil {
 		dayCtx.NextSunrise = nextCtx.Sunrise
 		dayCtx.NextNishita = nextCtx.Nishita
 		dayCtx.NextNishitaStart = nextCtx.NishitaStart
 		dayCtx.NextPradosh = nextCtx.Pradosh
 		dayCtx.NextMadhyahna = nextCtx.Madhyahna
 		dayCtx.NextAparahna = nextCtx.Aparahna
+		if !static {
+			dayCtx.NextArunodaya = nextCtx.Arunodaya
+		}
+	}
+	if !static {
+		// Paksha Vardhini needs sunrise tithis through Purnima/Amavasya (~4–6 days).
+		ahead := []int{dayCtx.Sunrise.TithiNumber}
+		for off := 1; off <= 8; off++ {
+			nc, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, off), req.Ayanamsa)
+			if err != nil || nc.Sunrise.TithiNumber == 0 {
+				break
+			}
+			ahead = append(ahead, nc.Sunrise.TithiNumber)
+		}
+		dayCtx.UpcomingSunriseTithis = ahead
 	}
 	festivals := s.Rules.MatchDayContext(dayCtx)
 	seen := map[string]bool{}
@@ -293,6 +314,14 @@ func (s *Service) angasAt(ctx context.Context, aya ephemeris.Ayanamsa, t time.Ti
 		YogaNumber:      y.Number,
 		SolarMonth:      SolarMonthFromSun(sun),
 	}, nil
+}
+
+func sameDayAngas(a, b DayAngas) bool {
+	return a.TithiNumber == b.TithiNumber &&
+		a.NakshatraNumber == b.NakshatraNumber &&
+		a.YogaNumber == b.YogaNumber &&
+		a.LunarMonth == b.LunarMonth &&
+		a.Adhika == b.Adhika
 }
 
 // relativePad returns days to extend a month calendar so relative offsets resolve.

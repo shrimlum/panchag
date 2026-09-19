@@ -86,6 +86,31 @@ func TestVaishnavaNamedMonthFilter(t *testing.T) {
 	}
 }
 
+func TestVaishnavaEkadashiPakshaVardhiniMahadwadashi(t *testing.T) {
+	col := loadMiniVaishnavaCatalog(t)
+	// Same paksha: Ekadashi then Dwadashi, with Purnima spanning two sunrises later.
+	days := []festival.DayContext{
+		{Sunrise: festival.DayAngas{TithiNumber: 11, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 11, LunarMonth: 5}},
+		{Sunrise: festival.DayAngas{TithiNumber: 12, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 12, LunarMonth: 5}},
+		{Sunrise: festival.DayAngas{TithiNumber: 13, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 13, LunarMonth: 5}},
+		{Sunrise: festival.DayAngas{TithiNumber: 14, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 14, LunarMonth: 5}},
+		{Sunrise: festival.DayAngas{TithiNumber: 15, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 15, LunarMonth: 5}},
+		{Sunrise: festival.DayAngas{TithiNumber: 15, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 15, LunarMonth: 5}},
+		{Sunrise: festival.DayAngas{TithiNumber: 16, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 16, LunarMonth: 5}},
+	}
+	cal := col.MatchCalendar(days)
+	eka, dwa := matchIDs(cal[0]), matchIDs(cal[1])
+	if eka["ekadashi-shukla-vaishnava"] {
+		t.Fatalf("Paksha Vardhini must skip Shuddha Ekadashi: %v", eka)
+	}
+	if !eka["ekadashi-shukla"] {
+		t.Fatalf("Smarta Udaya still on Ekadashi day: %v", eka)
+	}
+	if !dwa["ekadashi-shukla-vaishnava"] {
+		t.Fatalf("Mahadwadashi day missing Vaishnava: %v", dwa)
+	}
+}
+
 func TestVaishnavaMatchCalendarPrevArunodaya(t *testing.T) {
 	col := loadMiniVaishnavaCatalog(t)
 	days := []festival.DayContext{

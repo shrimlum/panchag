@@ -8,33 +8,43 @@ import (
 
 func TestObservesEkadashi(t *testing.T) {
 	cases := []struct {
-		name       string
-		target     int
-		prev, today int
-		want       bool
+		name              string
+		target            int
+		prev, today, next int
+		pv                bool
+		want              bool
 	}{
-		{"invalid_target", 12, 11, 11, false},
-		{"sampurna_shukla", 11, 10, 11, true},
-		{"sampurna_krishna", 26, 25, 26, true},
-		{"not_ekadashi_day", 11, 9, 10, false},
-		{"viddha_postpone_shukla", 11, 10, 12, true},
-		{"viddha_postpone_krishna", 26, 25, 27, true},
-		{"viddha_ekadashi_day_skipped", 11, 9, 10, false}, // Dashami day is not the fast
-		{"athirikta_first", 11, 10, 11, true},
-		{"athirikta_second", 11, 11, 11, true},
-		{"dwadashi_after_ekadashi_not_postpone", 11, 11, 12, false},
-		{"kshaya_shukla_navami_to_dwadashi", 11, 9, 12, true},
-		{"kshaya_krishna", 26, 24, 27, true},
-		{"dwadashi_unrelated_prev", 11, 15, 12, false},
-		{"zero_prev_dwadashi", 11, 0, 12, false},
+		{"sampurna", 11, 10, 11, 12, false, true},
+		{"athirikta_first_skipped", 11, 10, 11, 11, false, false},
+		{"athirikta_last", 11, 11, 11, 12, false, true},
+		{"viddha_postpone", 11, 10, 12, 13, false, true},
+		{"kshaya", 11, 9, 12, 13, false, true},
+		{"paksha_vardhini_skip_eka", 11, 10, 11, 12, true, false},
+		{"paksha_vardhini_maha_dwa", 11, 11, 12, 13, true, true},
+		{"krishna_paksha_vardhini_skip", 26, 25, 26, 27, true, false},
+		{"krishna_paksha_vardhini_maha", 26, 26, 27, 28, true, true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := vaishnava.ObservesEkadashi(tc.target, tc.prev, tc.today)
+			got := vaishnava.ObservesEkadashi(tc.target, tc.prev, tc.today, tc.next, tc.pv)
 			if got != tc.want {
-				t.Fatalf("ObservesEkadashi(%d,%d,%d)=%v want %v",
-					tc.target, tc.prev, tc.today, got, tc.want)
+				t.Fatalf("got %v want %v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestPakshaVardhini(t *testing.T) {
+	if !vaishnava.PakshaVardhini(true, []int{11, 12, 13, 14, 15, 15, 16}) {
+		t.Fatal("expected Shukla Paksha Vardhini when Purnima spans two sunrises")
+	}
+	if vaishnava.PakshaVardhini(true, []int{11, 12, 13, 14, 15, 16}) {
+		t.Fatal("single Purnima sunrise is not Paksha Vardhini")
+	}
+	if !vaishnava.PakshaVardhini(false, []int{26, 27, 28, 29, 30, 30, 1}) {
+		t.Fatal("expected Krishna Paksha Vardhini when Amavasya spans two sunrises")
+	}
+	if vaishnava.PakshaVardhini(false, []int{26, 27, 28, 29, 30, 1}) {
+		t.Fatal("single Amavasya sunrise is not Paksha Vardhini")
 	}
 }

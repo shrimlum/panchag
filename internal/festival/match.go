@@ -43,6 +43,11 @@ type DayContext struct {
 	NextMadhyahna    DayAngas
 	NextAparahna     DayAngas
 	PrevArunodaya    DayAngas // previous civil day's Arunodaya; Vaishnava Viddha/kshaya
+	NextArunodaya    DayAngas // next civil day's Arunodaya; Vaishnava Athirikta last-day
+	// UpcomingSunriseTithis is sunrise tithi numbers from this day forward (inclusive),
+	// used for Paksha Vardhini Mahadwadashi (Purnima/Amavasya vriddhi). Filled by
+	// MatchCalendar / Service when neighbors are available.
+	UpcomingSunriseTithis []int
 	// AnchorIDs are festival ids matched on this civil day after the primary pass
 	// (filled by MatchCalendar / ApplyRelative).
 	AnchorIDs map[string]bool
@@ -79,12 +84,18 @@ type Match struct {
 // (same pattern as electional Chaturmas Ekadashi). Single-day MatchDay is pure
 // Udaya unless NextSunrise is supplied.
 //
+// Smarta Ekadashi stays Udaya + puurvaviddha. Drik/Hamro sometimes list a
+// begin-day (Dashami sunrise + Ekadashi by Madhyahna) and Gauna the next Udaya
+// day; KTM+CHI 2025–2027 showed that Madhyahna discriminator over-fires (~81%)
+// with identical sky samples on true vs false begin cards, so it is not wired.
+//
 // Madhyahna / Aparahna: if the target tithi prevails at sunrise but ends before
 // the daytime sample, puurvaviddha still observes that civil day (short tithi;
 // Drik Basanta/Vijaya).
 //
 // Priority vaishnava (Ekadashi tithi 11/26): Madhva/Drik Arunodaya observance via
-// internal/vaishnava — parallel to Smarta Udaya IDs, never a replacement.
+// internal/vaishnava — Athirikta last day only; Paksha Vardhini → Mahadwadashi
+// (Dwadashi) when Purnima/Amavasya is vriddhi (ISKCON list); parallel IDs only.
 func (c *Collection) MatchDay(day DayAngas) []Match {
 	return c.MatchDayContext(DayContext{Sunrise: day, Nishita: day})
 }
@@ -187,6 +198,12 @@ func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 		}
 		if !static && i > 0 && days[i].PrevArunodaya.TithiNumber == 0 && days[i].PrevArunodaya.NakshatraNumber == 0 {
 			days[i].PrevArunodaya = days[i-1].Arunodaya
+		}
+		if !static && i+1 < n && days[i].NextArunodaya.TithiNumber == 0 && days[i].NextArunodaya.NakshatraNumber == 0 {
+			days[i].NextArunodaya = days[i+1].Arunodaya
+		}
+		if !static && len(days[i].UpcomingSunriseTithis) == 0 {
+			days[i].UpcomingSunriseTithis = upcomingSunriseTithis(days, i)
 		}
 		out[i] = c.MatchDayContext(days[i])
 		ids[i] = map[string]bool{}
@@ -343,7 +360,12 @@ func (c *Collection) matchVaishnavaEkadashi(r Rule, ctx DayContext) (Match, bool
 	if !adhikaOK(r.Timing, sample) {
 		return Match{}, false
 	}
-	if !vaishnava.ObservesEkadashi(target, ctx.PrevArunodaya.TithiNumber, ctx.Arunodaya.TithiNumber) {
+	shukla := target == vaishnava.ShuklaEkadashi
+	pv := false
+	if len(ctx.UpcomingSunriseTithis) > 0 {
+		pv = vaishnava.PakshaVardhini(shukla, ctx.UpcomingSunriseTithis)
+	}
+	if !vaishnava.ObservesEkadashi(target, ctx.PrevArunodaya.TithiNumber, ctx.Arunodaya.TithiNumber, ctx.NextArunodaya.TithiNumber, pv) {
 		return Match{}, false
 	}
 	return Match{
@@ -571,6 +593,22 @@ func calendarLooksStatic(days []DayContext) bool {
 		}
 	}
 	return true
+}
+
+// upcomingSunriseTithis returns sunrise tithi numbers from days[i] forward (inclusive).
+func upcomingSunriseTithis(days []DayContext, i int) []int {
+	if i < 0 || i >= len(days) {
+		return nil
+	}
+	out := make([]int, 0, 10)
+	for j := i; j < len(days) && j < i+10; j++ {
+		t := days[j].Sunrise.TithiNumber
+		if t == 0 {
+			break
+		}
+		out = append(out, t)
+	}
+	return out
 }
 
 func sampleForKaala(kaala string, ctx DayContext) DayAngas {
