@@ -50,7 +50,7 @@ var yogaNames = [...]string{
 	"Brahma", "Indra", "Vaidhriti",
 }
 
-// Yoga quality: 1 auspicious, 0 neutral, -1 inauspicious (simplified classical set).
+// Yoga quality: 1 auspicious, 0 neutral, -1 inauspicious.
 var yogaQuality = [...]int{
 	-1, 1, 1, 1, 1, -1,
 	1, 1, -1, -1, 1, 1,
@@ -159,8 +159,7 @@ func FromLongitudes(sunLon, moonLon float64) (Tithi, Nakshatra, Yoga, Karana) {
 }
 
 func karanaFromElongation(elong float64) Karana {
-	// 60 karanas in a lunar month; each 6°.
-	idx := int(math.Floor(elong / karanaWidth)) // 0–59
+	idx := int(math.Floor(elong / karanaWidth)) // 0–59 of 60 karanas (6° each)
 	if idx < 0 {
 		idx = 0
 	}
@@ -173,12 +172,10 @@ func karanaFromElongation(elong float64) Karana {
 	case idx == 0:
 		name, number = "Kimstughna", 11
 	case idx >= 57:
-		// last three of Krishna amavasya half: Shakuni, Chatushpada, Naga
 		specials := []string{"Shakuni", "Chatushpada", "Naga"}
 		name = specials[idx-57]
 		number = 8 + (idx - 57)
 	default:
-		// movable karanas cycle Bava..Vishti
 		movable := []string{"Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti"}
 		name = movable[(idx-1)%7]
 		number = ((idx - 1) % 7) + 1
@@ -234,7 +231,6 @@ func FindAngaEndJD(
 	}
 	lo := start
 	hi := start + domain.JulianDay(maxDays)
-	// We want the first jd where lon crosses target going forward from start.
 	startLon := ephemeris.Norm360(lonAt(start))
 	dist0 := forwardTo(startLon, target)
 	if dist0 < 1e-9 {

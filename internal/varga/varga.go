@@ -44,8 +44,7 @@ func signOf(lon float64) (int, string) {
 	return idx + 1, signNames[idx]
 }
 
-// Divide maps a D1 longitude into a varga longitude (start of varga sign + remainder style simplified).
-// Returns the longitude of the beginning of the varga sign for placement.
+// Divide maps a D1 longitude into a varga longitude (start of varga sign).
 func Divide(lon float64, chart ChartID) (float64, error) {
 	lon = ephemeris.Norm360(lon)
 	sign := int(math.Floor(lon / 30)) // 0–11
@@ -54,16 +53,14 @@ func Divide(lon float64, chart ChartID) (float64, error) {
 	switch chart {
 	case D1:
 		return lon, nil
-	case D2: // Hora: first 15° → odd/even rules (Parashara): odd signs Sun/Moon half
+	case D2: // Hora (Parashara)
 		half := 0
 		if posInSign >= 15 {
 			half = 1
 		}
-		// Odd signs (0,2,4...): first half Sun(Leo=4), second Moon(Cancer=3)
-		// Even: first Moon, second Sun
-		odd := sign%2 == 0 // Aries index 0 is odd sign number 1
+		odd := sign%2 == 0 // Aries index 0 = odd sign number 1
 		var vargaSign int
-		if odd { // sign number odd
+		if odd {
 			if half == 0 {
 				vargaSign = 4 // Leo
 			} else {

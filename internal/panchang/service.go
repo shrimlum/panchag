@@ -93,7 +93,6 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 		return nil, err
 	}
 
-	// Civil Y-M-D from the request date (caller supplies calendar day, not an instant).
 	y, m, d := req.Date.Date()
 	dayStart, err := ephemeris.CivilDateStartJD(y, int(m), d, tz)
 	if err != nil {
@@ -132,7 +131,6 @@ func (s *Service) Daily(ctx context.Context, req DailyRequest) (*DailyResult, er
 	}
 	prevSunset := ephemeris.JulianDayToTime(prevSunsetJD)
 
-	// Udaya panchang: angas evaluated at sunrise.
 	pos, err := s.Eph.Positions(ctx, sunriseJD, req.Ayanamsa, []ephemeris.Body{ephemeris.Sun, ephemeris.Moon})
 	if err != nil {
 		return nil, fmt.Errorf("positions: %w", err)

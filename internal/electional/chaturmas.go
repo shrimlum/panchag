@@ -22,9 +22,8 @@ type ChaturmasBounds struct {
 	End   time.Time // sunrise on Devutthani Ekadashi (first day after Chaturmas)
 }
 
-// FindChaturmasBounds locates Devshayani and Devutthani Ekadashi observance days for a Gregorian year.
-// Boundaries use sunrise on the civil observance day (Udaya / puurvaviddha), including kshaya
-// Ekadashi when tithi 11 falls entirely between consecutive sunrises (e.g. Delhi 2026).
+// FindChaturmasBounds locates Devshayani and Devutthani Ekadashi observance days for a Gregorian year
+// (Udaya / puurvaviddha, including kshaya between consecutive sunrises).
 func FindChaturmasBounds(
 	ctx context.Context,
 	panch PanchangProvider,
@@ -81,7 +80,6 @@ func shuklaEkadashiObservance(pd, prev, next *panchang.DailyResult, lunarMonth i
 	}
 	switch pd.Tithi.Number {
 	case 10:
-		// Kshaya Ekadashi: tithi 11 between this sunrise and the next.
 		return next != nil && next.Tithi.Number >= 12
 	case shuklaEkadashi:
 		if prev != nil && prev.LunarMonth.Number == lunarMonth &&

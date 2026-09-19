@@ -105,7 +105,7 @@ func encodeKundaliChart(chart *kundali.Chart) (*panchangv1.KundaliChart, error) 
 	if chart == nil {
 		return nil, nil
 	}
-	// Temporarily rewrite vargas map shape for proto (map[string][]T → map[string]{placements}).
+	// Proto vargas: map[string][]T → map[string]{placements}.
 	type chartDTO struct {
 		BirthTime      time.Time                          `json:"birth_time"`
 		Timezone       string                             `json:"timezone"`

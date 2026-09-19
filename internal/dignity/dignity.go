@@ -33,9 +33,8 @@ var (
 		ephemeris.Jupiter: {9, 12}, ephemeris.Venus: {2, 7},
 		ephemeris.Saturn: {10, 11},
 	}
-	// Natural friendships (simplified classical set).
 	friends = map[ephemeris.Body][]int{
-		ephemeris.Sun:     {1, 4, 5, 9, 10, 11}, // friends' signs (Mars, Moon, Jupiter owned)
+		ephemeris.Sun:     {1, 4, 5, 9, 10, 11}, // friends' signs
 		ephemeris.Moon:    {2, 3, 4, 5, 6},
 		ephemeris.Mars:    {1, 4, 5, 8, 9, 12},
 		ephemeris.Mercury: {2, 3, 6, 7},

@@ -1,8 +1,5 @@
-// Command festivals-import-adyatithi merges supported adyatithi TOML rules into a TSV catalog.
-//
-// Only lunar_month (or empty) with anga tithi|nakshatra|yoga and kaala sunrise/nishita/empty
-// are imported. Relative rules (anchor_festival_id) and description_only are skipped.
-// Existing TSV ids win (not overwritten).
+// Command festivals-import-adyatithi merges supported adyatithi TOML into a TSV catalog
+// (existing TSV ids win). Relative and description_only rules are skipped.
 //
 //	go run ./cmd/festivals-import-adyatithi -adyatithi /path/to/adyatithi -out data/festivals/festivals.tsv
 package main

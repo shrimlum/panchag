@@ -1,6 +1,5 @@
-// Package shadbala computes a classical-shaped six-fold planetary strength (first-pass).
-// Values are reported in rupas (60 virupas = 1 rupa). Full BPS shadbala refinements
-// (uchcha/kendradi/oja-yugma subtleties, full drik, hora/masa) can replace components later.
+// Package shadbala computes a first-pass six-fold planetary strength in rupas
+// (60 virupas = 1 rupa).
 package shadbala
 
 import (
@@ -150,7 +149,6 @@ func sthanaRupas(b ephemeris.Body, sign, house int, degInSign float64) float64 {
 	base := 0.0
 	switch dig {
 	case dignity.Exalted:
-		// Light uchcha improvement: stronger deeper into the exaltation sign (0.75–1.0).
 		if degInSign < 0 {
 			degInSign = 0
 		}
@@ -180,16 +178,14 @@ func sthanaRupas(b ephemeris.Body, sign, house int, degInSign float64) float64 {
 
 func digRupas(b ephemeris.Body, house int) float64 {
 	peak := digPeakHouse[b]
-	// Full digbala at peak; zero 7 houses away; linear in between.
 	d := absInt(house - peak)
 	if d > 6 {
 		d = 12 - d
 	}
-	return math.Max(0, 1.0-float64(d)/6.0) // 0–1 rupa scale (simplified from 60 virupa)
+	return math.Max(0, 1.0-float64(d)/6.0)
 }
 
 func kalaRupas(b ephemeris.Body, isDay, retro bool) float64 {
-	// Day strong: Sun, Jupiter, Venus; Night: Moon, Mars, Saturn; Mercury always mid.
 	dayStrong := map[ephemeris.Body]bool{
 		ephemeris.Sun: true, ephemeris.Jupiter: true, ephemeris.Venus: true,
 	}
@@ -214,14 +210,14 @@ func kalaRupas(b ephemeris.Body, isDay, retro bool) float64 {
 
 func cheshtaRupas(b ephemeris.Body, speed float64, retro bool) float64 {
 	if b == ephemeris.Sun || b == ephemeris.Moon {
-		return 0.3 // luminaries: mid cheshta placeholder
+		return 0.3
 	}
 	if retro {
 		return 0.6
 	}
 	spd := math.Abs(speed)
 	if spd < 0.05 {
-		return 0.5 // stationary-ish
+		return 0.5
 	}
 	if spd > 1.0 {
 		return 0.4
@@ -232,7 +228,6 @@ func cheshtaRupas(b ephemeris.Body, speed float64, retro bool) float64 {
 func drikRupas(b ephemeris.Body, posBy map[string]kundali.PlanetInChart, lagnaSign int) float64 {
 	_ = lagnaSign
 	me := posBy[anga.BodyName(b)]
-	// Benefic aspects add, malefic subtract (simplified 7th aspect only).
 	benefic := map[string]bool{"Jupiter": true, "Venus": true, "Mercury": true, "Moon": true}
 	malefic := map[string]bool{"Saturn": true, "Mars": true, "Sun": true}
 	score := 0.0

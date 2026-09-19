@@ -14,43 +14,38 @@ type DayAngas struct {
 	TithiNumber     int  // 1–30
 	NakshatraNumber int  // 1–27
 	YogaNumber      int  // 1–27
-	LunarMonth      int  // 1–12, 0 = unknown / any
+	LunarMonth      int  // 1–12, 0 = unknown
 	SolarMonth      int  // 1–12 sidereal Sun sign, 0 = unknown
 	WeekdayIndex    int  // 0=Sunday
-	SankrantiInto   int  // 1–12 if this civil day observes that sankranti; 0 = none
+	SankrantiInto   int  // 1–12 if this day observes that sankranti
 	Adhika          bool // amanta adhika māsa
 }
 
 // DayContext is one civil day's inputs for festival matching.
 type DayContext struct {
 	Sunrise          DayAngas
-	Nishita          DayAngas // midpoint of Nishita; Shivaratri / generic Nishita kaala
-	NishitaStart     DayAngas // start of Nishita; Janmashtami Ashtami-vyapini
-	Arunodaya        DayAngas // sunrise−96m; for Vaishnava Ekadashi (priority=vaishnava)
-	Pradosh          DayAngas // shortly after sunset (Godhuli); Diwali / Lakshmi
-	Madhyahna        DayAngas // midday (sunrise–sunset midpoint); Ganesh / Basanta / Rama Navami
-	Aparahna         DayAngas // start of 4th fifth of daytime; Vijayadashami
-	PrevSunrise      DayAngas // previous civil day's sunrise; enables puurvaviddha vriddhi handling
+	Nishita          DayAngas // Nishita midpoint
+	NishitaStart     DayAngas // Nishita start (Janmashtami vyapini)
+	Arunodaya        DayAngas // sunrise−96m (Vaishnava Ekadashi)
+	Pradosh          DayAngas // after sunset (Diwali / Lakshmi)
+	Madhyahna        DayAngas // midday
+	Aparahna         DayAngas // 4th fifth of daytime
+	PrevSunrise      DayAngas
 	PrevNishita      DayAngas
 	PrevNishitaStart DayAngas
 	PrevPradosh      DayAngas
 	PrevMadhyahna    DayAngas
 	PrevAparahna     DayAngas
-	NextSunrise      DayAngas // next civil day's sunrise; enables puurvaviddha kshaya tithi observance
+	NextSunrise      DayAngas
 	NextNishita      DayAngas
 	NextNishitaStart DayAngas
-	NextPradosh      DayAngas // uttaraviddha for Pradosh (e.g. Diwali)
+	NextPradosh      DayAngas
 	NextMadhyahna    DayAngas
 	NextAparahna     DayAngas
-	PrevArunodaya    DayAngas // previous civil day's Arunodaya; Vaishnava Viddha/kshaya
-	NextArunodaya    DayAngas // next civil day's Arunodaya; Vaishnava Athirikta last-day
-	// UpcomingSunriseTithis is sunrise tithi numbers from this day forward (inclusive),
-	// used for Paksha Vardhini Mahadwadashi (Purnima/Amavasya vriddhi). Filled by
-	// MatchCalendar / Service when neighbors are available.
-	UpcomingSunriseTithis []int
-	// AnchorIDs are festival ids matched on this civil day after the primary pass
-	// (filled by MatchCalendar / ApplyRelative).
-	AnchorIDs map[string]bool
+	PrevArunodaya    DayAngas
+	NextArunodaya    DayAngas
+	UpcomingSunriseTithis []int // today→ahead; MatchCalendar/Service
+	AnchorIDs             map[string]bool
 }
 
 // Match is a festival assigned to a civil day.
@@ -62,45 +57,13 @@ type Match struct {
 	Priority string   `json:"priority"`
 }
 
-// MatchDay returns festivals whose timing matches this civil day (non-relative rules).
-// Relative rules (anchor_festival_id set) are skipped; use MatchCalendar or
-// MatchDayWithAnchors after resolving anchors from prior days.
-//
-// Kaala: सूर्योदयः / empty → sunrise angas; निशीथः / nishita → Nishita angas
-// (falls back to sunrise if Nishita unset); अरुणोदयः / arunodaya → Arunodaya;
-// प्रदोषः → Pradosh; मध्याह्नः → Madhyahna; अपराह्णः → Aparahna.
-// Unknown kaala falls back to sunrise. Optional Timing.KaalaFallbacks are tried
-// in order when the preferred kaala does not match (cookbook hierarchy).
-//
-// month_type lunar_month uses LunarMonth; solar_sidereal_month uses SolarMonth.
-// month_number 0 matches any month. Adhika: nija_only rejects adhika days;
-// adhika_only requires Adhika; empty / other → allow both.
-//
-// Priority puurvaviddha (default) with sunrise kaala: Udaya anga at sunrise is
-// the civil day (Drik-class for curated rules). When PrevSunrise is set (e.g.
-// MatchCalendar / month views) and the target anga repeats (vriddhi), only the
-// first civil day matches. When NextSunrise is set and the target tithi is
-// kshaya (sunrise jumps target−1 → target+1), the prior civil day observes
-// (same pattern as electional Chaturmas Ekadashi). Single-day MatchDay is pure
-// Udaya unless NextSunrise is supplied.
-//
-// Smarta Ekadashi stays Udaya + puurvaviddha. Drik/Hamro sometimes list a
-// begin-day (Dashami sunrise + Ekadashi by Madhyahna) and Gauna the next Udaya
-// day; KTM+CHI 2025–2027 showed that Madhyahna discriminator over-fires (~81%)
-// with identical sky samples on true vs false begin cards, so it is not wired.
-//
-// Madhyahna / Aparahna: if the target tithi prevails at sunrise but ends before
-// the daytime sample, puurvaviddha still observes that civil day (short tithi;
-// Drik Basanta/Vijaya).
-//
-// Priority vaishnava (Ekadashi tithi 11/26): Madhva/Drik Arunodaya observance via
-// internal/vaishnava — Athirikta last day only; Paksha Vardhini → Mahadwadashi
-// (Dwadashi) when Purnima/Amavasya is vriddhi (ISKCON list); parallel IDs only.
+// MatchDay matches non-relative rules at sunrise only (Nishita = sunrise).
+// Prefer MatchDayContext / MatchCalendar when kaala neighbors matter.
 func (c *Collection) MatchDay(day DayAngas) []Match {
 	return c.MatchDayContext(DayContext{Sunrise: day, Nishita: day})
 }
 
-// MatchDayContext matches non-relative rules against sunrise/nishita samples.
+// MatchDayContext matches non-relative rules against the day's kaala samples.
 func (c *Collection) MatchDayContext(ctx DayContext) []Match {
 	if c == nil {
 		return nil
@@ -135,7 +98,6 @@ func (c *Collection) MatchDayWithAnchors(ctx DayContext, priorAnchorIDs map[stri
 		if !priorAnchorIDs[r.Timing.AnchorFestivalID] {
 			continue
 		}
-		// Relative rules inherit civil-day placement; no anga re-check.
 		if seen[r.ID] {
 			continue
 		}
@@ -150,10 +112,8 @@ func (c *Collection) MatchDayWithAnchors(ctx DayContext, priorAnchorIDs map[stri
 	return out
 }
 
-// MatchCalendar runs a primary pass then relative offset pass over consecutive civil days.
-// Fills PrevSunrise / NextSunrise / PrevArunodaya from neighbors when unset so
-// puurvaviddha vriddhi/kshaya and Vaishnava Viddha work, unless the whole range
-// looks like a static/frozen ephemeris (identical tithi every day).
+// MatchCalendar matches a civil-day range, filling neighbor samples when unset
+// (unless the range looks like a static/frozen ephemeris).
 func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 	n := len(days)
 	out := make([][]Match, n)
@@ -254,7 +214,6 @@ func (c *Collection) matchIndependent(r Rule, ctx DayContext) (Match, bool) {
 	if isJanmashtamiVaishnavaPriority(r.Timing.Priority) {
 		return c.matchVaishnavaJanmashtami(r, ctx)
 	}
-	// Preferred kaala first, then ordered kaala_fallbacks (cookbook hierarchy).
 	for _, kaala := range r.Timing.KaalaChain() {
 		if m, ok := c.matchAtKaala(r, ctx, kaala); ok {
 			return m, true
@@ -286,8 +245,7 @@ func (c *Collection) matchAtKaala(r Rule, ctx DayContext, kaala string) (Match, 
 		angaLabel = "tithi"
 		kshaya = true
 	}
-	// Madhyahna/Aparahna: when the target tithi prevails at sunrise but ends before the
-	// daytime sample (short tithi), Drik still assigns the festival to that civil day.
+	// Short daytime tithi: still observe if it prevailed at sunrise.
 	if !ok && isPuurvaviddha(r.Timing.Priority) && isDaytimeKaala(kaala) &&
 		monthOK(r.Timing, ctx.Sunrise) && adhikaOK(r.Timing, ctx.Sunrise) {
 		if sunOK, sunLabel := angaMatches(r.Timing, ctx.Sunrise); sunOK {
@@ -299,27 +257,20 @@ func (c *Collection) matchAtKaala(r Rule, ctx DayContext, kaala string) (Match, 
 	if !ok {
 		return Match{}, false
 	}
-	// Puurvaviddha: on vriddhi, only the first civil day observes (per sample kaala).
+	// Puurvaviddha: vriddhi → first civil day only.
 	if !kshaya && isPuurvaviddha(r.Timing.Priority) {
 		prev := prevSampleForKaala(kaala, ctx)
 		if prevHasTargetAnga(r.Timing, prev) {
 			return Match{}, false
 		}
-		// Sunrise fallback must also respect prior-day daytime (or sunrise) presence of
-		// the target — otherwise Tritiya vriddhi fires on the second morning when
-		// Madhyahna has already moved on (Akshaya/Ganesh 2026 regression).
-		if sunriseFallback {
-			if prevHasTargetAnga(r.Timing, ctx.PrevSunrise) {
-				return Match{}, false
-			}
+		if sunriseFallback && prevHasTargetAnga(r.Timing, ctx.PrevSunrise) {
+			return Match{}, false
 		}
-		// Prefer earlier kaalas in the chain on the previous day: Madhyahna Tritiya
-		// day1 must not also fire Udaya Tritiya day2 (Akshaya KTM 2026).
 		if priorDayHigherKaalaHadTarget(r.Timing, ctx, kaala) {
 			return Match{}, false
 		}
 	}
-	// Uttaraviddha: on vriddhi, only the last civil day observes (per sample kaala).
+	// Uttaraviddha: vriddhi → last civil day only.
 	if !kshaya && isUttaraviddha(r.Timing.Priority) {
 		next := nextSampleForKaala(kaala, ctx)
 		if nextHasTargetAnga(r.Timing, next) {
@@ -377,7 +328,6 @@ func (c *Collection) matchVaishnavaEkadashi(r Rule, ctx DayContext) (Match, bool
 	}, true
 }
 
-// matchSmartaJanmashtami: best Krishna Ashtami–Rohini combination at Nishita.
 func (c *Collection) matchSmartaJanmashtami(r Rule, ctx DayContext) (Match, bool) {
 	if strings.ToLower(r.Timing.AngaType) != "tithi" || r.Timing.AngaNumber != janmashtami.KrishnaAshtami {
 		return Match{}, false
@@ -433,7 +383,6 @@ func (c *Collection) matchSmartaJanmashtami(r Rule, ctx DayContext) (Match, bool
 	}, true
 }
 
-// matchVaishnavaJanmashtami: Ashtami at sunrise — never a Saptami civil date.
 func (c *Collection) matchVaishnavaJanmashtami(r Rule, ctx DayContext) (Match, bool) {
 	if strings.ToLower(r.Timing.AngaType) != "tithi" || r.Timing.AngaNumber != janmashtami.KrishnaAshtami {
 		return Match{}, false
@@ -445,8 +394,7 @@ func (c *Collection) matchVaishnavaJanmashtami(r Rule, ctx DayContext) (Match, b
 	if !janmashtami.ObservesVaishnava(sample.TithiNumber) {
 		return Match{}, false
 	}
-	// Vriddhi Ashtami sunrises: prefer the later day (uttaraviddha) — matches Drik
-	// ISKCON when Ashtami covers two mornings (e.g. KTM 2028).
+	// Vriddhi Ashtami: last sunrise day only.
 	if ctx.NextSunrise.TithiNumber == janmashtami.KrishnaAshtami {
 		return Match{}, false
 	}
@@ -519,7 +467,6 @@ func isSunriseKaala(kaala string) bool {
 	}
 }
 
-// isDaytimeKaala is Madhyahna or Aparahna — samples that can miss a short morning tithi.
 func isDaytimeKaala(kaala string) bool {
 	switch normalizeKaala(kaala) {
 	case "madhyahna", "madhyahnaḥ", "मध्याह्नः", "मध्याह्न",
@@ -532,14 +479,12 @@ func isDaytimeKaala(kaala string) bool {
 
 func prevHasTargetAnga(t Timing, prev DayAngas) bool {
 	if prev.TithiNumber == 0 && prev.NakshatraNumber == 0 && prev.YogaNumber == 0 {
-		return false // unset
+		return false
 	}
 	ok, _ := angaMatches(t, prev)
 	return ok
 }
 
-// priorDayHigherKaalaHadTarget is true when a kaala preferred over currentKaala
-// (earlier in KaalaChain) already carried the target on the previous civil day.
 func priorDayHigherKaalaHadTarget(t Timing, ctx DayContext, currentKaala string) bool {
 	cur := normalizeKaala(currentKaala)
 	for _, k := range t.KaalaChain() {
@@ -561,8 +506,6 @@ func nextHasTargetAnga(t Timing, next DayAngas) bool {
 	return ok
 }
 
-// kshayaTithiObservance is true when target tithi never prevails at sunrise:
-// today is target−1 and the next sunrise is target+1 (wrap 1↔30).
 func kshayaTithiObservance(target int, today, next DayAngas) bool {
 	if target < 1 || target > 30 || today.TithiNumber < 1 || next.TithiNumber < 1 {
 		return false
@@ -578,7 +521,6 @@ func kshayaTithiObservance(target int, today, next DayAngas) bool {
 	return today.TithiNumber == pred && next.TithiNumber == succ
 }
 
-// calendarLooksStatic is true when every sunrise tithi is identical (fake/frozen eph).
 func calendarLooksStatic(days []DayContext) bool {
 	if len(days) < 2 {
 		return false
@@ -595,7 +537,6 @@ func calendarLooksStatic(days []DayContext) bool {
 	return true
 }
 
-// upcomingSunriseTithis returns sunrise tithi numbers from days[i] forward (inclusive).
 func upcomingSunriseTithis(days []DayContext, i int) []int {
 	if i < 0 || i >= len(days) {
 		return nil
@@ -639,7 +580,6 @@ func sampleForKaala(kaala string, ctx DayContext) DayAngas {
 		}
 		return ctx.Sunrise
 	default:
-		// सूर्योदयः, empty, unknown → sunrise
 		return ctx.Sunrise
 	}
 }
@@ -676,7 +616,6 @@ func nextSampleForKaala(kaala string, ctx DayContext) DayAngas {
 
 func normalizeKaala(s string) string {
 	s = strings.TrimSpace(strings.ToLower(s))
-	// Strip combining marks lightly: keep Devanagari as-is for switch above.
 	var b strings.Builder
 	for _, r := range s {
 		if unicode.IsSpace(r) {
@@ -709,7 +648,6 @@ func monthOK(t Timing, day DayAngas) bool {
 }
 
 func adhikaOK(t Timing, day DayAngas) bool {
-	// Solar sankranti festivals are independent of lunar adhika māsa.
 	if strings.EqualFold(t.AngaType, "sankranti") ||
 		strings.EqualFold(t.MonthType, "solar_sidereal_month") {
 		return true

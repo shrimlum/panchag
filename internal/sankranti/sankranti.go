@@ -1,8 +1,6 @@
 // Package sankranti finds nirayana Sun ingresses and saura (solar) months.
-//
-// Most sankranti festival days follow the local civil Y-M-D of the ingress
-// moment (Drik Mesha/Kanya listing). Makara (Maghe) uses Drik’s sunset rule:
-// daytime transit → that civil day; after sunset → next sunrise’s civil day.
+// Non-Makara festival days use the ingress civil date; Makara uses Drik’s sunset rule
+// (daytime → that day; after sunset → next sunrise).
 package sankranti
 
 import (
@@ -68,9 +66,7 @@ type DayWindows struct {
 	PrevSunset  time.Time
 }
 
-// Observes reports whether ingress falls on the same local civil Y-M-D as
-// dayStart (midnight in the location timezone). Used for non-Makara sankrantis
-// (Drik Mesha/Kanya festival listing = transit civil date).
+// Observes reports whether ingress falls on the same local civil Y-M-D as dayStart.
 func Observes(ingress, dayStart time.Time) bool {
 	loc := dayStart.Location()
 	if loc == nil {
@@ -81,18 +77,14 @@ func Observes(ingress, dayStart time.Time) bool {
 	return iy == dy && im == dm && id == dd
 }
 
-// ObservesMakara reports Makara (Maghe) festival / Magh-1 observation for a
-// civil day using Drik’s sunset rule: daytime transit → that day; after sunset
-// → next sunrise’s civil day (Punya Kaal postponed until next sunrise).
+// ObservesMakara: daytime transit → that day; after sunset → next sunrise’s civil day.
 func ObservesMakara(ingress time.Time, w DayWindows) bool {
 	if w.Sunrise.IsZero() || w.Sunset.IsZero() {
 		return false
 	}
-	// Daytime: [sunrise, sunset] on this civil day.
 	if !ingress.Before(w.Sunrise) && !ingress.After(w.Sunset) {
 		return true
 	}
-	// After previous sunset and before this sunrise → observe this morning.
 	if !w.PrevSunset.IsZero() && !ingress.Before(w.PrevSunset) && ingress.Before(w.Sunrise) {
 		return true
 	}
@@ -385,7 +377,6 @@ func (s *Service) ObservationCivilDate(ctx context.Context, loc domain.Location,
 	if ObservesMakara(ing.Time, w) {
 		return dayStart, nil
 	}
-	// After sunset on transit day → next sunrise civil day.
 	if local.After(w.Sunset) {
 		return dayStart.AddDate(0, 0, 1), nil
 	}

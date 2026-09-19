@@ -1,5 +1,4 @@
-// Package ephemeris defines ports for astronomical calculations.
-// Concrete Swiss Ephemeris code lives only in package swe.
+// Package ephemeris defines astronomy ports; Swiss Ephemeris lives in package swe.
 package ephemeris
 
 import (

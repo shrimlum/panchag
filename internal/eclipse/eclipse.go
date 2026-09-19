@@ -1,6 +1,4 @@
-// Package eclipse detects solar/lunar eclipses.
-// Prefers ephemeris.EclipseFinder (Swiss when_* APIs) when the adapter provides it;
-// otherwise falls back to coarse Sun/Moon/node geometry.
+// Package eclipse detects solar/lunar eclipses (Swiss when_* when available; else coarse geometry).
 package eclipse
 
 import (

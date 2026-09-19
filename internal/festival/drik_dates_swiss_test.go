@@ -95,10 +95,7 @@ func TestDrikFestivalDates2026Swiss(t *testing.T) {
 	}
 }
 
-// TestDrikFestivalPins2017_2030Swiss loads Drik-agreed pins for Kathmandu and
-// Chicago across 2017–2030 (historical + four years ahead from 2026). Generated
-// from live API × Drik calendar sweeps; open mismatches are omitted until
-// criteria settle.
+// TestDrikFestivalPins2017_2030Swiss pins Drik-agreed KTM/CHI dates across 2017–2030.
 func TestDrikFestivalPins2017_2030Swiss(t *testing.T) {
 	svc, ktm, chi := drikSwissSvc(t)
 

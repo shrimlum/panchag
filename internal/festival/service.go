@@ -42,9 +42,6 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Neighbor samples for vriddhi/Gauna/Athirikta/kshaya. Skip PrevSunrise /
-	// NextArunodaya when the ephemeris is frozen (identical sunrise every day) so
-	// single-day fakes still match; real calendars differ across neighbors.
 	prevCtx, prevErr := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, -1), req.Ayanamsa)
 	nextCtx, nextErr := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, 1), req.Ayanamsa)
 	static := prevErr == nil && nextErr == nil &&
@@ -73,7 +70,6 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 		}
 	}
 	if !static {
-		// Paksha Vardhini needs sunrise tithis through Purnima/Amavasya (~4–6 days).
 		ahead := []int{dayCtx.Sunrise.TithiNumber}
 		for off := 1; off <= 8; off++ {
 			nc, err := s.dayContext(ctx, req.Location, req.Date.AddDate(0, 0, off), req.Ayanamsa)
@@ -153,7 +149,6 @@ type MonthResult struct {
 }
 
 // Month computes festivals for each day of a Gregorian month.
-// Uses MatchCalendar so puurvaviddha vriddhi (first civil day only) applies across the range.
 func (s *Service) Month(ctx context.Context, req MonthRequest) (*MonthResult, error) {
 	if req.Year < 1 || req.Month < 1 || req.Month > 12 {
 		return nil, fmt.Errorf("festival: invalid year/month")
@@ -244,8 +239,7 @@ func (s *Service) contextFromDaily(ctx context.Context, loc domain.Location, aya
 		if na, err := s.angasAt(ctx, aya, mid); err == nil {
 			nishitaAngas = stamp(na)
 		}
-		// Start-of-window sample: tithis that expire early in Nishita still count
-		// for Janmashtami Nishita-vyapini (midpoint would already be the next tithi).
+		// Nishita start: catch Ashtami that expires before midpoint (Janmashtami).
 		if na, err := s.angasAt(ctx, aya, nish.Start); err == nil {
 			nishitaStartAngas = stamp(na)
 		}
@@ -258,7 +252,6 @@ func (s *Service) contextFromDaily(ctx context.Context, loc domain.Location, aya
 	}
 
 	pradoshAngas := sunrise
-	// Pradosh / Godhuli: shortly after sunset (Drik Diwali Pradosh+Amavasya).
 	pradoshT := daily.Sunset.Add(12 * time.Minute)
 	if na, err := s.angasAt(ctx, aya, pradoshT); err == nil {
 		pradoshAngas = stamp(na)
@@ -273,7 +266,6 @@ func (s *Service) contextFromDaily(ctx context.Context, loc domain.Location, aya
 	}
 
 	aparahnaAngas := sunrise
-	// Classical 5-part day: Aparahna starts at 3/5 of daytime.
 	if parts := muhurta.DayParts(daily.Sunrise, daily.Sunset, 5); len(parts) == 5 {
 		mid := parts[3].Start.Add(parts[3].End.Sub(parts[3].Start) / 2)
 		if na, err := s.angasAt(ctx, aya, mid); err == nil {

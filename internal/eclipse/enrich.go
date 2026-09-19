@@ -83,9 +83,8 @@ func enrichCultural(
 	return nil
 }
 
-// resolveSutakContacts prefers local contacts when the eclipse is visible locally;
-// otherwise uses global contacts. Partial lunar events often expose only
-// second/third (umbral) contacts — treat those as start/end when first/fourth absent.
+// resolveSutakContacts prefers local contacts when visible; else global.
+// Partial lunar: second/third stand in for missing first/fourth.
 func resolveSutakContacts(ev *Eclipse, global ephemeris.EclipseContacts) (first, end *time.Time) {
 	if ev.Local != nil && ev.Local.Visible {
 		c := ev.Local.Contacts

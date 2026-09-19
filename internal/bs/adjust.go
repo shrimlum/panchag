@@ -74,7 +74,6 @@ func ComputeAdjustments(astro, civil *Calendar) *AdjustmentBook {
 		ya.YearLengthDelta = civilSum - astroSum
 		book.Years = append(book.Years, ya)
 	}
-	// Stable order by year
 	sortYearAdjustments(book.Years)
 	sortMonthAdjustments(book.Months)
 	return book
@@ -101,7 +100,6 @@ func sortMonthAdjustments(a []MonthAdjustment) {
 }
 
 // ApplyAdjustments returns a new calendar = astro month lengths + deltas (missing years skipped).
-// This is the hook for “once we understand the pattern, adjust ourselves.”
 func ApplyAdjustments(astro *Calendar, book *AdjustmentBook) (*Calendar, error) {
 	if astro == nil || book == nil {
 		return nil, fmt.Errorf("bs: nil astro or adjustment book")

@@ -6,9 +6,6 @@ import (
 	"github.com/shrimlum/panchang/internal/festival"
 )
 
-// Drik Smarta begin-day (Dashami sunrise + Ekadashi by Madhyahna) is not wired:
-// across KTM+CHI 2025–2027 the Madhyahna rule over-fires (~81%) and true/false
-// begin cases share identical sunrise/mid/aparahna/arun samples. Smarta stays Udaya.
 func TestSmartaEkadashiRejectsBeginDayKeepsUdaya(t *testing.T) {
 	col := loadMiniVaishnavaCatalog(t)
 	begin := festival.DayContext{

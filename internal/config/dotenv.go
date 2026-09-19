@@ -7,9 +7,7 @@ import (
 	"strings"
 )
 
-// LoadDotEnv loads KEY=VALUE pairs from path into the process environment
-// only when the key is not already set (real env wins). Missing file is a no-op.
-// Supports optional surrounding quotes and ignores blank lines and # comments.
+// LoadDotEnv loads KEY=VALUE pairs from path when unset (real env wins). Missing file is a no-op.
 func LoadDotEnv(path string) error {
 	f, err := os.Open(path)
 	if err != nil {

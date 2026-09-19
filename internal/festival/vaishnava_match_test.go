@@ -88,7 +88,6 @@ func TestVaishnavaNamedMonthFilter(t *testing.T) {
 
 func TestVaishnavaEkadashiPakshaVardhiniMahadwadashi(t *testing.T) {
 	col := loadMiniVaishnavaCatalog(t)
-	// Same paksha: Ekadashi then Dwadashi, with Purnima spanning two sunrises later.
 	days := []festival.DayContext{
 		{Sunrise: festival.DayAngas{TithiNumber: 11, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 11, LunarMonth: 5}},
 		{Sunrise: festival.DayAngas{TithiNumber: 12, LunarMonth: 5}, Arunodaya: festival.DayAngas{TithiNumber: 12, LunarMonth: 5}},

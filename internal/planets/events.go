@@ -101,9 +101,8 @@ func (s *Service) Events(ctx context.Context, req RangeRequest) ([]Event, error)
 			signA, nameA := anga.SignFromLongitude(a.Longitude)
 			signC, nameC := anga.SignFromLongitude(c.Longitude)
 			if signA != signC {
-				// Approximate crossing time by linear interpolation in longitude.
 				crossLon := float64(signC-1) * 30
-				if signC < signA { // wrapped
+				if signC < signA {
 					crossLon = float64(signA) * 30
 					if crossLon >= 360 {
 						crossLon = 0
@@ -114,12 +113,10 @@ func (s *Service) Events(ctx context.Context, req RangeRequest) ([]Event, error)
 				detail := fmt.Sprintf("%s enters %s", anga.BodyName(b), nameC)
 				typ := EventSignIngress
 				if b == ephemeris.Sun {
-					// Precise sankranti times come from Sankranti service below.
-					continue
+					continue // sankranti filled below
 				}
 				out = append(out, Event{Type: typ, Body: anga.BodyName(b), Time: tm, Detail: detail, Longitude: crossLon})
 			}
-			// Station: speed sign flip
 			if a.Speed == 0 || c.Speed == 0 {
 				continue
 			}

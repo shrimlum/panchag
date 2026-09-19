@@ -1,8 +1,5 @@
-// Package bs implements Nepali solar Bikram Sambat conversion.
-//
-// Default conversion uses civil (NPNS-aligned) month-length tables.
-// Astronomy generation (sankranti) and civil−astro adjustments remain for study
-// and a future self-tuning path. Runtime conversion does not call ephemeris.
+// Package bs implements Nepali solar Bikram Sambat conversion via civil month-length tables.
+// Astronomy generation and civil−astro adjustments are for study; runtime conversion skips ephemeris.
 package bs
 
 import (

@@ -154,7 +154,6 @@ func findNewMoon(ctx context.Context, eph ephemeris.BodyLongitudes, near domain.
 			}
 			nm := refineConjunction(ctx, eph, lo, hi, aya)
 			if dir < 0 && !(nm < near) {
-				// Should be strictly before; continue searching.
 				prev, ePrev = jd, e
 				continue
 			}
@@ -169,15 +168,10 @@ func findNewMoon(ctx context.Context, eph ephemeris.BodyLongitudes, near domain.
 	return 0, fmt.Errorf("anga: no new moon within %.0f days (dir=%d)", newMoonHorizon, dir)
 }
 
-// crossedConjunction reports whether elong increased through 0° between samples.
-// Lunar elongation (Moon−Sun) increases ~12°/day; conjunction is the 0° wrap.
 func crossedConjunction(e0, e1 float64, dir int) bool {
 	if dir > 0 {
-		// Forward in time: wrap when elong jumps down across 0 (e.g. 350 → 10).
 		return e1 < e0 && (e0-e1) > 180
 	}
-	// Backward in time: same geometric wrap when stepping from later→earlier sample
-	// is stored as ePrev=later, e=earlier; wrap when earlier > later by >180.
 	return e0 < e1 && (e1-e0) > 180
 }
 
@@ -188,8 +182,7 @@ func refineConjunction(ctx context.Context, eph ephemeris.BodyLongitudes, lo, hi
 		if err != nil {
 			return hi
 		}
-		// Elongation in [0,360). After conjunction, elong is small; before, large.
-		// Prefer the side still "before" wrap: if e > 180, mid is still before conjunction.
+		// Prefer side still before conjunction (elong > 180).
 		if e > 180 {
 			lo = mid
 		} else {

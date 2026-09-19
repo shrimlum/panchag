@@ -62,13 +62,8 @@ func tierFromScore(score float64) Tier {
 	}
 }
 
-// ScoreSign applies moon_sign_gochara_v2 heuristics for one janma rashi.
-//
-// First-pass popular gochara rules (not classical phalit-complete):
-//   - +1 if Chandra balam present (Moon in 1/3/6/7/10/11 from janma)
-//   - +1 if Jupiter in 2/5/7/9/11
-//   - −1 if Saturn in 1/8/12
-//   - −1 if Rahu in 1/8/12
+// ScoreSign applies moon_sign_gochara_v2 heuristics for one janma rashi
+// (popular first-pass gochara, not classical phalit-complete).
 func ScoreSign(janma int, p PlanetRashis) (SignEntry, error) {
 	if janma < 1 || janma > 12 {
 		return SignEntry{}, fmt.Errorf("rashifal: janma rashi out of range")

@@ -99,10 +99,7 @@ func Score(boy, girl Person) *Result {
 	return res
 }
 
-// applyCancellations uses north_indian_common exceptions:
-// Nadi: same Moon rashi; OR same nakshatra different pada; OR mutual rashi-lord friendship (GrahaMaitri=5).
-// Bhakoot: mutual rashi-lord friendship (GrahaMaitri=5).
-// When cancelled, full koota points are restored and the dosha flag is cleared.
+// applyCancellations restores Nadi/Bhakoot under north_indian_common exceptions.
 func applyCancellations(res *Result) {
 	boy, girl := res.Boy, res.Girl
 	maitri := friendScore(rashiLord[boy.Rashi-1], rashiLord[girl.Rashi-1])
