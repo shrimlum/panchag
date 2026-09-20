@@ -40,7 +40,10 @@ func locFromProto(lq *panchangv1.LocationQuery) (locQuery, error) {
 	var date time.Time
 	var err error
 	if lq.GetDate() == "" {
-		date = time.Now().UTC()
+		date, err = defaultCivilDate(tz)
+		if err != nil {
+			return locQuery{}, err
+		}
 	} else {
 		date, err = time.Parse("2006-01-02", lq.GetDate())
 		if err != nil {

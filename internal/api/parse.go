@@ -17,6 +17,26 @@ type locQuery struct {
 	Ayanamsa ephemeris.Ayanamsa
 }
 
+// nowFn is the clock for default civil dates (tests override).
+var nowFn = time.Now
+
+// civilTodayInTimezone returns the civil Y-M-D in tz as UTC midnight (cache-key stable).
+func civilTodayInTimezone(tz string, now time.Time) (time.Time, error) {
+	if tz == "" {
+		tz = "UTC"
+	}
+	loc, err := domain.LoadLocation(tz)
+	if err != nil {
+		return time.Time{}, err
+	}
+	y, m, d := now.In(loc).Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC), nil
+}
+
+func defaultCivilDate(tz string) (time.Time, error) {
+	return civilTodayInTimezone(tz, nowFn())
+}
+
 type kundaliBody struct {
 	Lat           float64 `json:"lat"`
 	Lon           float64 `json:"lon"`
@@ -55,7 +75,10 @@ func parseLocQuery(r *http.Request) (locQuery, error) {
 	dateStr := q.Get("date")
 	var date time.Time
 	if dateStr == "" {
-		date = time.Now().UTC()
+		date, err = defaultCivilDate(tz)
+		if err != nil {
+			return locQuery{}, err
+		}
 	} else {
 		date, err = time.Parse("2006-01-02", dateStr)
 		if err != nil {

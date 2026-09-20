@@ -7,7 +7,7 @@ Layers used by the API for performance. Deterministic astronomy results are safe
 | Layer | Where | Default TTL | Scope |
 |-------|--------|-------------|--------|
 | HTTP GET response | In-process (`CACHE_TTL_SECONDS`) | ~60s | **Not used for Connect RPCs** (POST). Kept for probes only if ever applicable; prefer Redis + BFF cache |
-| Compute (panchang/muhurta daily) | Redis (`COMPUTE_CACHE_TTL_SECONDS`, default 86400) | ~24h | Shared across pods; keys `panchang:daily:v2:…` / `muhurta:daily:v2:…` |
+| Compute (panchang/muhurta daily) | Redis (`COMPUTE_CACHE_TTL_SECONDS`, default 86400) | ~24h | Shared across pods; keys `panchang:daily:v2:…` / `muhurta:daily:v2:…` (civil `YYYY-MM-DD` from request, or **location timezone “today”** when date omitted) |
 | Nominatim search | In-process on the geocoder | 1h | Per process; max 512 entries |
 | Electional chaturmas / eclipse sutak | In-process maps on `electional.Service` | Process lifetime | Cleared on API restart |
 
