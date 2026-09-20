@@ -45,11 +45,11 @@ func Names(k Kind) (en, ne string) {
 	case KindVernalEquinox:
 		return "Vernal Equinox", "वसन्त विषुव"
 	case KindSummerSolstice:
-		return "Summer Solstice", "ग्रीष्म अयनांत"
+		return "Summer Solstice", "ग्रीष्म अयनान्त"
 	case KindAutumnalEquinox:
 		return "Autumnal Equinox", "शरद विषुव"
 	case KindWinterSolstice:
-		return "Winter Solstice", "शीत अयनांत"
+		return "Winter Solstice", "शीत अयनान्त"
 	default:
 		return "", ""
 	}
