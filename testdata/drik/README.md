@@ -22,7 +22,7 @@ For each fixture city/date we assert (when `expect` fields are set):
 | Udaya Lagna / Panchaka Rahita | muhurta daily tables (rahita = weekday rule table) |
 | Festival Gregorian day | `festival.Service` (Udaya / puurvaviddha) |
 
-**Intentional omissions (not Phase B failures):** Anandadi yogas; BPS shadbala; ethnic calendars; Nepal Sambat jatras. Smarta/Vaishnava **Janmashtami** and **Ekadashi** parallel IDs are implemented.
+**Intentional omissions (not Phase B failures):** Anandadi yogas; BPS shadbala; ethnic calendars; Nepal Sambat jatras. Smarta/Vaishnava **Janmashtami** and **Ekadashi** parallel IDs are implemented. Yearly Drik Ekadashi lists (Smarta + ISKCON, Kathmandu + Chicago, 2016–2028) live in `ekadashi_dates_2016_2028.json` (not a day-page fixture).
 
 **Rule-verified (not always on Drik UI):** Tarabalam/Chandrabalam tables; electional purpose scoring (`/v1/muhurta/for`).
 
@@ -60,5 +60,13 @@ observation (Drik Observation Date). **Akshaya Tritiya** and **Radha Ashtami** u
 ignore lunar adhika/`nija_only`. **Krishna Janmashtami:** `krishna-janmashtami` =
 Smarta (Nishita Ashtami–Rohini / Jayanti); `krishna-janmashtami-vaishnava` =
 Vaishnava/ISKCON (Udaya Ashtami, never Saptami).
+
+## Ekadashi yearly goldens (2016–2028)
+
+`ekadashi_dates_2016_2028.json` — scraped Drik Smarta
+(`/vrats/ekadashidates.html`) and ISKCON (`/iskcon/iskcon-ekadashi-list.html`)
+for Kathmandu (1283240) and Chicago (4887398). Consumed by
+`TestDrikEkadashiGoldens2016_2028` in `internal/festival`. `smarta_primary`
+is the family fast day (first Udaya; kshaya; alpa-Gauna when leftover at the next sunrise dies within 2 muhurtas).
 
 

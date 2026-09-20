@@ -7,6 +7,7 @@ import (
 
 	"github.com/shrimlum/panchang/internal/anga"
 	"github.com/shrimlum/panchang/internal/domain"
+	"github.com/shrimlum/panchang/internal/ekadashi"
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
@@ -54,6 +55,8 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 		dayCtx.PrevPradosh = prevCtx.Pradosh
 		dayCtx.PrevMadhyahna = prevCtx.Madhyahna
 		dayCtx.PrevAparahna = prevCtx.Aparahna
+		dayCtx.PrevAfterSunrise = prevCtx.AfterSunrise
+		dayCtx.PrevAfterSunriseShort = prevCtx.AfterSunriseShort
 		if !static {
 			dayCtx.PrevSunrise = prevCtx.Sunrise
 		}
@@ -65,6 +68,8 @@ func (s *Service) Day(ctx context.Context, req DayRequest) (*DayResult, error) {
 		dayCtx.NextPradosh = nextCtx.Pradosh
 		dayCtx.NextMadhyahna = nextCtx.Madhyahna
 		dayCtx.NextAparahna = nextCtx.Aparahna
+		dayCtx.NextAfterSunrise = nextCtx.AfterSunrise
+		dayCtx.NextAfterSunriseShort = nextCtx.AfterSunriseShort
 		if !static {
 			dayCtx.NextArunodaya = nextCtx.Arunodaya
 		}
@@ -273,14 +278,25 @@ func (s *Service) contextFromDaily(ctx context.Context, loc domain.Location, aya
 		}
 	}
 
+	afterSunrise := sunrise
+	if na, err := s.angasAt(ctx, aya, daily.Sunrise.Add(ekadashi.AlpaWindow)); err == nil {
+		afterSunrise = stamp(na)
+	}
+	afterSunriseShort := sunrise
+	if na, err := s.angasAt(ctx, aya, daily.Sunrise.Add(ekadashi.AlpaShortWindow)); err == nil {
+		afterSunriseShort = stamp(na)
+	}
+
 	return DayContext{
-		Sunrise:      sunrise,
-		Nishita:      nishitaAngas,
-		NishitaStart: nishitaStartAngas,
-		Arunodaya:    arunodayaAngas,
-		Pradosh:      pradoshAngas,
-		Madhyahna:    madhyahnaAngas,
-		Aparahna:     aparahnaAngas,
+		Sunrise:           sunrise,
+		Nishita:           nishitaAngas,
+		NishitaStart:      nishitaStartAngas,
+		Arunodaya:         arunodayaAngas,
+		Pradosh:           pradoshAngas,
+		Madhyahna:         madhyahnaAngas,
+		Aparahna:          aparahnaAngas,
+		AfterSunrise:      afterSunrise,
+		AfterSunriseShort: afterSunriseShort,
 	}, nil
 }
 

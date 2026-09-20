@@ -5,6 +5,7 @@ import (
 	"unicode"
 
 	"github.com/shrimlum/panchang/internal/anga"
+	"github.com/shrimlum/panchang/internal/ekadashi"
 	"github.com/shrimlum/panchang/internal/janmashtami"
 	"github.com/shrimlum/panchang/internal/vaishnava"
 )
@@ -23,27 +24,33 @@ type DayAngas struct {
 
 // DayContext is one civil day's inputs for festival matching.
 type DayContext struct {
-	Sunrise          DayAngas
-	Nishita          DayAngas // Nishita midpoint
-	NishitaStart     DayAngas // Nishita start (Janmashtami vyapini)
-	Arunodaya        DayAngas // sunrise−96m (Vaishnava Ekadashi)
-	Pradosh          DayAngas // after sunset (Diwali / Lakshmi)
-	Madhyahna        DayAngas // midday
-	Aparahna         DayAngas // 4th fifth of daytime
-	PrevSunrise      DayAngas
-	PrevNishita      DayAngas
-	PrevNishitaStart DayAngas
-	PrevPradosh      DayAngas
-	PrevMadhyahna    DayAngas
-	PrevAparahna     DayAngas
-	NextSunrise      DayAngas
-	NextNishita      DayAngas
-	NextNishitaStart DayAngas
-	NextPradosh      DayAngas
-	NextMadhyahna    DayAngas
-	NextAparahna     DayAngas
-	PrevArunodaya    DayAngas
-	NextArunodaya    DayAngas
+	Sunrise               DayAngas
+	Nishita               DayAngas // Nishita midpoint
+	NishitaStart          DayAngas // Nishita start (Janmashtami vyapini)
+	Arunodaya             DayAngas // sunrise−96m (Vaishnava Ekadashi)
+	Pradosh               DayAngas // after sunset (Diwali / Lakshmi)
+	Madhyahna             DayAngas // midday
+	Aparahna              DayAngas // 4th fifth of daytime
+	AfterSunrise          DayAngas // sunrise + ekadashi.AlpaWindow (96m)
+	AfterSunriseShort     DayAngas // sunrise + ekadashi.AlpaShortWindow (48m)
+	PrevSunrise           DayAngas
+	PrevNishita           DayAngas
+	PrevNishitaStart      DayAngas
+	PrevPradosh           DayAngas
+	PrevMadhyahna         DayAngas
+	PrevAparahna          DayAngas
+	PrevAfterSunrise      DayAngas
+	PrevAfterSunriseShort DayAngas
+	NextSunrise           DayAngas
+	NextNishita           DayAngas
+	NextNishitaStart      DayAngas
+	NextPradosh           DayAngas
+	NextMadhyahna         DayAngas
+	NextAparahna          DayAngas
+	NextAfterSunrise      DayAngas
+	NextAfterSunriseShort DayAngas
+	PrevArunodaya         DayAngas
+	NextArunodaya         DayAngas
 	UpcomingSunriseTithis []int // today→ahead; MatchCalendar/Service
 	AnchorIDs             map[string]bool
 }
@@ -138,6 +145,12 @@ func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 		if !static && i > 0 && days[i].PrevAparahna.TithiNumber == 0 && days[i].PrevAparahna.NakshatraNumber == 0 {
 			days[i].PrevAparahna = days[i-1].Aparahna
 		}
+		if !static && i > 0 && days[i].PrevAfterSunrise.TithiNumber == 0 && days[i].PrevAfterSunrise.NakshatraNumber == 0 {
+			days[i].PrevAfterSunrise = days[i-1].AfterSunrise
+		}
+		if !static && i > 0 && days[i].PrevAfterSunriseShort.TithiNumber == 0 && days[i].PrevAfterSunriseShort.NakshatraNumber == 0 {
+			days[i].PrevAfterSunriseShort = days[i-1].AfterSunriseShort
+		}
 		if !static && i+1 < n && days[i].NextSunrise.TithiNumber == 0 && days[i].NextSunrise.NakshatraNumber == 0 {
 			days[i].NextSunrise = days[i+1].Sunrise
 		}
@@ -155,6 +168,12 @@ func (c *Collection) MatchCalendar(days []DayContext) [][]Match {
 		}
 		if !static && i+1 < n && days[i].NextAparahna.TithiNumber == 0 && days[i].NextAparahna.NakshatraNumber == 0 {
 			days[i].NextAparahna = days[i+1].Aparahna
+		}
+		if !static && i+1 < n && days[i].NextAfterSunrise.TithiNumber == 0 && days[i].NextAfterSunrise.NakshatraNumber == 0 {
+			days[i].NextAfterSunrise = days[i+1].AfterSunrise
+		}
+		if !static && i+1 < n && days[i].NextAfterSunriseShort.TithiNumber == 0 && days[i].NextAfterSunriseShort.NakshatraNumber == 0 {
+			days[i].NextAfterSunriseShort = days[i+1].AfterSunriseShort
 		}
 		if !static && i > 0 && days[i].PrevArunodaya.TithiNumber == 0 && days[i].PrevArunodaya.NakshatraNumber == 0 {
 			days[i].PrevArunodaya = days[i-1].Arunodaya
@@ -207,6 +226,9 @@ func (c *Collection) matchIndependent(r Rule, ctx DayContext) (Match, bool) {
 	}
 	if isVaishnavaPriority(r.Timing.Priority) {
 		return c.matchVaishnavaEkadashi(r, ctx)
+	}
+	if isSmartaEkadashiRule(r) {
+		return c.matchSmartaEkadashi(r, ctx)
 	}
 	if isJanmashtamiSmartaPriority(r.Timing.Priority) {
 		return c.matchSmartaJanmashtami(r, ctx)
@@ -286,6 +308,56 @@ func (c *Collection) matchAtKaala(r Rule, ctx DayContext, kaala string) (Match, 
 		Name:     matchName(r, nameSample),
 		Tags:     append([]string(nil), r.Tags...),
 		Anga:     angaLabel,
+		Priority: r.Timing.Priority,
+	}, true
+}
+
+func isSmartaEkadashiRule(r Rule) bool {
+	if strings.ToLower(r.Timing.AngaType) != "tithi" {
+		return false
+	}
+	n := r.Timing.AngaNumber
+	if n != ekadashi.ShuklaEkadashi && n != ekadashi.KrishnaEkadashi {
+		return false
+	}
+	if !isPuurvaviddha(r.Timing.Priority) {
+		return false
+	}
+	for _, kaala := range r.Timing.KaalaChain() {
+		return isSunriseKaala(kaala)
+	}
+	return true
+}
+
+func (c *Collection) matchSmartaEkadashi(r Rule, ctx DayContext) (Match, bool) {
+	target := r.Timing.AngaNumber
+	if !ekadashi.ObservesSmarta(target, ekadashi.ObserveIn{
+		Sunrise:     ctx.Sunrise.TithiNumber,
+		NextSunrise: ctx.NextSunrise.TithiNumber,
+		PrevSunrise: ctx.PrevSunrise.TithiNumber,
+		Alpa:        ctx.AfterSunrise.TithiNumber,
+		NextAlpa:    ctx.NextAfterSunrise.TithiNumber,
+		PrevAlpa:    ctx.PrevAfterSunrise.TithiNumber,
+		Short:       ctx.AfterSunriseShort.TithiNumber,
+		NextShort:   ctx.NextAfterSunriseShort.TithiNumber,
+	}) {
+		return Match{}, false
+	}
+	sample := ctx.Sunrise
+	if sample.TithiNumber == 0 {
+		sample = ctx.NextSunrise
+	}
+	if !monthOK(r.Timing, sample) {
+		return Match{}, false
+	}
+	if !adhikaOK(r.Timing, sample) {
+		return Match{}, false
+	}
+	return Match{
+		ID:       r.ID,
+		Name:     matchName(r, sample),
+		Tags:     append([]string(nil), r.Tags...),
+		Anga:     "tithi",
 		Priority: r.Timing.Priority,
 	}, true
 }
