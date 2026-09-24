@@ -25,6 +25,13 @@ func TestBuildTopicsAlwaysFive(t *testing.T) {
 			t.Fatalf("%s missing blurbs", id)
 		}
 	}
+	career := topicByID(topics, "career")
+	if career.LabelEN != "Career" || career.LabelNE != "व्यवसाय" {
+		t.Fatalf("career labels=%q/%q", career.LabelEN, career.LabelNE)
+	}
+	if !strings.Contains(career.BlurbEN, "steady") {
+		t.Fatalf("neutral career blurb too vague: %q", career.BlurbEN)
+	}
 }
 
 func TestBuildTopicsCautiousWins(t *testing.T) {
@@ -58,8 +65,14 @@ func TestBuildTopicsPositiveLoveAndCareer(t *testing.T) {
 	if career.Status != TopicPositive || !containsStr(career.Drivers, "jupiter_9") {
 		t.Fatalf("career=%+v", career)
 	}
-	if !strings.Contains(strings.ToLower(love.BlurbEN), "support") && !strings.Contains(strings.ToLower(love.BlurbEN), "favor") {
-		t.Fatalf("love blurb=%q", love.BlurbEN)
+	if career.LabelEN != "Career" || career.LabelNE != "व्यवसाय" {
+		t.Fatalf("career labels=%q/%q", career.LabelEN, career.LabelNE)
+	}
+	if !strings.Contains(love.BlurbEN, "Jupiter") || !strings.Contains(love.BlurbNE, "गुरु") {
+		t.Fatalf("love blurb should name driver: en=%q ne=%q", love.BlurbEN, love.BlurbNE)
+	}
+	if !strings.Contains(career.BlurbEN, "Career") || !strings.Contains(career.BlurbEN, "Jupiter") {
+		t.Fatalf("career blurb=%q", career.BlurbEN)
 	}
 }
 

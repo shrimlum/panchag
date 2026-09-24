@@ -28,7 +28,7 @@ func TestBuildSummaryEmpty(t *testing.T) {
 
 func TestBuildSummaryOnlyPositive(t *testing.T) {
 	en, ne := BuildSummary(Sectors{
-		Positive: []SectorHit{{LabelEN: "Career & status", LabelNE: "करियर र प्रतिष्ठा"}},
+		Positive: []SectorHit{{LabelEN: "Career & status", LabelNE: "व्यवसाय र प्रतिष्ठा"}},
 	})
 	if !strings.Contains(en, "Favorable for") || strings.Contains(en, "cautious") {
 		t.Fatalf("en=%q", en)

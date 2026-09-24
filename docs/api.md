@@ -98,7 +98,7 @@ Scheme `moon_sign_gochara_v2`. Each sign includes overall `score` / `tier`, `sec
 | `finance` | 2, 11, 12 | Finance / वित्त |
 | `family` | 2, 4 | Family / परिवार |
 | `love` | 5, 7 | Love / प्रेम |
-| `career` | 9, 10 | Career / करियर |
+| `career` | 9, 10 | Career / व्यवसाय |
 
 Each topic has `status` (`positive` \| `cautious` \| `neutral`), `drivers` (e.g. `jupiter_5`, `saturn_1`), and one-line `blurb_en` / `blurb_ne`. Status prefers cautious over positive when both apply. Not Drik-length narrative and not dated transit windows.
 

@@ -35,7 +35,7 @@ var topicCatalog = []topicDef{
 	{ID: "finance", LabelEN: "Finance", LabelNE: "वित्त", Houses: []int{2, 11, 12}},
 	{ID: "family", LabelEN: "Family", LabelNE: "परिवार", Houses: []int{2, 4}},
 	{ID: "love", LabelEN: "Love", LabelNE: "प्रेम", Houses: []int{5, 7}},
-	{ID: "career", LabelEN: "Career", LabelNE: "करियर", Houses: []int{9, 10}},
+	{ID: "career", LabelEN: "Career", LabelNE: "व्यवसाय", Houses: []int{9, 10}},
 }
 
 // BuildTopics always returns the five life-area cards derived from sector hits.
@@ -54,7 +54,7 @@ func BuildTopics(sec Sectors) []Topic {
 			drivers = reasonsFrom(pos)
 		}
 		sort.Strings(drivers)
-		blurbEN, blurbNE := topicBlurb(def.ID, status)
+		blurbEN, blurbNE := topicBlurb(def.ID, status, drivers)
 		out = append(out, Topic{
 			ID: def.ID, LabelEN: def.LabelEN, LabelNE: def.LabelNE,
 			Status: status, Houses: append([]int(nil), def.Houses...),
@@ -93,49 +93,4 @@ func reasonsFrom(hits []SectorHit) []string {
 		out = append(out, h.Reason)
 	}
 	return out
-}
-
-func topicBlurb(id string, status TopicStatus) (en, ne string) {
-	switch status {
-	case TopicPositive:
-		switch id {
-		case "health":
-			return "Supportive indications for self and vitality.", "आत्म र ऊर्जातर्फ सहयोगी संकेत।"
-		case "finance":
-			return "Favorable indications for wealth and gains.", "धन र लाभतर्फ अनुकूल संकेत।"
-		case "family":
-			return "Supportive indications for family and home.", "परिवार र घरतर्फ सहयोगी संकेत।"
-		case "love":
-			return "Favorable indications for romance and partnerships.", "प्रेम र साझेदारीतर्फ अनुकूल संकेत।"
-		case "career":
-			return "Supportive indications for career and fortune.", "करियर र भाग्यतर्फ सहयोगी संकेत।"
-		}
-	case TopicCautious:
-		switch id {
-		case "health":
-			return "Stay mindful of stress, vitality, and sudden setbacks.", "तनाव, ऊर्जा र अचानक बाधाप्रति सावधान रहनुहोस्।"
-		case "finance":
-			return "Be careful with expenses, savings, and sudden losses.", "खर्च, बचत र अचानक नोक्सानीप्रति सावधान रहनुहोस्।"
-		case "family":
-			return "Stay measured around family and home matters.", "परिवार र घरका विषयमा सन्तुलित रहनुहोस्।"
-		case "love":
-			return "Stay measured around romance and partnerships.", "प्रेम र साझेदारीमा सन्तुलित रहनुहोस्।"
-		case "career":
-			return "Stay measured around career and long-term plans.", "करियर र दीर्घकालीन योजनामा सन्तुलित रहनुहोस्।"
-		}
-	default:
-		switch id {
-		case "health":
-			return "No strong recurring signals for health in this window.", "यस अवधिमा स्वास्थ्यतर्फ बलियो संकेत छैन।"
-		case "finance":
-			return "No strong recurring signals for finances in this window.", "यस अवधिमा वित्ततर्फ बलियो संकेत छैन।"
-		case "family":
-			return "No strong recurring signals for family in this window.", "यस अवधिमा परिवारतर्फ बलियो संकेत छैन।"
-		case "love":
-			return "No strong recurring signals for love in this window.", "यस अवधिमा प्रेमतर्फ बलियो संकेत छैन।"
-		case "career":
-			return "No strong recurring signals for career in this window.", "यस अवधिमा करियरतर्फ बलियो संकेत छैन।"
-		}
-	}
-	return "No strong signal.", "बलियो संकेत छैन।"
 }

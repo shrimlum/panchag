@@ -37,7 +37,7 @@ var sectorCatalog = [13]sectorDef{
 	{ID: "partnerships", LabelEN: "Partnerships", LabelNE: "साझेदारी"},
 	{ID: "obstacles", LabelEN: "Obstacles & sudden change", LabelNE: "बाधा र अचानक परिवर्तन"},
 	{ID: "fortune", LabelEN: "Fortune & travel", LabelNE: "भाग्य र यात्रा"},
-	{ID: "career", LabelEN: "Career & status", LabelNE: "करियर र प्रतिष्ठा"},
+	{ID: "career", LabelEN: "Career & status", LabelNE: "व्यवसाय र प्रतिष्ठा"},
 	{ID: "gains", LabelEN: "Gains & network", LabelNE: "लाभ र सञ्जाल"},
 	{ID: "expenses", LabelEN: "Expenses & isolation", LabelNE: "खर्च र एकान्त"},
 }
