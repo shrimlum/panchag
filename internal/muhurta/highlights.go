@@ -1,6 +1,7 @@
 package muhurta
 
 import (
+	"strings"
 	"time"
 
 	"github.com/shrimlum/panchang/internal/domain"
@@ -37,7 +38,8 @@ func BuildHighlights(d *DailyResult) Highlights {
 			StartLocal: w.StartLocal,
 			EndLocal:   w.EndLocal,
 		}
-		if w.HighlyFavour {
+		// Sandhya (Pratah / Madhyahna / Sayahna / Ratri) is ritual time, not HighlyFavour.
+		if w.HighlyFavour || strings.Contains(w.Name, "Sandhya") {
 			slot.Kind = "auspicious"
 			hl.Auspicious = append(hl.Auspicious, slot)
 		} else if w.Inauspicious {

@@ -209,8 +209,7 @@ func TestDrikGoldenSwiss(t *testing.T) {
 			assertMuhurtaClock("Yamaganda", f.Expect.YamagandaStart, f.Expect.YamagandaEnd)
 			assertMuhurtaClock("Gulika", f.Expect.GulikaStartLocal, f.Expect.GulikaEndLocal)
 			assertMuhurtaClock("Godhuli Muhurta", f.Expect.GodhuliStartLocal, f.Expect.GodhuliEndLocal)
-			assertMuhurtaClock("Pratah Sandhya", f.Expect.PratahStartLocal, f.Expect.PratahEndLocal)
-			assertMuhurtaClock("Sayahna Sandhya", f.Expect.SayahnaStartLocal, f.Expect.SayahnaEndLocal)
+			// Sandhya: Smṛti ghaṭī (not Drik UI clocks) — covered by muhurta.TestClassicalSandhyaWindows.
 
 			needMuhurtaSvc := f.Expect.ChogAmritStart != "" || f.Expect.Hora0Lord != "" ||
 				f.Expect.PanchakaRahitaCount > 0 || f.Expect.UdayaLagnaMinCount > 0 ||

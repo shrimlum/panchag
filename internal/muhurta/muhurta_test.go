@@ -25,11 +25,46 @@ func TestCoreWednesday(t *testing.T) {
 	}
 	for _, n := range []string{
 		"Rahu Kalam", "Yamaganda", "Gulika", "Brahma Muhurta", "Abhijit",
-		"Vijaya Muhurta", "Nishita", "Pratah Sandhya", "Godhuli Muhurta",
+		"Vijaya Muhurta", "Nishita", "Pratah Sandhya", "Madhyahna Sandhya",
+		"Sayahna Sandhya", "Ratri Sandhya", "Godhuli Muhurta",
 	} {
 		if !names[n] {
 			t.Fatalf("missing %s", n)
 		}
+	}
+}
+
+func TestClassicalSandhyaWindows(t *testing.T) {
+	// 12h day so Abhijit (48m) ≠ Madhyahna (±36m → 72m).
+	sr := time.Date(2026, 6, 1, 6, 0, 0, 0, time.UTC)
+	ss := time.Date(2026, 6, 1, 18, 0, 0, 0, time.UTC)
+	nsr := time.Date(2026, 6, 2, 6, 0, 0, 0, time.UTC)
+	wins := muhurta.Core(sr, ss, time.Monday, sr.Add(-12*time.Hour), nsr)
+	byName := map[string]muhurta.Window{}
+	for _, w := range wins {
+		byName[w.Name] = w
+	}
+	want := map[string][2]time.Time{
+		"Pratah Sandhya":    {sr.Add(-48 * time.Minute), sr.Add(24 * time.Minute)},
+		"Madhyahna Sandhya": {sr.Add(12*time.Hour/2 - 36*time.Minute), sr.Add(12*time.Hour/2 + 36*time.Minute)},
+		"Sayahna Sandhya":   {ss.Add(-24 * time.Minute), ss.Add(48 * time.Minute)},
+		"Ratri Sandhya":     {ss.Add(12*time.Hour/2 - 36*time.Minute), ss.Add(12*time.Hour/2 + 36*time.Minute)},
+	}
+	for name, iv := range want {
+		w, ok := byName[name]
+		if !ok {
+			t.Fatalf("missing %s", name)
+		}
+		if !w.Start.Equal(iv[0]) || !w.End.Equal(iv[1]) {
+			t.Fatalf("%s got %v–%v want %v–%v", name, w.Start, w.End, iv[0], iv[1])
+		}
+	}
+	abhijit, madhya := byName["Abhijit"], byName["Madhyahna Sandhya"]
+	if abhijit.Start.Equal(madhya.Start) && abhijit.End.Equal(madhya.End) {
+		t.Fatal("Abhijit must not equal Madhyahna Sandhya on a 12h day")
+	}
+	if abhijit.End.Sub(abhijit.Start) != 48*time.Minute {
+		t.Fatalf("Abhijit len=%v want 48m", abhijit.End.Sub(abhijit.Start))
 	}
 }
 

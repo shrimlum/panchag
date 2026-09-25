@@ -44,10 +44,6 @@ type drikFixture struct {
 		GulikaEndLocal      string   `json:"gulika_end_local"`
 		GodhuliStartLocal   string   `json:"godhuli_start_local"`
 		GodhuliEndLocal     string   `json:"godhuli_end_local"`
-		PratahStartLocal    string   `json:"pratah_sandhya_start_local"`
-		PratahEndLocal      string   `json:"pratah_sandhya_end_local"`
-		SayahnaStartLocal   string   `json:"sayahna_sandhya_start_local"`
-		SayahnaEndLocal     string   `json:"sayahna_sandhya_end_local"`
 		SarvarthaStart      string   `json:"sarvartha_siddhi_start_local"`
 		SarvarthaEnd        string   `json:"sarvartha_siddhi_end_local"`
 		AmritKalamStart     string   `json:"amrit_kalam_start_local"`

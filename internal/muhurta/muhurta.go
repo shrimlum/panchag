@@ -63,9 +63,17 @@ func muhurtaSlot(parts []domain.Interval, index int) (domain.Interval, bool) {
 }
 
 const (
-	pratahSandhyaBeforeSunrise = 62 * time.Minute
-	sayahnaSandhyaAfterSunset  = 62 * time.Minute
-	godhuliAfterSunset         = 21 * time.Minute
+	// Smṛti Sandhyākāla: 1 ghaṭī = 24 minutes.
+	ghati = 24 * time.Minute
+	// Prātaḥ: sunrise − 2 ghaṭī → sunrise + 1 ghaṭī.
+	pratahSandhyaBefore = 2 * ghati
+	pratahSandhyaAfter  = 1 * ghati
+	// Madhyāhna / Ratri: ±1½ ghaṭī around solar noon / midnight.
+	sandhyaHalfSpan = ghati + ghati/2
+	// Sāyaṃ: sunset − 1 ghaṭī → sunset + 2 ghaṭī.
+	sayahnaSandhyaBefore = 1 * ghati
+	sayahnaSandhyaAfter  = 2 * ghati
+	godhuliAfterSunset   = 21 * time.Minute
 	// 0-based indices into a 15-part day/night (Drik: Vijaya = 11th day, Brahma = 14th night).
 	vijayaDaySlot   = 10
 	brahmaNightSlot = 13
@@ -114,13 +122,20 @@ func Core(sunrise, sunset time.Time, weekday time.Weekday, prevSunset, nextSunri
 	}
 
 	out = append(out, mk("Pratah Sandhya",
-		domain.Interval{Start: sunrise.Add(-pratahSandhyaBeforeSunrise), End: sunrise},
+		domain.Interval{Start: sunrise.Add(-pratahSandhyaBefore), End: sunrise.Add(pratahSandhyaAfter)},
 		false, false))
 
 	dayLen := sunset.Sub(sunrise)
-	mid := sunrise.Add(dayLen / 2)
+	noon := sunrise.Add(dayLen / 2)
+	out = append(out, mk("Madhyahna Sandhya",
+		domain.Interval{Start: noon.Add(-sandhyaHalfSpan), End: noon.Add(sandhyaHalfSpan)},
+		false, false))
+
+	// Abhijit: middle 1/15 of daytime (electional; distinct from Madhyahna Sandhya).
 	half := dayLen / 30
-	out = append(out, mk("Abhijit", domain.Interval{Start: mid.Add(-half), End: mid.Add(half)}, false, true))
+	out = append(out, mk("Abhijit",
+		domain.Interval{Start: noon.Add(-half), End: noon.Add(half)},
+		false, true))
 
 	day15 := DayParts(sunrise, sunset, 15)
 	if iv, ok := muhurtaSlot(day15, vijayaDaySlot); ok {
@@ -136,8 +151,18 @@ func Core(sunrise, sunset time.Time, weekday time.Weekday, prevSunset, nextSunri
 		domain.Interval{Start: sunset, End: sunset.Add(godhuliAfterSunset)},
 		false, true))
 	out = append(out, mk("Sayahna Sandhya",
-		domain.Interval{Start: sunset, End: sunset.Add(sayahnaSandhyaAfterSunset)},
+		domain.Interval{
+			Start: sunset.Add(-sayahnaSandhyaBefore),
+			End:   sunset.Add(sayahnaSandhyaAfter),
+		},
 		false, false))
+
+	if nextSunrise.After(sunset) {
+		midnight := sunset.Add(nextSunrise.Sub(sunset) / 2)
+		out = append(out, mk("Ratri Sandhya",
+			domain.Interval{Start: midnight.Add(-sandhyaHalfSpan), End: midnight.Add(sandhyaHalfSpan)},
+			false, false))
+	}
 
 	if nish, ok := Nishita(sunset, nextSunrise); ok {
 		out = append(out, nish)

@@ -16,7 +16,7 @@ For each fixture city/date we assert (when `expect` fields are set):
 | Chandramasa | `lunar_month` amanta + `purnimanta_*` labels |
 | Adhika | `lunar_month.adhika` |
 | Saura month / sankranti day | `solar_month` |
-| Nishita + core muhurtas | `muhurtas` (Brahma, Vijaya, Godhuli, Sandhya, Rahu, Yamaganda, Gulika, Dur, …) |
+| Nishita + core muhurtas | `muhurtas` (Brahma, Vijaya, Godhuli, Rahu, Yamaganda, Gulika, Dur, …). **Sandhya** uses Smṛti ghaṭī (not Drik UI clocks). |
 | Day yogas / flags | `yogas` (Sarvartha, Ravi, Amrit, timed Ganda Mool), `day_flags` |
 | Choghadiya / Hora sample | via `muhurta.Service` when fixture sets choghadiya/hora expects |
 | Udaya Lagna / Panchaka Rahita | muhurta daily tables (rahita = weekday rule table) |
