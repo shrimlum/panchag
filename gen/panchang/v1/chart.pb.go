@@ -393,20 +393,90 @@ func (x *DashaPeriod) GetEnd() string {
 	return ""
 }
 
+type DashaNode struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Lord          string                 `protobuf:"bytes,1,opt,name=lord,proto3" json:"lord,omitempty"`
+	Start         string                 `protobuf:"bytes,2,opt,name=start,proto3" json:"start,omitempty"`
+	End           string                 `protobuf:"bytes,3,opt,name=end,proto3" json:"end,omitempty"`
+	Children      []*DashaNode           `protobuf:"bytes,4,rep,name=children,proto3" json:"children,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DashaNode) Reset() {
+	*x = DashaNode{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DashaNode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DashaNode) ProtoMessage() {}
+
+func (x *DashaNode) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DashaNode.ProtoReflect.Descriptor instead.
+func (*DashaNode) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *DashaNode) GetLord() string {
+	if x != nil {
+		return x.Lord
+	}
+	return ""
+}
+
+func (x *DashaNode) GetStart() string {
+	if x != nil {
+		return x.Start
+	}
+	return ""
+}
+
+func (x *DashaNode) GetEnd() string {
+	if x != nil {
+		return x.End
+	}
+	return ""
+}
+
+func (x *DashaNode) GetChildren() []*DashaNode {
+	if x != nil {
+		return x.Children
+	}
+	return nil
+}
+
 type DashaResult struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	Mahadasha           *DashaPeriod           `protobuf:"bytes,1,opt,name=mahadasha,proto3" json:"mahadasha,omitempty"`
 	Antardasha          *DashaPeriod           `protobuf:"bytes,2,opt,name=antardasha,proto3" json:"antardasha,omitempty"`
 	Pratyantardasha     *DashaPeriod           `protobuf:"bytes,3,opt,name=pratyantardasha,proto3" json:"pratyantardasha,omitempty"`
-	BirthNakshatra      int32                  `protobuf:"varint,4,opt,name=birth_nakshatra,proto3" json:"birth_nakshatra,omitempty"`
-	BalanceAtBirthYears float64                `protobuf:"fixed64,5,opt,name=balance_at_birth_years,proto3" json:"balance_at_birth_years,omitempty"`
+	Sookshmadasha       *DashaPeriod           `protobuf:"bytes,4,opt,name=sookshmadasha,proto3" json:"sookshmadasha,omitempty"`
+	BirthNakshatra      int32                  `protobuf:"varint,5,opt,name=birth_nakshatra,proto3" json:"birth_nakshatra,omitempty"`
+	BalanceAtBirthYears float64                `protobuf:"fixed64,6,opt,name=balance_at_birth_years,proto3" json:"balance_at_birth_years,omitempty"`
+	Mahadashas          []*DashaNode           `protobuf:"bytes,7,rep,name=mahadashas,proto3" json:"mahadashas,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
 
 func (x *DashaResult) Reset() {
 	*x = DashaResult{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[5]
+	mi := &file_panchang_v1_chart_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -418,7 +488,7 @@ func (x *DashaResult) String() string {
 func (*DashaResult) ProtoMessage() {}
 
 func (x *DashaResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[5]
+	mi := &file_panchang_v1_chart_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -431,7 +501,7 @@ func (x *DashaResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DashaResult.ProtoReflect.Descriptor instead.
 func (*DashaResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{5}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DashaResult) GetMahadasha() *DashaPeriod {
@@ -455,6 +525,13 @@ func (x *DashaResult) GetPratyantardasha() *DashaPeriod {
 	return nil
 }
 
+func (x *DashaResult) GetSookshmadasha() *DashaPeriod {
+	if x != nil {
+		return x.Sookshmadasha
+	}
+	return nil
+}
+
 func (x *DashaResult) GetBirthNakshatra() int32 {
 	if x != nil {
 		return x.BirthNakshatra
@@ -467,6 +544,13 @@ func (x *DashaResult) GetBalanceAtBirthYears() float64 {
 		return x.BalanceAtBirthYears
 	}
 	return 0
+}
+
+func (x *DashaResult) GetMahadashas() []*DashaNode {
+	if x != nil {
+		return x.Mahadashas
+	}
+	return nil
 }
 
 type KundaliChart struct {
@@ -490,7 +574,7 @@ type KundaliChart struct {
 
 func (x *KundaliChart) Reset() {
 	*x = KundaliChart{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[6]
+	mi := &file_panchang_v1_chart_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -502,7 +586,7 @@ func (x *KundaliChart) String() string {
 func (*KundaliChart) ProtoMessage() {}
 
 func (x *KundaliChart) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[6]
+	mi := &file_panchang_v1_chart_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -515,7 +599,7 @@ func (x *KundaliChart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KundaliChart.ProtoReflect.Descriptor instead.
 func (*KundaliChart) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{6}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *KundaliChart) GetBirthTime() string {
@@ -624,7 +708,7 @@ type ShadbalaComponents struct {
 
 func (x *ShadbalaComponents) Reset() {
 	*x = ShadbalaComponents{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[7]
+	mi := &file_panchang_v1_chart_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -636,7 +720,7 @@ func (x *ShadbalaComponents) String() string {
 func (*ShadbalaComponents) ProtoMessage() {}
 
 func (x *ShadbalaComponents) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[7]
+	mi := &file_panchang_v1_chart_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -649,7 +733,7 @@ func (x *ShadbalaComponents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShadbalaComponents.ProtoReflect.Descriptor instead.
 func (*ShadbalaComponents) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{7}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ShadbalaComponents) GetSthana() float64 {
@@ -713,7 +797,7 @@ type PlanetStrength struct {
 
 func (x *PlanetStrength) Reset() {
 	*x = PlanetStrength{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[8]
+	mi := &file_panchang_v1_chart_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -725,7 +809,7 @@ func (x *PlanetStrength) String() string {
 func (*PlanetStrength) ProtoMessage() {}
 
 func (x *PlanetStrength) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[8]
+	mi := &file_panchang_v1_chart_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -738,7 +822,7 @@ func (x *PlanetStrength) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanetStrength.ProtoReflect.Descriptor instead.
 func (*PlanetStrength) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{8}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PlanetStrength) GetPlanet() string {
@@ -782,7 +866,7 @@ type ShadbalaResult struct {
 
 func (x *ShadbalaResult) Reset() {
 	*x = ShadbalaResult{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[9]
+	mi := &file_panchang_v1_chart_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +878,7 @@ func (x *ShadbalaResult) String() string {
 func (*ShadbalaResult) ProtoMessage() {}
 
 func (x *ShadbalaResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[9]
+	mi := &file_panchang_v1_chart_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +891,7 @@ func (x *ShadbalaResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShadbalaResult.ProtoReflect.Descriptor instead.
 func (*ShadbalaResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{9}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ShadbalaResult) GetBirthTime() string {
@@ -856,7 +940,7 @@ type PlanetBAV struct {
 
 func (x *PlanetBAV) Reset() {
 	*x = PlanetBAV{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[10]
+	mi := &file_panchang_v1_chart_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -868,7 +952,7 @@ func (x *PlanetBAV) String() string {
 func (*PlanetBAV) ProtoMessage() {}
 
 func (x *PlanetBAV) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[10]
+	mi := &file_panchang_v1_chart_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -881,7 +965,7 @@ func (x *PlanetBAV) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanetBAV.ProtoReflect.Descriptor instead.
 func (*PlanetBAV) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{10}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PlanetBAV) GetPlanet() string {
@@ -917,7 +1001,7 @@ type AshtakavargaResult struct {
 
 func (x *AshtakavargaResult) Reset() {
 	*x = AshtakavargaResult{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[11]
+	mi := &file_panchang_v1_chart_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -929,7 +1013,7 @@ func (x *AshtakavargaResult) String() string {
 func (*AshtakavargaResult) ProtoMessage() {}
 
 func (x *AshtakavargaResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[11]
+	mi := &file_panchang_v1_chart_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -942,7 +1026,7 @@ func (x *AshtakavargaResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AshtakavargaResult.ProtoReflect.Descriptor instead.
 func (*AshtakavargaResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{11}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AshtakavargaResult) GetLagnaSign() string {
@@ -983,7 +1067,7 @@ type MatchRequest struct {
 
 func (x *MatchRequest) Reset() {
 	*x = MatchRequest{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[12]
+	mi := &file_panchang_v1_chart_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -995,7 +1079,7 @@ func (x *MatchRequest) String() string {
 func (*MatchRequest) ProtoMessage() {}
 
 func (x *MatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[12]
+	mi := &file_panchang_v1_chart_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1008,7 +1092,7 @@ func (x *MatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRequest.ProtoReflect.Descriptor instead.
 func (*MatchRequest) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{12}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *MatchRequest) GetBoy() *BirthChartRequest {
@@ -1040,7 +1124,7 @@ type MatchPerson struct {
 
 func (x *MatchPerson) Reset() {
 	*x = MatchPerson{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[13]
+	mi := &file_panchang_v1_chart_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1052,7 +1136,7 @@ func (x *MatchPerson) String() string {
 func (*MatchPerson) ProtoMessage() {}
 
 func (x *MatchPerson) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[13]
+	mi := &file_panchang_v1_chart_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1065,7 +1149,7 @@ func (x *MatchPerson) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchPerson.ProtoReflect.Descriptor instead.
 func (*MatchPerson) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{13}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *MatchPerson) GetLabel() string {
@@ -1129,7 +1213,7 @@ type KootaScore struct {
 
 func (x *KootaScore) Reset() {
 	*x = KootaScore{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[14]
+	mi := &file_panchang_v1_chart_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1141,7 +1225,7 @@ func (x *KootaScore) String() string {
 func (*KootaScore) ProtoMessage() {}
 
 func (x *KootaScore) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[14]
+	mi := &file_panchang_v1_chart_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1154,7 +1238,7 @@ func (x *KootaScore) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KootaScore.ProtoReflect.Descriptor instead.
 func (*KootaScore) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{14}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *KootaScore) GetName() string {
@@ -1206,7 +1290,7 @@ type MatchResult struct {
 
 func (x *MatchResult) Reset() {
 	*x = MatchResult{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[15]
+	mi := &file_panchang_v1_chart_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1218,7 +1302,7 @@ func (x *MatchResult) String() string {
 func (*MatchResult) ProtoMessage() {}
 
 func (x *MatchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[15]
+	mi := &file_panchang_v1_chart_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1231,7 +1315,7 @@ func (x *MatchResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchResult.ProtoReflect.Descriptor instead.
 func (*MatchResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{15}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *MatchResult) GetBoy() *MatchPerson {
@@ -1363,15 +1447,24 @@ const file_panchang_v1_chart_proto_rawDesc = "" +
 	"\vDashaPeriod\x12\x12\n" +
 	"\x04lord\x18\x01 \x01(\tR\x04lord\x12\x14\n" +
 	"\x05start\x18\x02 \x01(\tR\x05start\x12\x10\n" +
-	"\x03end\x18\x03 \x01(\tR\x03end\"\xa5\x02\n" +
+	"\x03end\x18\x03 \x01(\tR\x03end\"{\n" +
+	"\tDashaNode\x12\x12\n" +
+	"\x04lord\x18\x01 \x01(\tR\x04lord\x12\x14\n" +
+	"\x05start\x18\x02 \x01(\tR\x05start\x12\x10\n" +
+	"\x03end\x18\x03 \x01(\tR\x03end\x122\n" +
+	"\bchildren\x18\x04 \x03(\v2\x16.panchang.v1.DashaNodeR\bchildren\"\x9d\x03\n" +
 	"\vDashaResult\x126\n" +
 	"\tmahadasha\x18\x01 \x01(\v2\x18.panchang.v1.DashaPeriodR\tmahadasha\x128\n" +
 	"\n" +
 	"antardasha\x18\x02 \x01(\v2\x18.panchang.v1.DashaPeriodR\n" +
 	"antardasha\x12B\n" +
-	"\x0fpratyantardasha\x18\x03 \x01(\v2\x18.panchang.v1.DashaPeriodR\x0fpratyantardasha\x12(\n" +
-	"\x0fbirth_nakshatra\x18\x04 \x01(\x05R\x0fbirth_nakshatra\x126\n" +
-	"\x16balance_at_birth_years\x18\x05 \x01(\x01R\x16balance_at_birth_years\"\xfa\x04\n" +
+	"\x0fpratyantardasha\x18\x03 \x01(\v2\x18.panchang.v1.DashaPeriodR\x0fpratyantardasha\x12>\n" +
+	"\rsookshmadasha\x18\x04 \x01(\v2\x18.panchang.v1.DashaPeriodR\rsookshmadasha\x12(\n" +
+	"\x0fbirth_nakshatra\x18\x05 \x01(\x05R\x0fbirth_nakshatra\x126\n" +
+	"\x16balance_at_birth_years\x18\x06 \x01(\x01R\x16balance_at_birth_years\x126\n" +
+	"\n" +
+	"mahadashas\x18\a \x03(\v2\x16.panchang.v1.DashaNodeR\n" +
+	"mahadashas\"\xfa\x04\n" +
 	"\fKundaliChart\x12\x1e\n" +
 	"\n" +
 	"birth_time\x18\x01 \x01(\tR\n" +
@@ -1487,60 +1580,64 @@ func file_panchang_v1_chart_proto_rawDescGZIP() []byte {
 	return file_panchang_v1_chart_proto_rawDescData
 }
 
-var file_panchang_v1_chart_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_panchang_v1_chart_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_panchang_v1_chart_proto_goTypes = []any{
 	(*PlanetInChart)(nil),      // 0: panchang.v1.PlanetInChart
 	(*GrahaYuddha)(nil),        // 1: panchang.v1.GrahaYuddha
 	(*VargaPlacement)(nil),     // 2: panchang.v1.VargaPlacement
 	(*VargaPlacements)(nil),    // 3: panchang.v1.VargaPlacements
 	(*DashaPeriod)(nil),        // 4: panchang.v1.DashaPeriod
-	(*DashaResult)(nil),        // 5: panchang.v1.DashaResult
-	(*KundaliChart)(nil),       // 6: panchang.v1.KundaliChart
-	(*ShadbalaComponents)(nil), // 7: panchang.v1.ShadbalaComponents
-	(*PlanetStrength)(nil),     // 8: panchang.v1.PlanetStrength
-	(*ShadbalaResult)(nil),     // 9: panchang.v1.ShadbalaResult
-	(*PlanetBAV)(nil),          // 10: panchang.v1.PlanetBAV
-	(*AshtakavargaResult)(nil), // 11: panchang.v1.AshtakavargaResult
-	(*MatchRequest)(nil),       // 12: panchang.v1.MatchRequest
-	(*MatchPerson)(nil),        // 13: panchang.v1.MatchPerson
-	(*KootaScore)(nil),         // 14: panchang.v1.KootaScore
-	(*MatchResult)(nil),        // 15: panchang.v1.MatchResult
-	nil,                        // 16: panchang.v1.KundaliChart.VargasEntry
-	(*BirthChartRequest)(nil),  // 17: panchang.v1.BirthChartRequest
+	(*DashaNode)(nil),          // 5: panchang.v1.DashaNode
+	(*DashaResult)(nil),        // 6: panchang.v1.DashaResult
+	(*KundaliChart)(nil),       // 7: panchang.v1.KundaliChart
+	(*ShadbalaComponents)(nil), // 8: panchang.v1.ShadbalaComponents
+	(*PlanetStrength)(nil),     // 9: panchang.v1.PlanetStrength
+	(*ShadbalaResult)(nil),     // 10: panchang.v1.ShadbalaResult
+	(*PlanetBAV)(nil),          // 11: panchang.v1.PlanetBAV
+	(*AshtakavargaResult)(nil), // 12: panchang.v1.AshtakavargaResult
+	(*MatchRequest)(nil),       // 13: panchang.v1.MatchRequest
+	(*MatchPerson)(nil),        // 14: panchang.v1.MatchPerson
+	(*KootaScore)(nil),         // 15: panchang.v1.KootaScore
+	(*MatchResult)(nil),        // 16: panchang.v1.MatchResult
+	nil,                        // 17: panchang.v1.KundaliChart.VargasEntry
+	(*BirthChartRequest)(nil),  // 18: panchang.v1.BirthChartRequest
 }
 var file_panchang_v1_chart_proto_depIdxs = []int32{
 	2,  // 0: panchang.v1.VargaPlacements.placements:type_name -> panchang.v1.VargaPlacement
-	4,  // 1: panchang.v1.DashaResult.mahadasha:type_name -> panchang.v1.DashaPeriod
-	4,  // 2: panchang.v1.DashaResult.antardasha:type_name -> panchang.v1.DashaPeriod
-	4,  // 3: panchang.v1.DashaResult.pratyantardasha:type_name -> panchang.v1.DashaPeriod
-	0,  // 4: panchang.v1.KundaliChart.planets:type_name -> panchang.v1.PlanetInChart
-	1,  // 5: panchang.v1.KundaliChart.graha_yuddha:type_name -> panchang.v1.GrahaYuddha
-	16, // 6: panchang.v1.KundaliChart.vargas:type_name -> panchang.v1.KundaliChart.VargasEntry
-	5,  // 7: panchang.v1.KundaliChart.vimshottari:type_name -> panchang.v1.DashaResult
-	7,  // 8: panchang.v1.PlanetStrength.components:type_name -> panchang.v1.ShadbalaComponents
-	8,  // 9: panchang.v1.ShadbalaResult.planets:type_name -> panchang.v1.PlanetStrength
-	10, // 10: panchang.v1.AshtakavargaResult.bhinnashtakavarga:type_name -> panchang.v1.PlanetBAV
-	17, // 11: panchang.v1.MatchRequest.boy:type_name -> panchang.v1.BirthChartRequest
-	17, // 12: panchang.v1.MatchRequest.girl:type_name -> panchang.v1.BirthChartRequest
-	13, // 13: panchang.v1.MatchResult.boy:type_name -> panchang.v1.MatchPerson
-	13, // 14: panchang.v1.MatchResult.girl:type_name -> panchang.v1.MatchPerson
-	14, // 15: panchang.v1.MatchResult.kootas:type_name -> panchang.v1.KootaScore
-	3,  // 16: panchang.v1.KundaliChart.VargasEntry.value:type_name -> panchang.v1.VargaPlacements
-	17, // 17: panchang.v1.ChartService.CastKundali:input_type -> panchang.v1.BirthChartRequest
-	17, // 18: panchang.v1.ChartService.Vimshottari:input_type -> panchang.v1.BirthChartRequest
-	17, // 19: panchang.v1.ChartService.Shadbala:input_type -> panchang.v1.BirthChartRequest
-	17, // 20: panchang.v1.ChartService.Ashtakavarga:input_type -> panchang.v1.BirthChartRequest
-	12, // 21: panchang.v1.ChartService.Match:input_type -> panchang.v1.MatchRequest
-	6,  // 22: panchang.v1.ChartService.CastKundali:output_type -> panchang.v1.KundaliChart
-	5,  // 23: panchang.v1.ChartService.Vimshottari:output_type -> panchang.v1.DashaResult
-	9,  // 24: panchang.v1.ChartService.Shadbala:output_type -> panchang.v1.ShadbalaResult
-	11, // 25: panchang.v1.ChartService.Ashtakavarga:output_type -> panchang.v1.AshtakavargaResult
-	15, // 26: panchang.v1.ChartService.Match:output_type -> panchang.v1.MatchResult
-	22, // [22:27] is the sub-list for method output_type
-	17, // [17:22] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	5,  // 1: panchang.v1.DashaNode.children:type_name -> panchang.v1.DashaNode
+	4,  // 2: panchang.v1.DashaResult.mahadasha:type_name -> panchang.v1.DashaPeriod
+	4,  // 3: panchang.v1.DashaResult.antardasha:type_name -> panchang.v1.DashaPeriod
+	4,  // 4: panchang.v1.DashaResult.pratyantardasha:type_name -> panchang.v1.DashaPeriod
+	4,  // 5: panchang.v1.DashaResult.sookshmadasha:type_name -> panchang.v1.DashaPeriod
+	5,  // 6: panchang.v1.DashaResult.mahadashas:type_name -> panchang.v1.DashaNode
+	0,  // 7: panchang.v1.KundaliChart.planets:type_name -> panchang.v1.PlanetInChart
+	1,  // 8: panchang.v1.KundaliChart.graha_yuddha:type_name -> panchang.v1.GrahaYuddha
+	17, // 9: panchang.v1.KundaliChart.vargas:type_name -> panchang.v1.KundaliChart.VargasEntry
+	6,  // 10: panchang.v1.KundaliChart.vimshottari:type_name -> panchang.v1.DashaResult
+	8,  // 11: panchang.v1.PlanetStrength.components:type_name -> panchang.v1.ShadbalaComponents
+	9,  // 12: panchang.v1.ShadbalaResult.planets:type_name -> panchang.v1.PlanetStrength
+	11, // 13: panchang.v1.AshtakavargaResult.bhinnashtakavarga:type_name -> panchang.v1.PlanetBAV
+	18, // 14: panchang.v1.MatchRequest.boy:type_name -> panchang.v1.BirthChartRequest
+	18, // 15: panchang.v1.MatchRequest.girl:type_name -> panchang.v1.BirthChartRequest
+	14, // 16: panchang.v1.MatchResult.boy:type_name -> panchang.v1.MatchPerson
+	14, // 17: panchang.v1.MatchResult.girl:type_name -> panchang.v1.MatchPerson
+	15, // 18: panchang.v1.MatchResult.kootas:type_name -> panchang.v1.KootaScore
+	3,  // 19: panchang.v1.KundaliChart.VargasEntry.value:type_name -> panchang.v1.VargaPlacements
+	18, // 20: panchang.v1.ChartService.CastKundali:input_type -> panchang.v1.BirthChartRequest
+	18, // 21: panchang.v1.ChartService.Vimshottari:input_type -> panchang.v1.BirthChartRequest
+	18, // 22: panchang.v1.ChartService.Shadbala:input_type -> panchang.v1.BirthChartRequest
+	18, // 23: panchang.v1.ChartService.Ashtakavarga:input_type -> panchang.v1.BirthChartRequest
+	13, // 24: panchang.v1.ChartService.Match:input_type -> panchang.v1.MatchRequest
+	7,  // 25: panchang.v1.ChartService.CastKundali:output_type -> panchang.v1.KundaliChart
+	6,  // 26: panchang.v1.ChartService.Vimshottari:output_type -> panchang.v1.DashaResult
+	10, // 27: panchang.v1.ChartService.Shadbala:output_type -> panchang.v1.ShadbalaResult
+	12, // 28: panchang.v1.ChartService.Ashtakavarga:output_type -> panchang.v1.AshtakavargaResult
+	16, // 29: panchang.v1.ChartService.Match:output_type -> panchang.v1.MatchResult
+	25, // [25:30] is the sub-list for method output_type
+	20, // [20:25] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_panchang_v1_chart_proto_init() }
@@ -1555,7 +1652,7 @@ func file_panchang_v1_chart_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_panchang_v1_chart_proto_rawDesc), len(file_panchang_v1_chart_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

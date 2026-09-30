@@ -29,7 +29,16 @@ func TestCast(t *testing.T) {
 	if res.Vargas["D9"] == nil {
 		t.Fatal("missing D9")
 	}
+	if res.Vargas["D60"] == nil {
+		t.Fatal("missing D60")
+	}
 	if res.Dasha == nil || res.Dasha.Mahadasha.Lord == "" {
 		t.Fatal("missing dasha")
+	}
+	if res.Dasha.Sookshmadasha.Lord == "" {
+		t.Fatal("missing sookshmadasha")
+	}
+	if len(res.Dasha.Mahadashas) == 0 {
+		t.Fatal("missing mahadashas tree")
 	}
 }

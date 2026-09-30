@@ -53,12 +53,21 @@ message DashaPeriod {
   string end = 3 [json_name = "end"];
 }
 
+message DashaNode {
+  string lord = 1 [json_name = "lord"];
+  string start = 2 [json_name = "start"];
+  string end = 3 [json_name = "end"];
+  repeated DashaNode children = 4 [json_name = "children"];
+}
+
 message DashaResult {
   DashaPeriod mahadasha = 1 [json_name = "mahadasha"];
   DashaPeriod antardasha = 2 [json_name = "antardasha"];
   DashaPeriod pratyantardasha = 3 [json_name = "pratyantardasha"];
-  int32 birth_nakshatra = 4 [json_name = "birth_nakshatra"];
-  double balance_at_birth_years = 5 [json_name = "balance_at_birth_years"];
+  DashaPeriod sookshmadasha = 4 [json_name = "sookshmadasha"];
+  int32 birth_nakshatra = 5 [json_name = "birth_nakshatra"];
+  double balance_at_birth_years = 6 [json_name = "balance_at_birth_years"];
+  repeated DashaNode mahadashas = 7 [json_name = "mahadashas"];
 }
 
 message KundaliChart {

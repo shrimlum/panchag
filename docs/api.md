@@ -76,7 +76,7 @@ Auth: `Authorization: Bearer <m2m-token>` on all `/panchang.v1.*` procedures.
 | RPC | Purpose |
 |-----|---------|
 | `ChartService/CastKundali` | Birth chart (Whole Sign), optional vargas/dasha |
-| `ChartService/Vimshottari` | Current dasha levels |
+| `ChartService/Vimshottari` | Current path through sookshma + full nested mahadasha tree (120y cycle) |
 | `ChartService/Shadbala` | Six-fold strength (first-pass) |
 | `ChartService/Ashtakavarga` | Bhinnashtakavarga + Sarvashtakavarga |
 | `ChartService/Match` | Ashta Koota 36-guna match |

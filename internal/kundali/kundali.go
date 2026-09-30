@@ -140,7 +140,7 @@ func (s *Service) Cast(ctx context.Context, req Request) (*Chart, error) {
 
 	if req.IncludeVargas {
 		chart.Vargas = map[string][]varga.Placement{}
-		for _, id := range []varga.ChartID{varga.D1, varga.D2, varga.D3, varga.D7, varga.D9, varga.D10, varga.D12, varga.D30} {
+		for _, id := range []varga.ChartID{varga.D1, varga.D2, varga.D3, varga.D7, varga.D9, varga.D10, varga.D12, varga.D30, varga.D60} {
 			pl, err := varga.Chart(pos, id)
 			if err != nil {
 				return nil, err

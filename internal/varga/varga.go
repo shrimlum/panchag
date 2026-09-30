@@ -20,6 +20,7 @@ const (
 	D10 ChartID = "D10"
 	D12 ChartID = "D12"
 	D30 ChartID = "D30"
+	D60 ChartID = "D60"
 )
 
 // Placement is a body in a varga sign.
@@ -157,6 +158,18 @@ func Divide(lon float64, chart ChartID) (float64, error) {
 			} else {
 				vargaSign = 2
 			}
+		}
+		return float64(vargaSign) * 30, nil
+	case D60: // Shashtiamsa: 0.5° parts; odd forward, even reverse from same sign
+		part := int(math.Floor(posInSign / 0.5))
+		if part > 59 {
+			part = 59
+		}
+		var vargaSign int
+		if sign%2 == 0 { // odd rasi number
+			vargaSign = (sign + part) % 12
+		} else {
+			vargaSign = ((sign-part)%12 + 12) % 12
 		}
 		return float64(vargaSign) * 30, nil
 	default:
