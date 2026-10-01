@@ -731,6 +731,36 @@ func TestShadbala(t *testing.T) {
 	if rr.Code != 200 {
 		t.Fatalf("code=%d body=%s", rr.Code, rr.Body.String())
 	}
+	var body struct {
+		Planets []struct {
+			Planet     string `json:"planet"`
+			Components struct {
+				TotalRupa   float64 `json:"total_rupa"`
+				SthanaParts struct {
+					Total float64 `json:"total"`
+				} `json:"sthana_parts"`
+			} `json:"components"`
+		} `json:"planets"`
+		Bhavas []struct {
+			House int `json:"house"`
+		} `json:"bhavas"`
+		Note string `json:"note"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.Planets) != 7 {
+		t.Fatalf("planets %d", len(body.Planets))
+	}
+	if len(body.Bhavas) != 12 {
+		t.Fatalf("bhavas %d", len(body.Bhavas))
+	}
+	if body.Planets[0].Components.SthanaParts.Total <= 0 {
+		t.Fatalf("missing sthana_parts: %+v", body.Planets[0])
+	}
+	if !strings.Contains(body.Note, "BPHS") {
+		t.Fatalf("note=%q", body.Note)
+	}
 }
 
 func TestAshtakavarga(t *testing.T) {

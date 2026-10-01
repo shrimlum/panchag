@@ -77,9 +77,11 @@ Auth: `Authorization: Bearer <m2m-token>` on all `/panchang.v1.*` procedures.
 |-----|---------|
 | `ChartService/CastKundali` | Birth chart (Whole Sign), optional vargas/dasha |
 | `ChartService/Vimshottari` | Current path through sookshma + full nested mahadasha tree (120y cycle) |
-| `ChartService/Shadbala` | Six-fold strength (first-pass) |
+| `ChartService/Shadbala` | BPS/BPHS Ch.27 six-fold strength (virupa nested parts) + Bhava Bala |
 | `ChartService/Ashtakavarga` | Bhinnashtakavarga + Sarvashtakavarga |
 | `ChartService/Match` | Ashta Koota 36-guna match |
+
+**Shadbala:** nested `*_parts` and six top-level balas are **virupas** (60 = 1 rupa). Prefer `components.total_rupa` vs `required_rupas` for strength. Includes `sthana_parts`, `kala_parts`, `dig_parts`, `cheshta_parts`, `drik_parts`, and `bhavas` (12 houses). Required rupas: Sun 6.5, Moon 6.0, Mars 5.0, Mercury 7.0, Jupiter 6.5, Venus 5.5, Saturn 5.0.
 
 ### Rashifal
 

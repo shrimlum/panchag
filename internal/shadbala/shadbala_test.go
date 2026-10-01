@@ -10,6 +10,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris/fake"
 	"github.com/shrimlum/panchang/internal/kundali"
 	"github.com/shrimlum/panchang/internal/shadbala"
+	"github.com/shrimlum/panchang/internal/varga"
 )
 
 func TestCompute(t *testing.T) {
@@ -27,9 +28,15 @@ func TestCompute(t *testing.T) {
 	if len(res.Planets) != 7 {
 		t.Fatal(len(res.Planets))
 	}
+	if len(res.Bhavas) != 12 {
+		t.Fatalf("bhavas %d", len(res.Bhavas))
+	}
 	for _, p := range res.Planets {
 		if p.Components.Total <= 0 {
 			t.Fatalf("%+v", p)
+		}
+		if p.Components.SthanaParts.Total <= 0 && p.Components.Naisargika <= 0 {
+			t.Fatalf("empty parts %+v", p.Components)
 		}
 	}
 }
@@ -57,6 +64,14 @@ func TestComputeUsesInjectedCaster(t *testing.T) {
 			{Name: "Venus", Longitude: 250, SignNumber: 9, House: 9, Speed: 1},
 			{Name: "Saturn", Longitude: 300, SignNumber: 11, House: 11, Speed: 0.05},
 		},
+		Vargas: map[string][]varga.Placement{
+			"D9": {
+				{Body: "Sun", SignNumber: 1}, {Body: "Moon", SignNumber: 2},
+				{Body: "Mars", SignNumber: 3}, {Body: "Mercury", SignNumber: 4},
+				{Body: "Jupiter", SignNumber: 7}, {Body: "Venus", SignNumber: 9},
+				{Body: "Saturn", SignNumber: 11},
+			},
+		},
 	}
 	svc := &shadbala.Service{Eph: eph, Charts: stubCaster{chart: chart}}
 	res, err := svc.Compute(context.Background(), shadbala.Request{
@@ -67,8 +82,8 @@ func TestComputeUsesInjectedCaster(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Planets) != 7 {
-		t.Fatal(len(res.Planets))
+	if len(res.Planets) != 7 || len(res.Bhavas) != 12 {
+		t.Fatalf("planets=%d bhavas=%d", len(res.Planets), len(res.Bhavas))
 	}
 }
 
@@ -80,5 +95,33 @@ func TestComputeRequiresCaster(t *testing.T) {
 	})
 	if err == nil {
 		t.Fatal("expected nil chart caster error")
+	}
+}
+
+func TestUcchaMaxAtExaltation(t *testing.T) {
+	// Sun deep exalt 10° Aries → max uccha ≈ 60
+	v := shadbala.UcchaVirupa(ephemeris.Sun, 10)
+	if v < 59 || v > 60 {
+		t.Fatalf("uccha at exalt got %v", v)
+	}
+	// At deep debil 190 → 0
+	v0 := shadbala.UcchaVirupa(ephemeris.Sun, 190)
+	if v0 > 1 {
+		t.Fatalf("uccha at debil got %v", v0)
+	}
+}
+
+func TestDigPeakNearSixty(t *testing.T) {
+	// Saturn peaks in house 1; planet at lagna madhya, lagna=0 → weak=house7 mid=195
+	// planet at 15 (Aries madhya) → arc to 195 = 180 → dig 60
+	d := shadbala.DigVirupa(ephemeris.Saturn, 15, 0)
+	if d < 59 {
+		t.Fatalf("saturn dig at Lagna got %v", d)
+	}
+}
+
+func TestKendradi(t *testing.T) {
+	if shadbala.KendradiVirupa(1) != 60 || shadbala.KendradiVirupa(2) != 30 || shadbala.KendradiVirupa(3) != 15 {
+		t.Fatal("kendradi table")
 	}
 }

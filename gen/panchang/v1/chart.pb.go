@@ -693,22 +693,361 @@ func (x *KundaliChart) GetVimshottari() *DashaResult {
 	return nil
 }
 
-type ShadbalaComponents struct {
+type SthanaBala struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Sthana        float64                `protobuf:"fixed64,1,opt,name=sthana,proto3" json:"sthana,omitempty"`
-	Dig           float64                `protobuf:"fixed64,2,opt,name=dig,proto3" json:"dig,omitempty"`
-	Kala          float64                `protobuf:"fixed64,3,opt,name=kala,proto3" json:"kala,omitempty"`
-	Cheshta       float64                `protobuf:"fixed64,4,opt,name=cheshta,proto3" json:"cheshta,omitempty"`
-	Naisargika    float64                `protobuf:"fixed64,5,opt,name=naisargika,proto3" json:"naisargika,omitempty"`
-	Drik          float64                `protobuf:"fixed64,6,opt,name=drik,proto3" json:"drik,omitempty"`
-	Total         float64                `protobuf:"fixed64,7,opt,name=total,proto3" json:"total,omitempty"`
+	Uccha         float64                `protobuf:"fixed64,1,opt,name=uccha,proto3" json:"uccha,omitempty"`
+	Saptavargaja  float64                `protobuf:"fixed64,2,opt,name=saptavargaja,proto3" json:"saptavargaja,omitempty"`
+	Ojhayugma     float64                `protobuf:"fixed64,3,opt,name=ojhayugma,proto3" json:"ojhayugma,omitempty"`
+	Kendradi      float64                `protobuf:"fixed64,4,opt,name=kendradi,proto3" json:"kendradi,omitempty"`
+	Drekkana      float64                `protobuf:"fixed64,5,opt,name=drekkana,proto3" json:"drekkana,omitempty"`
+	Total         float64                `protobuf:"fixed64,6,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SthanaBala) Reset() {
+	*x = SthanaBala{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SthanaBala) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SthanaBala) ProtoMessage() {}
+
+func (x *SthanaBala) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SthanaBala.ProtoReflect.Descriptor instead.
+func (*SthanaBala) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SthanaBala) GetUccha() float64 {
+	if x != nil {
+		return x.Uccha
+	}
+	return 0
+}
+
+func (x *SthanaBala) GetSaptavargaja() float64 {
+	if x != nil {
+		return x.Saptavargaja
+	}
+	return 0
+}
+
+func (x *SthanaBala) GetOjhayugma() float64 {
+	if x != nil {
+		return x.Ojhayugma
+	}
+	return 0
+}
+
+func (x *SthanaBala) GetKendradi() float64 {
+	if x != nil {
+		return x.Kendradi
+	}
+	return 0
+}
+
+func (x *SthanaBala) GetDrekkana() float64 {
+	if x != nil {
+		return x.Drekkana
+	}
+	return 0
+}
+
+func (x *SthanaBala) GetTotal() float64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type DigBala struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Total         float64                `protobuf:"fixed64,1,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DigBala) Reset() {
+	*x = DigBala{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DigBala) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DigBala) ProtoMessage() {}
+
+func (x *DigBala) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DigBala.ProtoReflect.Descriptor instead.
+func (*DigBala) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *DigBala) GetTotal() float64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type KalaBala struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Natonnata     float64                `protobuf:"fixed64,1,opt,name=natonnata,proto3" json:"natonnata,omitempty"`
+	Paksha        float64                `protobuf:"fixed64,2,opt,name=paksha,proto3" json:"paksha,omitempty"`
+	Tribhaga      float64                `protobuf:"fixed64,3,opt,name=tribhaga,proto3" json:"tribhaga,omitempty"`
+	Abda          float64                `protobuf:"fixed64,4,opt,name=abda,proto3" json:"abda,omitempty"`
+	Masa          float64                `protobuf:"fixed64,5,opt,name=masa,proto3" json:"masa,omitempty"`
+	Vara          float64                `protobuf:"fixed64,6,opt,name=vara,proto3" json:"vara,omitempty"`
+	Hora          float64                `protobuf:"fixed64,7,opt,name=hora,proto3" json:"hora,omitempty"`
+	Ayana         float64                `protobuf:"fixed64,8,opt,name=ayana,proto3" json:"ayana,omitempty"`
+	Yuddha        float64                `protobuf:"fixed64,9,opt,name=yuddha,proto3" json:"yuddha,omitempty"`
+	Total         float64                `protobuf:"fixed64,10,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KalaBala) Reset() {
+	*x = KalaBala{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KalaBala) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KalaBala) ProtoMessage() {}
+
+func (x *KalaBala) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KalaBala.ProtoReflect.Descriptor instead.
+func (*KalaBala) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *KalaBala) GetNatonnata() float64 {
+	if x != nil {
+		return x.Natonnata
+	}
+	return 0
+}
+
+func (x *KalaBala) GetPaksha() float64 {
+	if x != nil {
+		return x.Paksha
+	}
+	return 0
+}
+
+func (x *KalaBala) GetTribhaga() float64 {
+	if x != nil {
+		return x.Tribhaga
+	}
+	return 0
+}
+
+func (x *KalaBala) GetAbda() float64 {
+	if x != nil {
+		return x.Abda
+	}
+	return 0
+}
+
+func (x *KalaBala) GetMasa() float64 {
+	if x != nil {
+		return x.Masa
+	}
+	return 0
+}
+
+func (x *KalaBala) GetVara() float64 {
+	if x != nil {
+		return x.Vara
+	}
+	return 0
+}
+
+func (x *KalaBala) GetHora() float64 {
+	if x != nil {
+		return x.Hora
+	}
+	return 0
+}
+
+func (x *KalaBala) GetAyana() float64 {
+	if x != nil {
+		return x.Ayana
+	}
+	return 0
+}
+
+func (x *KalaBala) GetYuddha() float64 {
+	if x != nil {
+		return x.Yuddha
+	}
+	return 0
+}
+
+func (x *KalaBala) GetTotal() float64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type CheshtaBala struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Total         float64                `protobuf:"fixed64,1,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheshtaBala) Reset() {
+	*x = CheshtaBala{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheshtaBala) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheshtaBala) ProtoMessage() {}
+
+func (x *CheshtaBala) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheshtaBala.ProtoReflect.Descriptor instead.
+func (*CheshtaBala) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CheshtaBala) GetTotal() float64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type DrikBala struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Total         float64                `protobuf:"fixed64,1,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DrikBala) Reset() {
+	*x = DrikBala{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DrikBala) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DrikBala) ProtoMessage() {}
+
+func (x *DrikBala) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DrikBala.ProtoReflect.Descriptor instead.
+func (*DrikBala) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *DrikBala) GetTotal() float64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type ShadbalaComponents struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Six balas in virupas; total is Shadbala pinda (virupas).
+	Sthana        float64      `protobuf:"fixed64,1,opt,name=sthana,proto3" json:"sthana,omitempty"`
+	Dig           float64      `protobuf:"fixed64,2,opt,name=dig,proto3" json:"dig,omitempty"`
+	Kala          float64      `protobuf:"fixed64,3,opt,name=kala,proto3" json:"kala,omitempty"`
+	Cheshta       float64      `protobuf:"fixed64,4,opt,name=cheshta,proto3" json:"cheshta,omitempty"`
+	Naisargika    float64      `protobuf:"fixed64,5,opt,name=naisargika,proto3" json:"naisargika,omitempty"`
+	Drik          float64      `protobuf:"fixed64,6,opt,name=drik,proto3" json:"drik,omitempty"`
+	Total         float64      `protobuf:"fixed64,7,opt,name=total,proto3" json:"total,omitempty"`
+	TotalRupa     float64      `protobuf:"fixed64,8,opt,name=total_rupa,proto3" json:"total_rupa,omitempty"`
+	SthanaParts   *SthanaBala  `protobuf:"bytes,9,opt,name=sthana_parts,proto3" json:"sthana_parts,omitempty"`
+	DigParts      *DigBala     `protobuf:"bytes,10,opt,name=dig_parts,proto3" json:"dig_parts,omitempty"`
+	KalaParts     *KalaBala    `protobuf:"bytes,11,opt,name=kala_parts,proto3" json:"kala_parts,omitempty"`
+	CheshtaParts  *CheshtaBala `protobuf:"bytes,12,opt,name=cheshta_parts,proto3" json:"cheshta_parts,omitempty"`
+	DrikParts     *DrikBala    `protobuf:"bytes,13,opt,name=drik_parts,proto3" json:"drik_parts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ShadbalaComponents) Reset() {
 	*x = ShadbalaComponents{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[8]
+	mi := &file_panchang_v1_chart_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -720,7 +1059,7 @@ func (x *ShadbalaComponents) String() string {
 func (*ShadbalaComponents) ProtoMessage() {}
 
 func (x *ShadbalaComponents) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[8]
+	mi := &file_panchang_v1_chart_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -733,7 +1072,7 @@ func (x *ShadbalaComponents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShadbalaComponents.ProtoReflect.Descriptor instead.
 func (*ShadbalaComponents) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{8}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ShadbalaComponents) GetSthana() float64 {
@@ -785,19 +1124,62 @@ func (x *ShadbalaComponents) GetTotal() float64 {
 	return 0
 }
 
+func (x *ShadbalaComponents) GetTotalRupa() float64 {
+	if x != nil {
+		return x.TotalRupa
+	}
+	return 0
+}
+
+func (x *ShadbalaComponents) GetSthanaParts() *SthanaBala {
+	if x != nil {
+		return x.SthanaParts
+	}
+	return nil
+}
+
+func (x *ShadbalaComponents) GetDigParts() *DigBala {
+	if x != nil {
+		return x.DigParts
+	}
+	return nil
+}
+
+func (x *ShadbalaComponents) GetKalaParts() *KalaBala {
+	if x != nil {
+		return x.KalaParts
+	}
+	return nil
+}
+
+func (x *ShadbalaComponents) GetCheshtaParts() *CheshtaBala {
+	if x != nil {
+		return x.CheshtaParts
+	}
+	return nil
+}
+
+func (x *ShadbalaComponents) GetDrikParts() *DrikBala {
+	if x != nil {
+		return x.DrikParts
+	}
+	return nil
+}
+
 type PlanetStrength struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Planet        string                 `protobuf:"bytes,1,opt,name=planet,proto3" json:"planet,omitempty"`
-	Components    *ShadbalaComponents    `protobuf:"bytes,2,opt,name=components,proto3" json:"components,omitempty"`
-	RequiredRupas float64                `protobuf:"fixed64,3,opt,name=required_rupas,proto3" json:"required_rupas,omitempty"`
-	IsStrong      bool                   `protobuf:"varint,4,opt,name=is_strong,proto3" json:"is_strong,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Planet         string                 `protobuf:"bytes,1,opt,name=planet,proto3" json:"planet,omitempty"`
+	Components     *ShadbalaComponents    `protobuf:"bytes,2,opt,name=components,proto3" json:"components,omitempty"`
+	RequiredRupas  float64                `protobuf:"fixed64,3,opt,name=required_rupas,proto3" json:"required_rupas,omitempty"`
+	IsStrong       bool                   `protobuf:"varint,4,opt,name=is_strong,proto3" json:"is_strong,omitempty"`
+	RequiredVirupa float64                `protobuf:"fixed64,5,opt,name=required_virupa,proto3" json:"required_virupa,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PlanetStrength) Reset() {
 	*x = PlanetStrength{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[9]
+	mi := &file_panchang_v1_chart_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -809,7 +1191,7 @@ func (x *PlanetStrength) String() string {
 func (*PlanetStrength) ProtoMessage() {}
 
 func (x *PlanetStrength) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[9]
+	mi := &file_panchang_v1_chart_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -822,7 +1204,7 @@ func (x *PlanetStrength) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanetStrength.ProtoReflect.Descriptor instead.
 func (*PlanetStrength) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{9}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PlanetStrength) GetPlanet() string {
@@ -853,6 +1235,157 @@ func (x *PlanetStrength) GetIsStrong() bool {
 	return false
 }
 
+func (x *PlanetStrength) GetRequiredVirupa() float64 {
+	if x != nil {
+		return x.RequiredVirupa
+	}
+	return 0
+}
+
+type BhavaBalaParts struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Dig           float64                `protobuf:"fixed64,1,opt,name=dig,proto3" json:"dig,omitempty"`
+	Lord          float64                `protobuf:"fixed64,2,opt,name=lord,proto3" json:"lord,omitempty"`
+	Occupants     float64                `protobuf:"fixed64,3,opt,name=occupants,proto3" json:"occupants,omitempty"`
+	Aspects       float64                `protobuf:"fixed64,4,opt,name=aspects,proto3" json:"aspects,omitempty"`
+	Seershodaya   float64                `protobuf:"fixed64,5,opt,name=seershodaya,proto3" json:"seershodaya,omitempty"`
+	Total         float64                `protobuf:"fixed64,6,opt,name=total,proto3" json:"total,omitempty"`
+	TotalRupa     float64                `protobuf:"fixed64,7,opt,name=total_rupa,proto3" json:"total_rupa,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BhavaBalaParts) Reset() {
+	*x = BhavaBalaParts{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BhavaBalaParts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BhavaBalaParts) ProtoMessage() {}
+
+func (x *BhavaBalaParts) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BhavaBalaParts.ProtoReflect.Descriptor instead.
+func (*BhavaBalaParts) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *BhavaBalaParts) GetDig() float64 {
+	if x != nil {
+		return x.Dig
+	}
+	return 0
+}
+
+func (x *BhavaBalaParts) GetLord() float64 {
+	if x != nil {
+		return x.Lord
+	}
+	return 0
+}
+
+func (x *BhavaBalaParts) GetOccupants() float64 {
+	if x != nil {
+		return x.Occupants
+	}
+	return 0
+}
+
+func (x *BhavaBalaParts) GetAspects() float64 {
+	if x != nil {
+		return x.Aspects
+	}
+	return 0
+}
+
+func (x *BhavaBalaParts) GetSeershodaya() float64 {
+	if x != nil {
+		return x.Seershodaya
+	}
+	return 0
+}
+
+func (x *BhavaBalaParts) GetTotal() float64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *BhavaBalaParts) GetTotalRupa() float64 {
+	if x != nil {
+		return x.TotalRupa
+	}
+	return 0
+}
+
+type BhavaStrength struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	House         int32                  `protobuf:"varint,1,opt,name=house,proto3" json:"house,omitempty"`
+	Parts         *BhavaBalaParts        `protobuf:"bytes,2,opt,name=parts,proto3" json:"parts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BhavaStrength) Reset() {
+	*x = BhavaStrength{}
+	mi := &file_panchang_v1_chart_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BhavaStrength) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BhavaStrength) ProtoMessage() {}
+
+func (x *BhavaStrength) ProtoReflect() protoreflect.Message {
+	mi := &file_panchang_v1_chart_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BhavaStrength.ProtoReflect.Descriptor instead.
+func (*BhavaStrength) Descriptor() ([]byte, []int) {
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *BhavaStrength) GetHouse() int32 {
+	if x != nil {
+		return x.House
+	}
+	return 0
+}
+
+func (x *BhavaStrength) GetParts() *BhavaBalaParts {
+	if x != nil {
+		return x.Parts
+	}
+	return nil
+}
+
 type ShadbalaResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BirthTime     string                 `protobuf:"bytes,1,opt,name=birth_time,proto3" json:"birth_time,omitempty"`
@@ -860,13 +1393,14 @@ type ShadbalaResult struct {
 	IsDayBirth    bool                   `protobuf:"varint,3,opt,name=is_day_birth,proto3" json:"is_day_birth,omitempty"`
 	Planets       []*PlanetStrength      `protobuf:"bytes,4,rep,name=planets,proto3" json:"planets,omitempty"`
 	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	Bhavas        []*BhavaStrength       `protobuf:"bytes,6,rep,name=bhavas,proto3" json:"bhavas,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ShadbalaResult) Reset() {
 	*x = ShadbalaResult{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[10]
+	mi := &file_panchang_v1_chart_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -878,7 +1412,7 @@ func (x *ShadbalaResult) String() string {
 func (*ShadbalaResult) ProtoMessage() {}
 
 func (x *ShadbalaResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[10]
+	mi := &file_panchang_v1_chart_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -891,7 +1425,7 @@ func (x *ShadbalaResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShadbalaResult.ProtoReflect.Descriptor instead.
 func (*ShadbalaResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{10}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ShadbalaResult) GetBirthTime() string {
@@ -929,6 +1463,13 @@ func (x *ShadbalaResult) GetNote() string {
 	return ""
 }
 
+func (x *ShadbalaResult) GetBhavas() []*BhavaStrength {
+	if x != nil {
+		return x.Bhavas
+	}
+	return nil
+}
+
 type PlanetBAV struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Planet        string                 `protobuf:"bytes,1,opt,name=planet,proto3" json:"planet,omitempty"`
@@ -940,7 +1481,7 @@ type PlanetBAV struct {
 
 func (x *PlanetBAV) Reset() {
 	*x = PlanetBAV{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[11]
+	mi := &file_panchang_v1_chart_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -952,7 +1493,7 @@ func (x *PlanetBAV) String() string {
 func (*PlanetBAV) ProtoMessage() {}
 
 func (x *PlanetBAV) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[11]
+	mi := &file_panchang_v1_chart_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -965,7 +1506,7 @@ func (x *PlanetBAV) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanetBAV.ProtoReflect.Descriptor instead.
 func (*PlanetBAV) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{11}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *PlanetBAV) GetPlanet() string {
@@ -1001,7 +1542,7 @@ type AshtakavargaResult struct {
 
 func (x *AshtakavargaResult) Reset() {
 	*x = AshtakavargaResult{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[12]
+	mi := &file_panchang_v1_chart_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1013,7 +1554,7 @@ func (x *AshtakavargaResult) String() string {
 func (*AshtakavargaResult) ProtoMessage() {}
 
 func (x *AshtakavargaResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[12]
+	mi := &file_panchang_v1_chart_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1026,7 +1567,7 @@ func (x *AshtakavargaResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AshtakavargaResult.ProtoReflect.Descriptor instead.
 func (*AshtakavargaResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{12}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AshtakavargaResult) GetLagnaSign() string {
@@ -1067,7 +1608,7 @@ type MatchRequest struct {
 
 func (x *MatchRequest) Reset() {
 	*x = MatchRequest{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[13]
+	mi := &file_panchang_v1_chart_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1079,7 +1620,7 @@ func (x *MatchRequest) String() string {
 func (*MatchRequest) ProtoMessage() {}
 
 func (x *MatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[13]
+	mi := &file_panchang_v1_chart_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1092,7 +1633,7 @@ func (x *MatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchRequest.ProtoReflect.Descriptor instead.
 func (*MatchRequest) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{13}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *MatchRequest) GetBoy() *BirthChartRequest {
@@ -1124,7 +1665,7 @@ type MatchPerson struct {
 
 func (x *MatchPerson) Reset() {
 	*x = MatchPerson{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[14]
+	mi := &file_panchang_v1_chart_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1136,7 +1677,7 @@ func (x *MatchPerson) String() string {
 func (*MatchPerson) ProtoMessage() {}
 
 func (x *MatchPerson) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[14]
+	mi := &file_panchang_v1_chart_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1149,7 +1690,7 @@ func (x *MatchPerson) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchPerson.ProtoReflect.Descriptor instead.
 func (*MatchPerson) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{14}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *MatchPerson) GetLabel() string {
@@ -1213,7 +1754,7 @@ type KootaScore struct {
 
 func (x *KootaScore) Reset() {
 	*x = KootaScore{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[15]
+	mi := &file_panchang_v1_chart_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1225,7 +1766,7 @@ func (x *KootaScore) String() string {
 func (*KootaScore) ProtoMessage() {}
 
 func (x *KootaScore) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[15]
+	mi := &file_panchang_v1_chart_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1238,7 +1779,7 @@ func (x *KootaScore) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KootaScore.ProtoReflect.Descriptor instead.
 func (*KootaScore) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{15}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *KootaScore) GetName() string {
@@ -1290,7 +1831,7 @@ type MatchResult struct {
 
 func (x *MatchResult) Reset() {
 	*x = MatchResult{}
-	mi := &file_panchang_v1_chart_proto_msgTypes[16]
+	mi := &file_panchang_v1_chart_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1302,7 +1843,7 @@ func (x *MatchResult) String() string {
 func (*MatchResult) ProtoMessage() {}
 
 func (x *MatchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_panchang_v1_chart_proto_msgTypes[16]
+	mi := &file_panchang_v1_chart_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1315,7 +1856,7 @@ func (x *MatchResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchResult.ProtoReflect.Descriptor instead.
 func (*MatchResult) Descriptor() ([]byte, []int) {
-	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{16}
+	return file_panchang_v1_chart_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *MatchResult) GetBoy() *MatchPerson {
@@ -1486,7 +2027,33 @@ const file_panchang_v1_chart_proto_rawDesc = "" +
 	"\vvimshottari\x18\r \x01(\v2\x18.panchang.v1.DashaResultR\vvimshottari\x1aW\n" +
 	"\vVargasEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x122\n" +
-	"\x05value\x18\x02 \x01(\v2\x1c.panchang.v1.VargaPlacementsR\x05value:\x028\x01\"\xb6\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x1c.panchang.v1.VargaPlacementsR\x05value:\x028\x01\"\xb2\x01\n" +
+	"\n" +
+	"SthanaBala\x12\x14\n" +
+	"\x05uccha\x18\x01 \x01(\x01R\x05uccha\x12\"\n" +
+	"\fsaptavargaja\x18\x02 \x01(\x01R\fsaptavargaja\x12\x1c\n" +
+	"\tojhayugma\x18\x03 \x01(\x01R\tojhayugma\x12\x1a\n" +
+	"\bkendradi\x18\x04 \x01(\x01R\bkendradi\x12\x1a\n" +
+	"\bdrekkana\x18\x05 \x01(\x01R\bdrekkana\x12\x14\n" +
+	"\x05total\x18\x06 \x01(\x01R\x05total\"\x1f\n" +
+	"\aDigBala\x12\x14\n" +
+	"\x05total\x18\x01 \x01(\x01R\x05total\"\xf0\x01\n" +
+	"\bKalaBala\x12\x1c\n" +
+	"\tnatonnata\x18\x01 \x01(\x01R\tnatonnata\x12\x16\n" +
+	"\x06paksha\x18\x02 \x01(\x01R\x06paksha\x12\x1a\n" +
+	"\btribhaga\x18\x03 \x01(\x01R\btribhaga\x12\x12\n" +
+	"\x04abda\x18\x04 \x01(\x01R\x04abda\x12\x12\n" +
+	"\x04masa\x18\x05 \x01(\x01R\x04masa\x12\x12\n" +
+	"\x04vara\x18\x06 \x01(\x01R\x04vara\x12\x12\n" +
+	"\x04hora\x18\a \x01(\x01R\x04hora\x12\x14\n" +
+	"\x05ayana\x18\b \x01(\x01R\x05ayana\x12\x16\n" +
+	"\x06yuddha\x18\t \x01(\x01R\x06yuddha\x12\x14\n" +
+	"\x05total\x18\n" +
+	" \x01(\x01R\x05total\"#\n" +
+	"\vCheshtaBala\x12\x14\n" +
+	"\x05total\x18\x01 \x01(\x01R\x05total\" \n" +
+	"\bDrikBala\x12\x14\n" +
+	"\x05total\x18\x01 \x01(\x01R\x05total\"\xf5\x03\n" +
 	"\x12ShadbalaComponents\x12\x16\n" +
 	"\x06sthana\x18\x01 \x01(\x01R\x06sthana\x12\x10\n" +
 	"\x03dig\x18\x02 \x01(\x01R\x03dig\x12\x12\n" +
@@ -1496,14 +2063,41 @@ const file_panchang_v1_chart_proto_rawDesc = "" +
 	"naisargika\x18\x05 \x01(\x01R\n" +
 	"naisargika\x12\x12\n" +
 	"\x04drik\x18\x06 \x01(\x01R\x04drik\x12\x14\n" +
-	"\x05total\x18\a \x01(\x01R\x05total\"\xaf\x01\n" +
+	"\x05total\x18\a \x01(\x01R\x05total\x12\x1e\n" +
+	"\n" +
+	"total_rupa\x18\b \x01(\x01R\n" +
+	"total_rupa\x12;\n" +
+	"\fsthana_parts\x18\t \x01(\v2\x17.panchang.v1.SthanaBalaR\fsthana_parts\x122\n" +
+	"\tdig_parts\x18\n" +
+	" \x01(\v2\x14.panchang.v1.DigBalaR\tdig_parts\x125\n" +
+	"\n" +
+	"kala_parts\x18\v \x01(\v2\x15.panchang.v1.KalaBalaR\n" +
+	"kala_parts\x12>\n" +
+	"\rcheshta_parts\x18\f \x01(\v2\x18.panchang.v1.CheshtaBalaR\rcheshta_parts\x125\n" +
+	"\n" +
+	"drik_parts\x18\r \x01(\v2\x15.panchang.v1.DrikBalaR\n" +
+	"drik_parts\"\xd9\x01\n" +
 	"\x0ePlanetStrength\x12\x16\n" +
 	"\x06planet\x18\x01 \x01(\tR\x06planet\x12?\n" +
 	"\n" +
 	"components\x18\x02 \x01(\v2\x1f.panchang.v1.ShadbalaComponentsR\n" +
 	"components\x12&\n" +
 	"\x0erequired_rupas\x18\x03 \x01(\x01R\x0erequired_rupas\x12\x1c\n" +
-	"\tis_strong\x18\x04 \x01(\bR\tis_strong\"\xbf\x01\n" +
+	"\tis_strong\x18\x04 \x01(\bR\tis_strong\x12(\n" +
+	"\x0frequired_virupa\x18\x05 \x01(\x01R\x0frequired_virupa\"\xc6\x01\n" +
+	"\x0eBhavaBalaParts\x12\x10\n" +
+	"\x03dig\x18\x01 \x01(\x01R\x03dig\x12\x12\n" +
+	"\x04lord\x18\x02 \x01(\x01R\x04lord\x12\x1c\n" +
+	"\toccupants\x18\x03 \x01(\x01R\toccupants\x12\x18\n" +
+	"\aaspects\x18\x04 \x01(\x01R\aaspects\x12 \n" +
+	"\vseershodaya\x18\x05 \x01(\x01R\vseershodaya\x12\x14\n" +
+	"\x05total\x18\x06 \x01(\x01R\x05total\x12\x1e\n" +
+	"\n" +
+	"total_rupa\x18\a \x01(\x01R\n" +
+	"total_rupa\"X\n" +
+	"\rBhavaStrength\x12\x14\n" +
+	"\x05house\x18\x01 \x01(\x05R\x05house\x121\n" +
+	"\x05parts\x18\x02 \x01(\v2\x1b.panchang.v1.BhavaBalaPartsR\x05parts\"\xf3\x01\n" +
 	"\x0eShadbalaResult\x12\x1e\n" +
 	"\n" +
 	"birth_time\x18\x01 \x01(\tR\n" +
@@ -1513,7 +2107,8 @@ const file_panchang_v1_chart_proto_rawDesc = "" +
 	"lagna_sign\x12\"\n" +
 	"\fis_day_birth\x18\x03 \x01(\bR\fis_day_birth\x125\n" +
 	"\aplanets\x18\x04 \x03(\v2\x1b.panchang.v1.PlanetStrengthR\aplanets\x12\x12\n" +
-	"\x04note\x18\x05 \x01(\tR\x04note\"Q\n" +
+	"\x04note\x18\x05 \x01(\tR\x04note\x122\n" +
+	"\x06bhavas\x18\x06 \x03(\v2\x1a.panchang.v1.BhavaStrengthR\x06bhavas\"Q\n" +
 	"\tPlanetBAV\x12\x16\n" +
 	"\x06planet\x18\x01 \x01(\tR\x06planet\x12\x16\n" +
 	"\x06bindus\x18\x02 \x03(\x05R\x06bindus\x12\x14\n" +
@@ -1580,7 +2175,7 @@ func file_panchang_v1_chart_proto_rawDescGZIP() []byte {
 	return file_panchang_v1_chart_proto_rawDescData
 }
 
-var file_panchang_v1_chart_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_panchang_v1_chart_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_panchang_v1_chart_proto_goTypes = []any{
 	(*PlanetInChart)(nil),      // 0: panchang.v1.PlanetInChart
 	(*GrahaYuddha)(nil),        // 1: panchang.v1.GrahaYuddha
@@ -1590,17 +2185,24 @@ var file_panchang_v1_chart_proto_goTypes = []any{
 	(*DashaNode)(nil),          // 5: panchang.v1.DashaNode
 	(*DashaResult)(nil),        // 6: panchang.v1.DashaResult
 	(*KundaliChart)(nil),       // 7: panchang.v1.KundaliChart
-	(*ShadbalaComponents)(nil), // 8: panchang.v1.ShadbalaComponents
-	(*PlanetStrength)(nil),     // 9: panchang.v1.PlanetStrength
-	(*ShadbalaResult)(nil),     // 10: panchang.v1.ShadbalaResult
-	(*PlanetBAV)(nil),          // 11: panchang.v1.PlanetBAV
-	(*AshtakavargaResult)(nil), // 12: panchang.v1.AshtakavargaResult
-	(*MatchRequest)(nil),       // 13: panchang.v1.MatchRequest
-	(*MatchPerson)(nil),        // 14: panchang.v1.MatchPerson
-	(*KootaScore)(nil),         // 15: panchang.v1.KootaScore
-	(*MatchResult)(nil),        // 16: panchang.v1.MatchResult
-	nil,                        // 17: panchang.v1.KundaliChart.VargasEntry
-	(*BirthChartRequest)(nil),  // 18: panchang.v1.BirthChartRequest
+	(*SthanaBala)(nil),         // 8: panchang.v1.SthanaBala
+	(*DigBala)(nil),            // 9: panchang.v1.DigBala
+	(*KalaBala)(nil),           // 10: panchang.v1.KalaBala
+	(*CheshtaBala)(nil),        // 11: panchang.v1.CheshtaBala
+	(*DrikBala)(nil),           // 12: panchang.v1.DrikBala
+	(*ShadbalaComponents)(nil), // 13: panchang.v1.ShadbalaComponents
+	(*PlanetStrength)(nil),     // 14: panchang.v1.PlanetStrength
+	(*BhavaBalaParts)(nil),     // 15: panchang.v1.BhavaBalaParts
+	(*BhavaStrength)(nil),      // 16: panchang.v1.BhavaStrength
+	(*ShadbalaResult)(nil),     // 17: panchang.v1.ShadbalaResult
+	(*PlanetBAV)(nil),          // 18: panchang.v1.PlanetBAV
+	(*AshtakavargaResult)(nil), // 19: panchang.v1.AshtakavargaResult
+	(*MatchRequest)(nil),       // 20: panchang.v1.MatchRequest
+	(*MatchPerson)(nil),        // 21: panchang.v1.MatchPerson
+	(*KootaScore)(nil),         // 22: panchang.v1.KootaScore
+	(*MatchResult)(nil),        // 23: panchang.v1.MatchResult
+	nil,                        // 24: panchang.v1.KundaliChart.VargasEntry
+	(*BirthChartRequest)(nil),  // 25: panchang.v1.BirthChartRequest
 }
 var file_panchang_v1_chart_proto_depIdxs = []int32{
 	2,  // 0: panchang.v1.VargaPlacements.placements:type_name -> panchang.v1.VargaPlacement
@@ -1612,32 +2214,39 @@ var file_panchang_v1_chart_proto_depIdxs = []int32{
 	5,  // 6: panchang.v1.DashaResult.mahadashas:type_name -> panchang.v1.DashaNode
 	0,  // 7: panchang.v1.KundaliChart.planets:type_name -> panchang.v1.PlanetInChart
 	1,  // 8: panchang.v1.KundaliChart.graha_yuddha:type_name -> panchang.v1.GrahaYuddha
-	17, // 9: panchang.v1.KundaliChart.vargas:type_name -> panchang.v1.KundaliChart.VargasEntry
+	24, // 9: panchang.v1.KundaliChart.vargas:type_name -> panchang.v1.KundaliChart.VargasEntry
 	6,  // 10: panchang.v1.KundaliChart.vimshottari:type_name -> panchang.v1.DashaResult
-	8,  // 11: panchang.v1.PlanetStrength.components:type_name -> panchang.v1.ShadbalaComponents
-	9,  // 12: panchang.v1.ShadbalaResult.planets:type_name -> panchang.v1.PlanetStrength
-	11, // 13: panchang.v1.AshtakavargaResult.bhinnashtakavarga:type_name -> panchang.v1.PlanetBAV
-	18, // 14: panchang.v1.MatchRequest.boy:type_name -> panchang.v1.BirthChartRequest
-	18, // 15: panchang.v1.MatchRequest.girl:type_name -> panchang.v1.BirthChartRequest
-	14, // 16: panchang.v1.MatchResult.boy:type_name -> panchang.v1.MatchPerson
-	14, // 17: panchang.v1.MatchResult.girl:type_name -> panchang.v1.MatchPerson
-	15, // 18: panchang.v1.MatchResult.kootas:type_name -> panchang.v1.KootaScore
-	3,  // 19: panchang.v1.KundaliChart.VargasEntry.value:type_name -> panchang.v1.VargaPlacements
-	18, // 20: panchang.v1.ChartService.CastKundali:input_type -> panchang.v1.BirthChartRequest
-	18, // 21: panchang.v1.ChartService.Vimshottari:input_type -> panchang.v1.BirthChartRequest
-	18, // 22: panchang.v1.ChartService.Shadbala:input_type -> panchang.v1.BirthChartRequest
-	18, // 23: panchang.v1.ChartService.Ashtakavarga:input_type -> panchang.v1.BirthChartRequest
-	13, // 24: panchang.v1.ChartService.Match:input_type -> panchang.v1.MatchRequest
-	7,  // 25: panchang.v1.ChartService.CastKundali:output_type -> panchang.v1.KundaliChart
-	6,  // 26: panchang.v1.ChartService.Vimshottari:output_type -> panchang.v1.DashaResult
-	10, // 27: panchang.v1.ChartService.Shadbala:output_type -> panchang.v1.ShadbalaResult
-	12, // 28: panchang.v1.ChartService.Ashtakavarga:output_type -> panchang.v1.AshtakavargaResult
-	16, // 29: panchang.v1.ChartService.Match:output_type -> panchang.v1.MatchResult
-	25, // [25:30] is the sub-list for method output_type
-	20, // [20:25] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	8,  // 11: panchang.v1.ShadbalaComponents.sthana_parts:type_name -> panchang.v1.SthanaBala
+	9,  // 12: panchang.v1.ShadbalaComponents.dig_parts:type_name -> panchang.v1.DigBala
+	10, // 13: panchang.v1.ShadbalaComponents.kala_parts:type_name -> panchang.v1.KalaBala
+	11, // 14: panchang.v1.ShadbalaComponents.cheshta_parts:type_name -> panchang.v1.CheshtaBala
+	12, // 15: panchang.v1.ShadbalaComponents.drik_parts:type_name -> panchang.v1.DrikBala
+	13, // 16: panchang.v1.PlanetStrength.components:type_name -> panchang.v1.ShadbalaComponents
+	15, // 17: panchang.v1.BhavaStrength.parts:type_name -> panchang.v1.BhavaBalaParts
+	14, // 18: panchang.v1.ShadbalaResult.planets:type_name -> panchang.v1.PlanetStrength
+	16, // 19: panchang.v1.ShadbalaResult.bhavas:type_name -> panchang.v1.BhavaStrength
+	18, // 20: panchang.v1.AshtakavargaResult.bhinnashtakavarga:type_name -> panchang.v1.PlanetBAV
+	25, // 21: panchang.v1.MatchRequest.boy:type_name -> panchang.v1.BirthChartRequest
+	25, // 22: panchang.v1.MatchRequest.girl:type_name -> panchang.v1.BirthChartRequest
+	21, // 23: panchang.v1.MatchResult.boy:type_name -> panchang.v1.MatchPerson
+	21, // 24: panchang.v1.MatchResult.girl:type_name -> panchang.v1.MatchPerson
+	22, // 25: panchang.v1.MatchResult.kootas:type_name -> panchang.v1.KootaScore
+	3,  // 26: panchang.v1.KundaliChart.VargasEntry.value:type_name -> panchang.v1.VargaPlacements
+	25, // 27: panchang.v1.ChartService.CastKundali:input_type -> panchang.v1.BirthChartRequest
+	25, // 28: panchang.v1.ChartService.Vimshottari:input_type -> panchang.v1.BirthChartRequest
+	25, // 29: panchang.v1.ChartService.Shadbala:input_type -> panchang.v1.BirthChartRequest
+	25, // 30: panchang.v1.ChartService.Ashtakavarga:input_type -> panchang.v1.BirthChartRequest
+	20, // 31: panchang.v1.ChartService.Match:input_type -> panchang.v1.MatchRequest
+	7,  // 32: panchang.v1.ChartService.CastKundali:output_type -> panchang.v1.KundaliChart
+	6,  // 33: panchang.v1.ChartService.Vimshottari:output_type -> panchang.v1.DashaResult
+	17, // 34: panchang.v1.ChartService.Shadbala:output_type -> panchang.v1.ShadbalaResult
+	19, // 35: panchang.v1.ChartService.Ashtakavarga:output_type -> panchang.v1.AshtakavargaResult
+	23, // 36: panchang.v1.ChartService.Match:output_type -> panchang.v1.MatchResult
+	32, // [32:37] is the sub-list for method output_type
+	27, // [27:32] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_panchang_v1_chart_proto_init() }
@@ -1652,7 +2261,7 @@ func file_panchang_v1_chart_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_panchang_v1_chart_proto_rawDesc), len(file_panchang_v1_chart_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

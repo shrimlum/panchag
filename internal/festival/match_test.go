@@ -416,12 +416,16 @@ func TestAnnualCatalogRowsMatch(t *testing.T) {
 					day.SolarMonth = r.Timing.AngaNumber
 				}
 			}
-			ctx := festival.DayContext{Sunrise: day, Nishita: day, Arunodaya: day}
+			ctx := festival.DayContext{Sunrise: day, Nishita: day, Arunodaya: day, Pradosh: day}
 			if strings.EqualFold(strings.TrimSpace(r.Timing.Priority), "vaishnava") ||
 				strings.EqualFold(strings.TrimSpace(r.Timing.Priority), "vaisnava") {
 				prev := day
 				prev.TithiNumber = r.Timing.AngaNumber - 1
 				ctx.PrevArunodaya = prev
+			}
+			if strings.EqualFold(strings.TrimSpace(r.Timing.Priority), "holika_drik") ||
+				strings.EqualFold(strings.TrimSpace(r.Timing.Priority), "drik_holika") {
+				ctx.HolikaObserves = true
 			}
 			m := col.MatchDayContext(ctx)
 			found := false
@@ -1337,6 +1341,7 @@ func TestBatchABCatalogIDsPresent(t *testing.T) {
 		"sithinakha", "gathamuga", "gunla-arambha", "maha-saptami",
 		"goru-tihar", "mha-puja", "gai-tihar", "dhanteras", "naraka-chaturdashi", "shree-panchami",
 		"saune-sombar", "magh-sombar",
+		"holi-holika", "holi-hills", "holi-color",
 	}
 	have := map[string]bool{}
 	for _, r := range col.Rules {
@@ -1346,5 +1351,31 @@ func TestBatchABCatalogIDsPresent(t *testing.T) {
 		if !have[id] {
 			t.Fatalf("catalog missing id %s (rules=%d)", id, len(col.Rules))
 		}
+	}
+}
+
+func TestHolikaDrikPriorityUsesObservesFlag(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "festivals.tsv")
+	content := strings.Join([]string{
+		"id\tname_en\tname_sa\ttags\tmonth_type\tmonth_number\tanga_type\tanga_number\tkaala\tkaala_fallbacks\tpriority\tadhika_maasa_handling\tanchor_festival_id\toffset\tdescription_en",
+		"holi-holika\tHolika\t\t\tlunar_month\t12\ttithi\t15\tप्रदोषः\tनिशीथः\tholika_drik\tnija_only\t\t0\t",
+	}, "\n") + "\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col, err := festival.LoadTSV(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, ok := col.Get("holi-holika")
+	if !ok || !strings.EqualFold(r.Timing.Priority, "holika_drik") {
+		t.Fatalf("priority=%q", r.Timing.Priority)
+	}
+	if matchIDs(col.MatchDayContext(festival.DayContext{}))["holi-holika"] {
+		t.Fatal("should not match without HolikaObserves")
+	}
+	if !matchIDs(col.MatchDayContext(festival.DayContext{HolikaObserves: true}))["holi-holika"] {
+		t.Fatal("expected holi-holika when HolikaObserves")
 	}
 }

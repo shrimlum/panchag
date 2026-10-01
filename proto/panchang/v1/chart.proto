@@ -86,7 +86,42 @@ message KundaliChart {
   DashaResult vimshottari = 13 [json_name = "vimshottari"];
 }
 
+message SthanaBala {
+  double uccha = 1 [json_name = "uccha"];
+  double saptavargaja = 2 [json_name = "saptavargaja"];
+  double ojhayugma = 3 [json_name = "ojhayugma"];
+  double kendradi = 4 [json_name = "kendradi"];
+  double drekkana = 5 [json_name = "drekkana"];
+  double total = 6 [json_name = "total"];
+}
+
+message DigBala {
+  double total = 1 [json_name = "total"];
+}
+
+message KalaBala {
+  double natonnata = 1 [json_name = "natonnata"];
+  double paksha = 2 [json_name = "paksha"];
+  double tribhaga = 3 [json_name = "tribhaga"];
+  double abda = 4 [json_name = "abda"];
+  double masa = 5 [json_name = "masa"];
+  double vara = 6 [json_name = "vara"];
+  double hora = 7 [json_name = "hora"];
+  double ayana = 8 [json_name = "ayana"];
+  double yuddha = 9 [json_name = "yuddha"];
+  double total = 10 [json_name = "total"];
+}
+
+message CheshtaBala {
+  double total = 1 [json_name = "total"];
+}
+
+message DrikBala {
+  double total = 1 [json_name = "total"];
+}
+
 message ShadbalaComponents {
+  // Six balas in virupas; total is Shadbala pinda (virupas).
   double sthana = 1 [json_name = "sthana"];
   double dig = 2 [json_name = "dig"];
   double kala = 3 [json_name = "kala"];
@@ -94,6 +129,12 @@ message ShadbalaComponents {
   double naisargika = 5 [json_name = "naisargika"];
   double drik = 6 [json_name = "drik"];
   double total = 7 [json_name = "total"];
+  double total_rupa = 8 [json_name = "total_rupa"];
+  SthanaBala sthana_parts = 9 [json_name = "sthana_parts"];
+  DigBala dig_parts = 10 [json_name = "dig_parts"];
+  KalaBala kala_parts = 11 [json_name = "kala_parts"];
+  CheshtaBala cheshta_parts = 12 [json_name = "cheshta_parts"];
+  DrikBala drik_parts = 13 [json_name = "drik_parts"];
 }
 
 message PlanetStrength {
@@ -101,6 +142,22 @@ message PlanetStrength {
   ShadbalaComponents components = 2 [json_name = "components"];
   double required_rupas = 3 [json_name = "required_rupas"];
   bool is_strong = 4 [json_name = "is_strong"];
+  double required_virupa = 5 [json_name = "required_virupa"];
+}
+
+message BhavaBalaParts {
+  double dig = 1 [json_name = "dig"];
+  double lord = 2 [json_name = "lord"];
+  double occupants = 3 [json_name = "occupants"];
+  double aspects = 4 [json_name = "aspects"];
+  double seershodaya = 5 [json_name = "seershodaya"];
+  double total = 6 [json_name = "total"];
+  double total_rupa = 7 [json_name = "total_rupa"];
+}
+
+message BhavaStrength {
+  int32 house = 1 [json_name = "house"];
+  BhavaBalaParts parts = 2 [json_name = "parts"];
 }
 
 message ShadbalaResult {
@@ -109,6 +166,7 @@ message ShadbalaResult {
   bool is_day_birth = 3 [json_name = "is_day_birth"];
   repeated PlanetStrength planets = 4 [json_name = "planets"];
   string note = 5 [json_name = "note"];
+  repeated BhavaStrength bhavas = 6 [json_name = "bhavas"];
 }
 
 message PlanetBAV {
