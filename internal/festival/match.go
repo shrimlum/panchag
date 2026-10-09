@@ -449,7 +449,34 @@ func (c *Collection) matchSmartaJanmashtami(r Rule, ctx DayContext) (Match, bool
 	if !monthOK(r.Timing, sample) || !adhikaOK(r.Timing, sample) {
 		return Match{}, false
 	}
-	if !janmashtami.ObservesSmarta(tithi, nak, prevT, prevN, nextT, nextN) {
+	sunriseT := ctx.Sunrise.TithiNumber
+	nextSunriseT := ctx.NextSunrise.TithiNumber
+	observe := janmashtami.ObservesSmarta(tithi, nak, prevT, prevN, nextT, nextN)
+	jayantiNext := janmashtami.JayantiYogaAt(
+		ctx.NextSunrise.TithiNumber, ctx.NextSunrise.NakshatraNumber,
+		ctx.NextMadhyahna.TithiNumber, ctx.NextMadhyahna.NakshatraNumber,
+		ctx.NextAparahna.TithiNumber, ctx.NextAparahna.NakshatraNumber,
+		ctx.NextAfterSunrise.TithiNumber, ctx.NextAfterSunrise.NakshatraNumber,
+		ctx.NextAfterSunriseShort.TithiNumber, ctx.NextAfterSunriseShort.NakshatraNumber,
+	)
+	if observe && janmashtami.ShouldDeferBareAshtamiNishita(sunriseT, nextSunriseT, tithi, nak, nextT, nextN, jayantiNext) {
+		observe = false
+	}
+	if !observe {
+		jayantiToday := janmashtami.JayantiYogaAt(
+			ctx.Sunrise.TithiNumber, ctx.Sunrise.NakshatraNumber,
+			ctx.Madhyahna.TithiNumber, ctx.Madhyahna.NakshatraNumber,
+			ctx.Aparahna.TithiNumber, ctx.Aparahna.NakshatraNumber,
+			ctx.AfterSunrise.TithiNumber, ctx.AfterSunrise.NakshatraNumber,
+			ctx.AfterSunriseShort.TithiNumber, ctx.AfterSunriseShort.NakshatraNumber,
+		)
+		observe = janmashtami.ObservesSmartaUdayaJoin(sunriseT, ctx.PrevSunrise.TithiNumber, prevT, prevN, tithi, nak, jayantiToday)
+		if observe {
+			sample = ctx.Sunrise
+			sample.TithiNumber = sunriseT
+		}
+	}
+	if !observe {
 		return Match{}, false
 	}
 	return Match{

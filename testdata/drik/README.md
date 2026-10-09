@@ -43,8 +43,9 @@ JSON files in this directory (`*.json`):
 
 ## Festival civil-day pins (2017–2030)
 
-`festival_pins_2017_2028.json` (filename kept; coverage through **2030**) — Drik-agreed
-Gregorian days for Kathmandu (geoname 1283240) and Chicago (4887398). Consumed by
+`festival_pins_2017_2028.json` (filename kept; also mirrored in
+`festival_pins_2017_2030.json`) — Drik-agreed Gregorian days for Kathmandu
+(geoname 1283240) and Chicago (4887398). Consumed by
 `TestDrikFestivalPins2017_2030Swiss` in `internal/festival`.
 
 ```bash
@@ -52,16 +53,36 @@ export CGO_ENABLED=1 SE_EPHE_PATH=$PWD/third_party/swisseph/ephe
 go test -tags swiss ./internal/festival -run 'TestDrikFestival'
 ```
 
-Open mismatches (some Diwali/Shivaratri ahead years; KTM Holika 2026
-Drik lists 2026-03-03 after Purnima ends while Pradosh-with-Bhadra yields 2026-03-02;
-Ganesh when Chaturthi starts after midday; Vijaya Aparahna vs Udaya listing) are
-omitted from the pin file until criteria settle. Makara uses sunset→next-sunrise
-observation (Drik Observation Date). **Akshaya Tritiya** and **Radha Ashtami** use
-**Madhyahna** (+Aparahna/Udaya fallbacks as catalogued). Solar sankranti festivals
-ignore lunar adhika/`nija_only`. **Krishna Janmashtami:** `krishna-janmashtami` =
-Smarta (Nishita Ashtami–Rohini / Jayanti); `krishna-janmashtami-vaishnava` =
-Vaishnava/ISKCON (Udaya Ashtami, never Saptami). **Holika** uses `holika_drik`
-(Bhadra-over / Punchha; never Mukha).
+### 2027–2028 parity
+
+Core non-Holi pins for **KTM + CHI 2027 and 2028** are intended to match Drik
+(including both Janmashtami school IDs). **Holi is excluded** from that 100%
+claim for Nepal (see below).
+
+**Krishna Janmashtami (parallel):** `krishna-janmashtami` = Smarta (Nishita
+Ashtami–Rohini / Jayanti; when Jayanti yoga exists but never meets Nishita and
+Ashtami starts after a Saptami sunrise with Rohini the next Nishita only, Smarta
+joins the Udaya Ashtami day — Drik “single date”, e.g. KTM/CHI **2027-08-25**
+and CHI **2024-08-26**; when Rohini begins only after Ashtami ends — Drik
+“without Rohini” — keep the bare Ashtami Nishita night, e.g. CHI 2017/2022/2025);
+`krishna-janmashtami-vaishnava` = Vaishnava/ISKCON (Udaya Ashtami, never
+Saptami). Both IDs are pinned for 2026–2028 KTM/CHI.
+
+**Holi exception (Nepal dual schools):** Drik’s KTM pages follow the
+Delhi/India Holi school (Holika Dahan + Rangwali/color +1). This engine keeps
+Nepal’s **parallel** listing: `holi-holika` (`holika_drik` Bhadra-over /
+Punchha) + `holi-hills` (same civil day, `nepal_only`) + `holi-color` (+1
+Terai). Do not collapse KTM to Drik’s single-school Holi set. Outside Nepal,
+`holi-hills` is filtered out.
+
+Open mismatches still omitted until criteria settle: some Diwali/Shivaratri
+ahead years; KTM Holika 2026 (Drik 2026-03-03 vs Punchha 2026-03-02); Ganesh
+when Chaturthi starts after midday; Vijaya Aparahna vs Udaya listing; KTM
+2027 Akshaya Tritiya / Radhashtami (engine Madhyahna day may be −1 vs Drik
+listing — not pinned). Makara uses sunset→next-sunrise observation (Drik
+Observation Date). **Akshaya Tritiya** and **Radha Ashtami** use **Madhyahna**
+(+Aparahna/Udaya fallbacks as catalogued). Solar sankranti festivals ignore
+lunar adhika/`nija_only`.
 
 ## Ekadashi yearly goldens (2016–2028)
 

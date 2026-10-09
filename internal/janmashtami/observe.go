@@ -42,6 +42,54 @@ func ObservesSmarta(nishitaTithi, nishitaNak, prevNishitaTithi, prevNishitaNak, 
 	return true
 }
 
+// JayantiYogaAt is true when any (tithi,nak) sample pair is Ashtami+Rohini.
+// Pass flat pairs: t1,n1,t2,n2,...
+func JayantiYogaAt(tithiNakPairs ...int) bool {
+	for i := 0; i+1 < len(tithiNakPairs); i += 2 {
+		if tithiNakPairs[i] == KrishnaAshtami && tithiNakPairs[i+1] == RohiniNakshatra {
+			return true
+		}
+	}
+	return false
+}
+
+// ShouldDeferBareAshtamiNishita is true when Ashtami starts after today's sunrise
+// (Saptami civil day), tonight's Nishita is bare Ashtami, tomorrow's sunrise is
+// Ashtami with Rohini-only at the next Nishita, and Jayanti yoga still occurs
+// somewhere on the Ashtami day (misses every Nishita). Drik then lists a single
+// Udaya-Ashtami date (e.g. 2027). When Rohini begins only after Ashtami ends
+// ("Janmashtami without Rohini"), keep the bare Ashtami Nishita night instead
+// (e.g. CHI 2017/2022/2025).
+func ShouldDeferBareAshtamiNishita(sunriseTithi, nextSunriseTithi, nishitaTithi, nishitaNak, nextNishitaTithi, nextNishitaNak int, jayantiExists bool) bool {
+	if !jayantiExists {
+		return false
+	}
+	if nishitaTithi != KrishnaAshtami || nishitaNak == RohiniNakshatra {
+		return false
+	}
+	if sunriseTithi == KrishnaAshtami {
+		return false
+	}
+	if nextSunriseTithi != KrishnaAshtami {
+		return false
+	}
+	if nextNishitaTithi == KrishnaAshtami {
+		return false
+	}
+	return nextNishitaNak == RohiniNakshatra
+}
+
+// ObservesSmartaUdayaJoin takes the Udaya Ashtami civil day only when the prior
+// night's bare Ashtami Nishita was deferred via ShouldDeferBareAshtamiNishita
+// (Drik 2027 single date). KTM/CHI 2028 keep Smarta on the bare-Ashtami night and
+// must not also join the next sunrise. jayantiExists is sampled on the Udaya day.
+func ObservesSmartaUdayaJoin(sunriseTithi, prevSunriseTithi, prevNishitaTithi, prevNishitaNak, nishitaTithi, nishitaNak int, jayantiExists bool) bool {
+	if sunriseTithi != KrishnaAshtami {
+		return false
+	}
+	return ShouldDeferBareAshtamiNishita(prevSunriseTithi, sunriseTithi, prevNishitaTithi, prevNishitaNak, nishitaTithi, nishitaNak, jayantiExists)
+}
+
 // ObservesVaishnava is true when sunrise is Krishna Ashtami (never Saptami).
 func ObservesVaishnava(sunriseTithi int) bool {
 	return sunriseTithi == KrishnaAshtami

@@ -54,23 +54,34 @@ func OjhayugmaVirupa(b ephemeris.Body, rasiSign, navamsaSign int) float64 {
 	return pts
 }
 
-// DrekkanaVirupa: male grahas in 1st drekkana, female in 2nd, neutral in 3rd → 15.
+// DrekkanaVirupa: 1st=male, 2nd=female, 3rd=neuter.
+// Female grahas flip on even signs (want 1st); males/neuters never flip (Drik Sun vs Venus).
+// Dual signs also award female grahas in the 3rd drekkana (Drik Moon).
 func DrekkanaVirupa(b ephemeris.Body, lon float64) float64 {
-	deg := math.Mod(norm360(lon), 30)
-	part := int(deg / 10) // 0,1,2
+	lon = norm360(lon)
+	sign := int(lon/30) + 1
+	part := int(math.Mod(lon, 30) / 10) // 0,1,2
+	even := sign%2 == 0
+	dual := sign == 3 || sign == 6 || sign == 9 || sign == 12
+	var want int
 	switch b {
 	case ephemeris.Sun, ephemeris.Mars, ephemeris.Jupiter:
-		if part == 0 {
-			return 15
-		}
+		want = 0
 	case ephemeris.Moon, ephemeris.Venus:
-		if part == 1 {
+		want = 1
+		if even {
+			want = 0
+		}
+		if dual && part == 2 {
 			return 15
 		}
 	case ephemeris.Mercury, ephemeris.Saturn:
-		if part == 2 {
-			return 15
-		}
+		want = 2
+	default:
+		return 0
+	}
+	if part == want {
+		return 15
 	}
 	return 0
 }

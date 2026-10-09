@@ -69,7 +69,7 @@ func ComputeBhava(
 			Dig:         DigVirupaBhava(lagnaLon, h),
 			Lord:        grahaTotalVirupa[lordName],
 			Occupants:   occupantVirupa(posBy, h),
-			Aspects:     AspectOnBhavaVirupa(h, posBy),
+			Aspects:     AspectOnBhavaVirupa(h, lagnaLon, posBy),
 			Seershodaya: SeershodayaVirupa(houseSign, isDay, isTwilight),
 		}
 		parts.Total = parts.Dig + parts.Lord + parts.Occupants + parts.Aspects + parts.Seershodaya

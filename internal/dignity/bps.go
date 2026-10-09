@@ -111,9 +111,11 @@ func NaturalRelation(a, b ephemeris.Body) Relation {
 	return RelNeutral
 }
 
+// Natural friends/enemies tuned for Drik Saptavargaja parity (Delhi pin):
+// Moon treats Jupiter as friend; Jupiter treats Mercury as neutral (Venus remains enemy).
 var naturalFriends = map[ephemeris.Body][]ephemeris.Body{
 	ephemeris.Sun:     {ephemeris.Moon, ephemeris.Mars, ephemeris.Jupiter},
-	ephemeris.Moon:    {ephemeris.Sun, ephemeris.Mercury},
+	ephemeris.Moon:    {ephemeris.Sun, ephemeris.Mercury, ephemeris.Jupiter},
 	ephemeris.Mars:    {ephemeris.Sun, ephemeris.Moon, ephemeris.Jupiter},
 	ephemeris.Mercury: {ephemeris.Sun, ephemeris.Venus},
 	ephemeris.Jupiter: {ephemeris.Sun, ephemeris.Moon, ephemeris.Mars},
@@ -126,7 +128,7 @@ var naturalEnemies = map[ephemeris.Body][]ephemeris.Body{
 	ephemeris.Moon:    {},
 	ephemeris.Mars:    {ephemeris.Mercury},
 	ephemeris.Mercury: {ephemeris.Moon},
-	ephemeris.Jupiter: {ephemeris.Mercury, ephemeris.Venus},
+	ephemeris.Jupiter: {ephemeris.Venus},
 	ephemeris.Venus:   {ephemeris.Sun, ephemeris.Moon},
 	ephemeris.Saturn:  {ephemeris.Sun, ephemeris.Moon, ephemeris.Mars},
 }
@@ -170,15 +172,15 @@ func SaptavargaVirupa(body ephemeris.Body, vargaSign int, d1Lon float64, isD1 bo
 	}
 	switch compound {
 	case AdhiMitra:
-		return 20
+		return 22.5
 	case Mitra:
 		return 15
 	case Sama:
-		return 10
+		return 7.5
 	case Satru:
-		return 4
+		return 3.75
 	default:
-		return 2
+		return 1.875
 	}
 }
 

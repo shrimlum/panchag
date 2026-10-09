@@ -1,35 +1,79 @@
 package shadbala
 
 import (
-	"math"
-
 	"github.com/shrimlum/panchang/internal/ephemeris"
 )
 
-var avgDailyMotion = map[ephemeris.Body]float64{
-	ephemeris.Sun: 0.9856, ephemeris.Moon: 13.176, ephemeris.Mars: 0.524,
-	ephemeris.Mercury: 1.383, ephemeris.Jupiter: 0.0831, ephemeris.Venus: 1.2,
-	ephemeris.Saturn: 0.0335,
+// ClampCheshta allows sheeghra kendra/3 up to 120 (full 360°/3), matching Drik when
+// the unreduced Cheshta Kendra is used for outer grahas (classical fold caps at 60).
+func ClampCheshta(v float64) float64 {
+	if v < 0 {
+		return 0
+	}
+	if v > 120 {
+		return 120
+	}
+	return v
 }
 
-// CheshtaVirupa: Sun←Ayana, Moon←Paksha; others from Sun elongation (Sheeghra) + retro bonus.
-func CheshtaVirupa(b ephemeris.Body, planetLon, sunLon float64, speed float64, retro bool, ayana, paksha float64) float64 {
+func isOuterGraha(b ephemeris.Body) bool {
+	return b == ephemeris.Mars || b == ephemeris.Jupiter || b == ephemeris.Saturn
+}
+
+// CheshtaVirupa: Sun←Ayana, Moon←Paksha; others from sheeghra vs seeghrocha.
+// Outer (Mars/Jup/Sat): unreduced norm360(avg−sun)/3 (0–120; matches Drik >60).
+// Mercury: BPHS ((mean+true)/2 − seeghrocha) folded /3; seeghrocha = aphelion.
+// Venus: (180 − shortestArc(true, sun)) / 3.
+func CheshtaVirupa(b ephemeris.Body, trueLon, meanLon, seeghrocha, ayanaOrPaksha float64) float64 {
 	if b == ephemeris.Sun {
-		return ClampVirupa(ayana)
+		return ClampVirupa(ayanaOrPaksha)
 	}
 	if b == ephemeris.Moon {
-		return ClampVirupa(paksha)
+		return ClampVirupa(ayanaOrPaksha)
 	}
-	if retro {
-		return 60
+	ref := norm360(seeghrocha)
+	if isOuterGraha(b) {
+		avg := norm360((norm360(trueLon) + norm360(meanLon)) / 2)
+		kendra := norm360(avg - ref)
+		return ClampCheshta(kendra / 3)
 	}
-	// Sheeghra: elongation from Sun / 3 (max at 180°).
-	el := shortestArc(planetLon, sunLon)
-	sheeghra := el / 3
-	// Stationary / slow boost
-	avg := avgDailyMotion[b]
-	if avg > 0 && math.Abs(speed) < avg*0.1 {
-		sheeghra = math.Max(sheeghra, 45)
+	if b == ephemeris.Mercury {
+		// Helio vs aphelion: when true==mean==helio, kendra from seeghrocha only.
+		kendra := norm360(norm360(trueLon) - ref)
+		if kendra > 180 {
+			kendra = 360 - kendra
+		}
+		return ClampVirupa(kendra / 3)
 	}
-	return ClampVirupa(sheeghra)
+	// Venus: folded elongation from Sun.
+	el := shortestArc(trueLon, ref)
+	return ClampVirupa((180 - el) / 3)
+}
+
+// MeanLongitudeApprox returns a sidereal mean longitude from J2000 tropical mean elements.
+func MeanLongitudeApprox(b ephemeris.Body, jd, ayanamsaDeg float64) float64 {
+	type el struct{ l0, n float64 }
+	tab := map[ephemeris.Body]el{
+		ephemeris.Sun:     {280.46646, 0.98564736},
+		ephemeris.Moon:    {218.3165, 13.176396},
+		ephemeris.Mercury: {252.25084, 4.09233445},
+		ephemeris.Venus:   {181.97973, 1.60213034},
+		ephemeris.Mars:    {355.433, 0.524071},
+		ephemeris.Jupiter: {34.351519, 0.0831294},
+		ephemeris.Saturn:  {50.077444, 0.0334979},
+	}
+	e, ok := tab[b]
+	if !ok {
+		return 0
+	}
+	dt := jd - 2451545.0
+	trop := norm360(e.l0 + e.n*dt)
+	sid := norm360(trop - ayanamsaDeg)
+	// Inferior grahas: geocentric mean ≈ Sun's mean (heliocentric mean is not usable for sheeghra).
+	if b == ephemeris.Mercury || b == ephemeris.Venus {
+		sun := tab[ephemeris.Sun]
+		sunTrop := norm360(sun.l0 + sun.n*dt)
+		return norm360(sunTrop - ayanamsaDeg)
+	}
+	return sid
 }

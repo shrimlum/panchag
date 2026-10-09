@@ -166,15 +166,58 @@ func (e *Ephemeris) Moonset(ctx context.Context, loc domain.Location, after doma
 
 // Ascendant returns a simplified sidereal ASC (same formula kundali used historically).
 func (e *Ephemeris) Ascendant(ctx context.Context, jd domain.JulianDay, loc domain.Location, aya ephemeris.Ayanamsa) (float64, error) {
-	if err := ephemeris.ValidateLocation(loc); err != nil {
-		return 0, err
-	}
-	ayaDeg, err := e.AyanamsaDegrees(ctx, jd, aya)
+	ang, err := e.Angles(ctx, jd, loc, aya)
 	if err != nil {
 		return 0, err
 	}
+	return ang.Asc, nil
+}
+
+// Angles returns approximate sidereal Asc and MC (MC ≈ Asc+90 for characterization).
+func (e *Ephemeris) Angles(ctx context.Context, jd domain.JulianDay, loc domain.Location, aya ephemeris.Ayanamsa) (ephemeris.ChartAngles, error) {
+	if err := ephemeris.ValidateLocation(loc); err != nil {
+		return ephemeris.ChartAngles{}, err
+	}
+	ayaDeg, err := e.AyanamsaDegrees(ctx, jd, aya)
+	if err != nil {
+		return ephemeris.ChartAngles{}, err
+	}
 	trop := approximateAscendant(jd, loc.Latitude, loc.Longitude)
-	return ephemeris.Norm360(trop - ayaDeg), nil
+	asc := ephemeris.Norm360(trop - ayaDeg)
+	return ephemeris.ChartAngles{Asc: asc, MC: ephemeris.Norm360(asc + 90)}, nil
+}
+
+// Declination approximates equatorial declination from tropical ecliptic longitude (lat≈0).
+func (e *Ephemeris) Declination(ctx context.Context, jd domain.JulianDay, b ephemeris.Body) (float64, error) {
+	ps, err := e.Positions(ctx, jd, ephemeris.AyanamsaLahiri, []ephemeris.Body{b})
+	if err != nil || len(ps) == 0 {
+		return 0, err
+	}
+	aya, _ := e.AyanamsaDegrees(ctx, jd, ephemeris.AyanamsaLahiri)
+	trop := ephemeris.Norm360(ps[0].Longitude + aya)
+	rad := math.Pi / 180
+	return math.Asin(math.Sin(23.45*rad)*math.Sin(trop*rad)) / rad, nil
+}
+
+// Aphelion returns a fixed characterization aphelion for inner/outer grahas.
+func (e *Ephemeris) Aphelion(_ context.Context, _ domain.JulianDay, b ephemeris.Body, _ ephemeris.Ayanamsa) (float64, error) {
+	switch b {
+	case ephemeris.Mercury:
+		return 77.0, nil
+	case ephemeris.Venus:
+		return 131.0, nil
+	default:
+		return 0, nil
+	}
+}
+
+// HelioLongitude approximates heliocentric longitude as mean longitude for fake.
+func (e *Ephemeris) HelioLongitude(ctx context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error) {
+	ps, err := e.Positions(ctx, jd, aya, []ephemeris.Body{b})
+	if err != nil || len(ps) == 0 {
+		return 0, err
+	}
+	return ps[0].Longitude, nil
 }
 
 func approximateAscendant(jd domain.JulianDay, lat, lon float64) float64 {

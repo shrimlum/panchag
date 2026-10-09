@@ -188,20 +188,28 @@ func (c *Client) rise(loc domain.Location, after domain.JulianDay, body, rsmi C.
 }
 
 // Ascendant returns sidereal ASC via swe_houses_ex (Whole Sign / equal ASC axis).
-func (c *Client) Ascendant(_ context.Context, jd domain.JulianDay, loc domain.Location, aya ephemeris.Ayanamsa) (float64, error) {
-	if err := ephemeris.ValidateLocation(loc); err != nil {
+func (c *Client) Ascendant(ctx context.Context, jd domain.JulianDay, loc domain.Location, aya ephemeris.Ayanamsa) (float64, error) {
+	ang, err := c.Angles(ctx, jd, loc, aya)
+	if err != nil {
 		return 0, err
+	}
+	return ang.Asc, nil
+}
+
+// Angles returns sidereal Asc and MC via swe_houses_ex.
+func (c *Client) Angles(_ context.Context, jd domain.JulianDay, loc domain.Location, aya ephemeris.Ayanamsa) (ephemeris.ChartAngles, error) {
+	if err := ephemeris.ValidateLocation(loc); err != nil {
+		return ephemeris.ChartAngles{}, err
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if err := setSidMode(aya); err != nil {
-		return 0, err
+		return ephemeris.ChartAngles{}, err
 	}
 	cusp := make([]C.double, 13)
 	ascmc := make([]C.double, 10)
-	serr := make([]C.char, 256)
 	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_SIDEREAL)
-	// 'E' = equal houses; ascmc[0] is the Ascendant (same ASC for Whole Sign).
+	// 'E' = equal houses; ascmc[0]=Asc, ascmc[1]=MC (true midheaven).
 	rc := C.swe_houses_ex(
 		C.double(jd),
 		flags,
@@ -212,10 +220,82 @@ func (c *Client) Ascendant(_ context.Context, jd domain.JulianDay, loc domain.Lo
 		&ascmc[0],
 	)
 	if rc < 0 {
-		_ = serr
-		return 0, fmt.Errorf("swe_houses_ex: failed rc=%d", int(rc))
+		return ephemeris.ChartAngles{}, fmt.Errorf("swe_houses_ex: failed rc=%d", int(rc))
 	}
-	return ephemeris.Norm360(float64(ascmc[0])), nil
+	return ephemeris.ChartAngles{
+		Asc: ephemeris.Norm360(float64(ascmc[0])),
+		MC:  ephemeris.Norm360(float64(ascmc[1])),
+	}, nil
+}
+
+// Declination returns true equatorial declination (degrees) via swe_calc_ut EQUATORIAL.
+func (c *Client) Declination(_ context.Context, jd domain.JulianDay, b ephemeris.Body) (float64, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	id, err := bodyID(b)
+	if err != nil {
+		return 0, err
+	}
+	xx := make([]C.double, 6)
+	serr := make([]C.char, 256)
+	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_EQUATORIAL)
+	rc := C.swe_calc_ut(C.double(jd), id, flags, &xx[0], &serr[0])
+	if rc < 0 {
+		return 0, fmt.Errorf("swe_calc_ut decl: %s", C.GoString(&serr[0]))
+	}
+	return float64(xx[1]), nil
+}
+
+// Aphelion returns sidereal aphelion longitude (seeghrocha) via swe_nod_aps_ut.
+func (c *Client) Aphelion(_ context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if err := setSidMode(aya); err != nil {
+		return 0, err
+	}
+	id, err := bodyID(b)
+	if err != nil {
+		return 0, err
+	}
+	xnasc := make([]C.double, 6)
+	xndsc := make([]C.double, 6)
+	xperi := make([]C.double, 6)
+	xaphe := make([]C.double, 6)
+	serr := make([]C.char, 256)
+	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_SIDEREAL)
+	rc := C.swe_nod_aps_ut(
+		C.double(jd),
+		id,
+		flags,
+		C.SE_NODBIT_MEAN,
+		&xnasc[0], &xndsc[0], &xperi[0], &xaphe[0],
+		&serr[0],
+	)
+	if rc < 0 {
+		return 0, fmt.Errorf("swe_nod_aps_ut: %s", C.GoString(&serr[0]))
+	}
+	return ephemeris.Norm360(float64(xaphe[0])), nil
+}
+
+// HelioLongitude returns sidereal heliocentric ecliptic longitude.
+func (c *Client) HelioLongitude(_ context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if err := setSidMode(aya); err != nil {
+		return 0, err
+	}
+	id, err := bodyID(b)
+	if err != nil {
+		return 0, err
+	}
+	xx := make([]C.double, 6)
+	serr := make([]C.char, 256)
+	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_SIDEREAL | C.SEFLG_HELCTR)
+	rc := C.swe_calc_ut(C.double(jd), id, flags, &xx[0], &serr[0])
+	if rc < 0 {
+		return 0, fmt.Errorf("swe_calc_ut helio: %s", C.GoString(&serr[0]))
+	}
+	return ephemeris.Norm360(float64(xx[0])), nil
 }
 
 // LagnaSource labels this adapter for kundali JSON.

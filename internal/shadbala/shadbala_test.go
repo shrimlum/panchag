@@ -112,11 +112,27 @@ func TestUcchaMaxAtExaltation(t *testing.T) {
 }
 
 func TestDigPeakNearSixty(t *testing.T) {
-	// Saturn peaks in house 1; planet at lagna madhya, lagna=0 → weak=house7 mid=195
-	// planet at 15 (Aries madhya) → arc to 195 = 180 → dig 60
-	d := shadbala.DigVirupa(ephemeris.Saturn, 15, 0)
-	if d < 59 {
-		t.Fatalf("saturn dig at Lagna got %v", d)
+	// BPHS: Saturn peaks at Desc (Asc+180); Merc/Jup at Asc; Sun/Mars at MC; Moon/Venus at IC.
+	asc, mc := 0.0, 90.0
+	desc := 180.0
+	ic := 270.0
+	if d := shadbala.DigVirupa(ephemeris.Saturn, desc, asc, mc); d < 59 {
+		t.Fatalf("saturn dig at Desc got %v", d)
+	}
+	if d := shadbala.DigVirupa(ephemeris.Saturn, asc, asc, mc); d > 1 {
+		t.Fatalf("saturn dig at Asc (weak) got %v", d)
+	}
+	if d := shadbala.DigVirupa(ephemeris.Jupiter, asc, asc, mc); d < 59 {
+		t.Fatalf("jupiter dig at Asc got %v", d)
+	}
+	if d := shadbala.DigVirupa(ephemeris.Mercury, asc, asc, mc); d < 59 {
+		t.Fatalf("mercury dig at Asc got %v", d)
+	}
+	if d := shadbala.DigVirupa(ephemeris.Sun, mc, asc, mc); d < 59 {
+		t.Fatalf("sun dig at MC got %v", d)
+	}
+	if d := shadbala.DigVirupa(ephemeris.Moon, ic, asc, mc); d < 59 {
+		t.Fatalf("moon dig at IC got %v", d)
 	}
 }
 

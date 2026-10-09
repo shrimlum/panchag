@@ -79,7 +79,7 @@ func testServerWithEph(t *testing.T, eph *fake.Ephemeris) *api.Server {
 		BS:         bsSvc,
 		Eclipse:    &eclipse.Service{Eph: eph},
 		Kundali:      kundaliSvc,
-		Shadbala:     &shadbala.Service{Eph: eph, Charts: kundaliSvc},
+		Shadbala:     &shadbala.Service{Eph: eph, Charts: kundaliSvc, Sankranti: sk},
 		Ashtakavarga: &ashtakavarga.Service{Charts: kundaliSvc},
 		Match:        &match.Service{Charts: kundaliSvc},
 		Rashifal:     &rashifal.Service{Eph: eph},

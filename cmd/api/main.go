@@ -171,7 +171,7 @@ func main() {
 		Kundali:      kundaliSvc,
 		Places:       placesSvc,
 		Timezone:     placesSvc.Timezone,
-		Shadbala:     &shadbala.Service{Eph: eph, Charts: kundaliSvc},
+		Shadbala:     &shadbala.Service{Eph: eph, Charts: kundaliSvc, Sankranti: sk},
 		Ashtakavarga: &ashtakavarga.Service{Charts: kundaliSvc},
 		Match:        &match.Service{Charts: kundaliSvc},
 		Rashifal:     &rashifal.Service{Eph: eph},

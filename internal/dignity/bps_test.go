@@ -59,3 +59,36 @@ func TestSignLord(t *testing.T) {
 		t.Fatal("Leo lord Sun")
 	}
 }
+
+func TestSaptavargaHalfVirupaScale(t *testing.T) {
+	// Classical half-virupa tiers (Drik Delhhi sapta endings .5/.375/.875).
+	cases := []struct {
+		c    dignity.Compound
+		want float64
+	}{
+		{dignity.AdhiMitra, 22.5},
+		{dignity.Mitra, 15},
+		{dignity.Sama, 7.5},
+		{dignity.Satru, 3.75},
+		{dignity.AdhiSatru, 1.875},
+	}
+	for _, tc := range cases {
+		got := dignity.SaptavargaVirupa(ephemeris.Mars, 2, 0, false, tc.c)
+		if got != tc.want {
+			t.Fatalf("%v got %v want %v", tc.c, got, tc.want)
+		}
+	}
+}
+
+func TestNaturalFriendshipDrikSaptavarga(t *testing.T) {
+	// Drik Delhi sapta pins require Moon–Jupiter friend and Jupiter–Mercury neutral.
+	if dignity.NaturalRelation(ephemeris.Moon, ephemeris.Jupiter) != dignity.RelFriend {
+		t.Fatal("Moon should treat Jupiter as natural friend")
+	}
+	if dignity.NaturalRelation(ephemeris.Jupiter, ephemeris.Mercury) != dignity.RelNeutral {
+		t.Fatal("Jupiter should treat Mercury as natural neutral")
+	}
+	if dignity.NaturalRelation(ephemeris.Jupiter, ephemeris.Venus) != dignity.RelEnemy {
+		t.Fatal("Jupiter should still treat Venus as natural enemy")
+	}
+}

@@ -6,12 +6,12 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris"
 )
 
-// Digbala peaks in house: Sun/Mars 10, Moon/Venus 4, Mercury/Jupiter 7, Saturn 1.
+// Digbala peaks: Sun/Mars 10 (MC), Moon/Venus 4 (IC), Mercury/Jupiter 1 (Asc), Saturn 7 (Desc).
 var digPeakHouse = map[ephemeris.Body]int{
 	ephemeris.Sun: 10, ephemeris.Mars: 10,
 	ephemeris.Moon: 4, ephemeris.Venus: 4,
-	ephemeris.Mercury: 7, ephemeris.Jupiter: 7,
-	ephemeris.Saturn: 1,
+	ephemeris.Mercury: 1, ephemeris.Jupiter: 1,
+	ephemeris.Saturn: 7,
 }
 
 // DigVirupaFromLongitudes: Dig = arc_from_weak / 3 (0–60). At peak (180° from weak) → 60.
@@ -27,11 +27,26 @@ func HouseMadhyaLongitude(lagnaLon float64, house int) float64 {
 	return norm360(start + 15)
 }
 
-// DigVirupa for a graha: weak point = madhya of peak+6 house.
-func DigVirupa(b ephemeris.Body, planetLon, lagnaLon float64) float64 {
-	peak := digPeakHouse[b]
-	weakHouse := ((peak-1+6)%12) + 1
-	weak := HouseMadhyaLongitude(lagnaLon, weakHouse)
+// digPeakLongitude returns the directional peak longitude from Asc/MC angles.
+func digPeakLongitude(b ephemeris.Body, asc, mc float64) float64 {
+	switch digPeakHouse[b] {
+	case 1:
+		return norm360(asc)
+	case 4:
+		return norm360(mc + 180) // IC
+	case 7:
+		return norm360(asc + 180) // Desc
+	case 10:
+		return norm360(mc)
+	default:
+		return norm360(asc)
+	}
+}
+
+// DigVirupa for a graha using real Asc/Desc/MC/IC (weak = peak + 180°).
+func DigVirupa(b ephemeris.Body, planetLon, asc, mc float64) float64 {
+	peak := digPeakLongitude(b, asc, mc)
+	weak := norm360(peak + 180)
 	return DigVirupaFromLongitudes(planetLon, weak)
 }
 

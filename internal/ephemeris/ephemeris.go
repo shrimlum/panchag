@@ -99,12 +99,24 @@ type AscendantProvider interface {
 	Ascendant(ctx context.Context, jd domain.JulianDay, loc domain.Location, aya Ayanamsa) (float64, error)
 }
 
+// ChartAngles holds sidereal Ascendant and Midheaven (MC).
+type ChartAngles struct {
+	Asc float64 // degrees 0–360
+	MC  float64 // degrees 0–360
+}
+
+// AnglesProvider returns Asc and MC for Digbala and related calculations.
+type AnglesProvider interface {
+	Angles(ctx context.Context, jd domain.JulianDay, loc domain.Location, aya Ayanamsa) (ChartAngles, error)
+}
+
 // Ephemeris aggregates astronomy ports used by application services.
 type Ephemeris interface {
 	BodyLongitudes
 	AyanamsaProvider
 	RiseSetter
 	AscendantProvider
+	AnglesProvider
 	// Close releases native resources.
 	Close() error
 }
