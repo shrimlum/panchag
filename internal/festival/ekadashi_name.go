@@ -69,5 +69,9 @@ func traditionalEkadashiName(ruleID string, lunarMonth int, adhika bool, fallbac
 }
 
 func matchName(r Rule, sample DayAngas) string {
-	return traditionalEkadashiName(r.ID, sample.LunarMonth, sample.Adhika, r.DisplayName())
+	fallback := r.DisplayName()
+	if named := traditionalEkadashiName(r.ID, sample.LunarMonth, sample.Adhika, fallback); named != fallback {
+		return named
+	}
+	return monthlyLunarDayName(r.ID, sample.LunarMonth, sample.Adhika, fallback)
 }
