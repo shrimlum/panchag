@@ -13,20 +13,20 @@ import (
 type Config struct {
 	HTTPAddr string
 
-	AuthDisabled           bool
+	AuthDisabled              bool
 	AllowInsecureAuthDisabled bool
-	AllowInsecureOIDCHTTP  bool
-	OIDCIssuer             string
-	OIDCJWKSURL            string
-	OIDCDiscoveryURL       string
-	APIAudience            string
-	APIAllowedClients      []string
-	AuthM2MClientClaim     string
-	AuthM2MGTYClaim        string
-	AuthM2MGTYValue        string
-	AuthM2MSubEqualsClient bool
-	AuthM2MRejectEmail     bool
-	AuthJWKSCache          time.Duration
+	AllowInsecureOIDCHTTP     bool
+	OIDCIssuer                string
+	OIDCJWKSURL               string
+	OIDCDiscoveryURL          string
+	APIAudience               string
+	APIAllowedClients         []string
+	AuthM2MClientClaim        string
+	AuthM2MGTYClaim           string
+	AuthM2MGTYValue           string
+	AuthM2MSubEqualsClient    bool
+	AuthM2MRejectEmail        bool
+	AuthJWKSCache             time.Duration
 
 	RequireSwiss bool
 	SEEphePath   string
@@ -119,7 +119,7 @@ func Load() (Config, error) {
 	if c.ReadTimeout, err = envSeconds("HTTP_READ_TIMEOUT_SECONDS", 15); err != nil {
 		return Config{}, err
 	}
-	if c.WriteTimeout, err = envSeconds("HTTP_WRITE_TIMEOUT_SECONDS", 60); err != nil {
+	if c.WriteTimeout, err = envSeconds("HTTP_WRITE_TIMEOUT_SECONDS", 120); err != nil {
 		return Config{}, err
 	}
 	if c.IdleTimeout, err = envSeconds("HTTP_IDLE_TIMEOUT_SECONDS", 60); err != nil {
@@ -128,7 +128,7 @@ func Load() (Config, error) {
 	if c.ShutdownTimeout, err = envSeconds("HTTP_SHUTDOWN_TIMEOUT_SECONDS", 15); err != nil {
 		return Config{}, err
 	}
-	if c.RequestTimeout, err = envSeconds("HTTP_REQUEST_TIMEOUT_SECONDS", 30); err != nil {
+	if c.RequestTimeout, err = envSeconds("HTTP_REQUEST_TIMEOUT_SECONDS", 90); err != nil {
 		return Config{}, err
 	}
 	if c.NominatimTimeout, err = envSeconds("NOMINATIM_TIMEOUT_SECONDS", 15); err != nil {

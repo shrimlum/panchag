@@ -160,14 +160,14 @@ func main() {
 	}
 
 	srv := api.NewServer(api.Deps{
-		Panchang:   panchangHTTP,
-		Festival:   festSvc,
-		Muhurta:    muhurtaPort,
-		Electional: electSvc,
-		Planets:    &planets.Service{Eph: eph, Sankranti: sk},
-		Sankranti:  sk,
-		BS:         bsSvc,
-		Eclipse:    eclipseSvc,
+		Panchang:     panchangHTTP,
+		Festival:     festSvc,
+		Muhurta:      muhurtaPort,
+		Electional:   electSvc,
+		Planets:      &planets.Service{Eph: eph, Sankranti: sk},
+		Sankranti:    sk,
+		BS:           bsSvc,
+		Eclipse:      eclipseSvc,
 		Kundali:      kundaliSvc,
 		Places:       placesSvc,
 		Timezone:     placesSvc.Timezone,
@@ -190,12 +190,16 @@ func main() {
 		},
 	})
 
+	writeTimeout := cfg.WriteTimeout
+	if minWrite := cfg.RequestTimeout + 5*time.Second; minWrite > writeTimeout {
+		writeTimeout = minWrite
+	}
 	httpSrv := &http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           srv.Handler,
 		ReadHeaderTimeout: cfg.ReadHeaderTimeout,
 		ReadTimeout:       cfg.ReadTimeout,
-		WriteTimeout:      cfg.WriteTimeout,
+		WriteTimeout:      writeTimeout,
 		IdleTimeout:       cfg.IdleTimeout,
 	}
 
