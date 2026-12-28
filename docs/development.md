@@ -74,7 +74,7 @@ cp .env.example .env   # local only; gitignored
 | `REDIS_CLUSTER_ADDRS` | — | Comma-separated Redis Cluster nodes (production; needs 3+ masters) |
 | `REDIS_DIAL_TIMEOUT_SECONDS` | `5` | Boot-time Redis ping timeout; API starts without cache if unreachable |
 | `FESTIVAL_RULES` / `FESTIVAL_RULES_DIR` | `data/festivals` | Festival catalog |
-| `NOMINATIM_USER_AGENT` | Panchang/1.0… | OSM policy |
+| `NOMINATIM_USER_AGENT` | Mangalmiti/1.0… | OSM policy |
 | `NOMINATIM_TIMEOUT_SECONDS` | `15` | Outbound timeout |
 | `OTEL_ENABLED` | `false` | Enable OTLP traces + metrics (**requires** binary built with `-tags otel`) |
 | `OTEL_SERVICE_NAME` | `panchang-api` | Resource service.name |

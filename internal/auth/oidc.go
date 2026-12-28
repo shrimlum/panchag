@@ -90,7 +90,6 @@ func NewOIDCValidator(cfg OIDCConfig) (*OIDCValidator, error) {
 func (v *OIDCValidator) ValidateM2M(ctx context.Context, rawToken string) (Claims, error) {
 	parser := jwt.NewParser(
 		jwt.WithValidMethods([]string{"RS256", "RS384", "RS512", "ES256", "ES384", "ES512"}),
-		jwt.WithIssuer(v.cfg.Issuer),
 		jwt.WithAudience(v.cfg.Audience),
 		jwt.WithExpirationRequired(),
 	)
@@ -104,6 +103,9 @@ func (v *OIDCValidator) ValidateM2M(ctx context.Context, rawToken string) (Claim
 	mc, ok := tok.Claims.(jwt.MapClaims)
 	if !ok {
 		return Claims{}, ErrInvalidToken
+	}
+	if !issuerMatches(claimString(mc, "iss"), v.cfg.Issuer) {
+		return Claims{}, fmt.Errorf("%w: issuer", ErrInvalidToken)
 	}
 	clientID := claimString(mc, v.cfg.ClientClaim)
 	if clientID == "" && v.cfg.ClientClaim == "azp" {
