@@ -116,6 +116,16 @@ func TestLocFromProtoOmitsDateUsesLocationToday(t *testing.T) {
 	}
 }
 
+func TestLocFromProtoInvalidTimezoneWithDate(t *testing.T) {
+	t.Parallel()
+	_, err := locFromProto(&panchangv1.LocationQuery{
+		Lat: 27.7172, Lon: 85.324, Tz: "Not/A_Zone", Date: "2024-01-15",
+	})
+	if err == nil {
+		t.Fatal("expected invalid timezone")
+	}
+}
+
 func TestParseLocQueryInvalidLocation(t *testing.T) {
 	t.Parallel()
 	req := httptest.NewRequest(http.MethodGet, "/?lat=999&lon=85&tz=UTC&date=2024-01-01", nil)

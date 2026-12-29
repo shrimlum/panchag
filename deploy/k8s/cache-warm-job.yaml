@@ -64,11 +64,11 @@ spec:
               Y=$(date -u +%Y)
               Y2=$((Y + 1))
               TODAY=$(date -u +%Y-%m-%d)
-              get() {
+              post() {
                 if [ -n "$AUTH" ]; then
-                  curl -sf --connect-timeout 2 --max-time 600 -H "$AUTH" "$1"
+                  curl -sf --connect-timeout 2 --max-time 600 -H "$AUTH" -H "Content-Type: application/json" -d "$2" "$1"
                 else
-                  curl -sf --connect-timeout 2 --max-time 600 "$1"
+                  curl -sf --connect-timeout 2 --max-time 600 -H "Content-Type: application/json" -d "$2" "$1"
                 fi
               }
               n=0
@@ -79,12 +79,14 @@ spec:
                 esac
                 n=$((n + 1))
                 echo "[$n] $name"
-                get "${API_BASE}/v1/festivals?lat=${lat}&lon=${lon}&tz=${tz}&date=${TODAY}" >/dev/null
+                post "${API_BASE}/panchang.v1.PanchangService/GetFestivalsDay" \
+                  "{\"location\":{\"lat\":${lat},\"lon\":${lon},\"tz\":\"${tz}\",\"date\":\"${TODAY}\"}}" >/dev/null
                 for year in "$Y" "$Y2"; do
                   m=1
                   while [ "$m" -le 12 ]; do
                     echo "  warming ${name} ${year}-$(printf '%02d' "$m")"
-                    get "${API_BASE}/v1/festivals/month?lat=${lat}&lon=${lon}&tz=${tz}&year=${year}&month=${m}" >/dev/null
+                    post "${API_BASE}/panchang.v1.PanchangService/GetFestivalsMonth" \
+                      "{\"location\":{\"lat\":${lat},\"lon\":${lon},\"tz\":\"${tz}\"},\"year\":${year},\"month\":${m}}" >/dev/null
                     m=$((m + 1))
                   done
                 done

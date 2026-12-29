@@ -27,15 +27,17 @@ func (c *CacheAside) GetOrCompute(ctx context.Context, key string, compute func(
 	// Any Get error (including transport) is treated as a miss: fail open.
 
 	v, err, _ := c.group.Do(key, func() (any, error) {
-		if data, err := c.Store.Get(ctx, key); err == nil {
+		// Shared work must outlive the first caller; waiters still need the result.
+		workCtx := context.WithoutCancel(ctx)
+		if data, err := c.Store.Get(workCtx, key); err == nil {
 			return data, nil
 		}
-		b, err := compute(ctx)
+		b, err := compute(workCtx)
 		if err != nil {
 			return nil, err
 		}
 		if c.TTL > 0 {
-			_ = c.Store.Set(ctx, key, b, c.TTL)
+			_ = c.Store.Set(workCtx, key, b, c.TTL)
 		}
 		return b, nil
 	})

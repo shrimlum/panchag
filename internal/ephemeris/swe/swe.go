@@ -30,8 +30,8 @@ type Client struct {
 // Open initializes Swiss Ephemeris with ephemeris file directory.
 func Open(ephePath string) (ephemeris.Ephemeris, error) {
 	c := &Client{path: ephePath}
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	cs := C.CString(ephePath)
 	defer C.free(unsafe.Pointer(cs))
 	C.swe_set_ephe_path(cs)
@@ -39,15 +39,15 @@ func Open(ephePath string) (ephemeris.Ephemeris, error) {
 }
 
 func (c *Client) Close() error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	C.swe_close()
 	return nil
 }
 
 func (c *Client) AyanamsaDegrees(_ context.Context, jd domain.JulianDay, aya ephemeris.Ayanamsa) (float64, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	if err := setSidMode(aya); err != nil {
 		return 0, err
 	}
@@ -98,8 +98,8 @@ func bodyID(b ephemeris.Body) (C.int32, error) {
 }
 
 func (c *Client) Positions(_ context.Context, jd domain.JulianDay, aya ephemeris.Ayanamsa, bodies []ephemeris.Body) ([]ephemeris.Position, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	if err := setSidMode(aya); err != nil {
 		return nil, err
 	}
@@ -151,8 +151,8 @@ func (c *Client) rise(loc domain.Location, after domain.JulianDay, body, rsmi C.
 	if err := ephemeris.ValidateLocation(loc); err != nil {
 		return 0, err
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	geopos := []C.double{C.double(loc.Longitude), C.double(loc.Latitude), C.double(loc.Altitude)}
 	var tret [10]C.double
 	serr := make([]C.char, 256)
@@ -201,8 +201,8 @@ func (c *Client) Angles(_ context.Context, jd domain.JulianDay, loc domain.Locat
 	if err := ephemeris.ValidateLocation(loc); err != nil {
 		return ephemeris.ChartAngles{}, err
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	if err := setSidMode(aya); err != nil {
 		return ephemeris.ChartAngles{}, err
 	}
@@ -230,8 +230,8 @@ func (c *Client) Angles(_ context.Context, jd domain.JulianDay, loc domain.Locat
 
 // Declination returns true equatorial declination (degrees) via swe_calc_ut EQUATORIAL.
 func (c *Client) Declination(_ context.Context, jd domain.JulianDay, b ephemeris.Body) (float64, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	id, err := bodyID(b)
 	if err != nil {
 		return 0, err
@@ -248,8 +248,8 @@ func (c *Client) Declination(_ context.Context, jd domain.JulianDay, b ephemeris
 
 // Aphelion returns sidereal aphelion longitude (seeghrocha) via swe_nod_aps_ut.
 func (c *Client) Aphelion(_ context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	if err := setSidMode(aya); err != nil {
 		return 0, err
 	}
@@ -279,8 +279,8 @@ func (c *Client) Aphelion(_ context.Context, jd domain.JulianDay, b ephemeris.Bo
 
 // HelioLongitude returns sidereal heliocentric ecliptic longitude.
 func (c *Client) HelioLongitude(_ context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 	if err := setSidMode(aya); err != nil {
 		return 0, err
 	}

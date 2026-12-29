@@ -16,7 +16,7 @@ const (
 // TimeToJulianDay converts a UTC time to Julian Day.
 func TimeToJulianDay(t time.Time) domain.JulianDay {
 	t = t.UTC()
-	unix := float64(t.UnixNano()) / 1e9
+	unix := float64(t.Unix()) + float64(t.Nanosecond())/1e9
 	return domain.JulianDay(jdUnixEpoch + unix/secondsDay)
 }
 
@@ -58,7 +58,9 @@ func DeltaAngle(a, b float64) float64 {
 
 // ValidateLocation checks lat/lon ranges.
 func ValidateLocation(loc domain.Location) error {
-	if loc.Latitude < -90 || loc.Latitude > 90 || loc.Longitude < -180 || loc.Longitude > 180 {
+	if math.IsNaN(loc.Latitude) || math.IsNaN(loc.Longitude) ||
+		math.IsInf(loc.Latitude, 0) || math.IsInf(loc.Longitude, 0) ||
+		loc.Latitude < -90 || loc.Latitude > 90 || loc.Longitude < -180 || loc.Longitude > 180 {
 		return fmt.Errorf("%w: lat=%v lon=%v", domain.ErrInvalidLocation, loc.Latitude, loc.Longitude)
 	}
 	return nil

@@ -35,6 +35,13 @@ func defaultCivilDate(tz string) (time.Time, error) {
 	return civilTodayInTimezone(tz, nowFn())
 }
 
+func validateTimezone(tz string) error {
+	if _, err := domain.LoadLocation(tz); err != nil {
+		return errString("invalid timezone")
+	}
+	return nil
+}
+
 type kundaliBody struct {
 	Lat           float64 `json:"lat"`
 	Lon           float64 `json:"lon"`
@@ -64,6 +71,9 @@ func parseLocQuery(r *http.Request) (locQuery, error) {
 	tz := q.Get("tz")
 	if tz == "" {
 		tz = "UTC"
+	}
+	if err := validateTimezone(tz); err != nil {
+		return locQuery{}, err
 	}
 	dateStr := q.Get("date")
 	var date time.Time

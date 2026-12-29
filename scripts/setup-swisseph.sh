@@ -29,7 +29,10 @@ if [[ -f "${USAGE_README}" ]]; then
 fi
 
 echo "Building libswe.a…"
-make -C "${DEST}" libswe.a
+# Rebuild objects so -DTLSOFF is applied even when a previous Linux build used TLS.
+# The Go adapter already serializes Swiss calls with a process-wide mutex.
+rm -f "${DEST}"/*.o "${DEST}/libswe.a"
+make -C "${DEST}" libswe.a CFLAGS="-g -Wall -fPIC -DTLSOFF"
 
 mkdir -p "${EPHE}"
 if [[ ! -f "${EPHE}/sepl_18.se1" ]]; then

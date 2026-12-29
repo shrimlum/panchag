@@ -25,8 +25,8 @@ func (c *Client) FindEclipses(ctx context.Context, req ephemeris.EclipseSearch) 
 	if float64(req.To) <= float64(req.From) {
 		return nil, fmt.Errorf("swe: empty eclipse range")
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.lock()
+	defer c.unlock()
 
 	var out []ephemeris.EclipseEvent
 	sol, err := c.findSolarGlobal(ctx, req.From, req.To)

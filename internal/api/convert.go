@@ -37,6 +37,9 @@ func locFromProto(lq *panchangv1.LocationQuery) (locQuery, error) {
 	if tz == "" {
 		tz = "UTC"
 	}
+	if err := validateTimezone(tz); err != nil {
+		return locQuery{}, err
+	}
 	var date time.Time
 	var err error
 	if lq.GetDate() == "" {
@@ -75,6 +78,14 @@ func birthFromProto(b *panchangv1.BirthChartRequest) (kundaliBody, time.Time, ep
 	if body.Tz == "" {
 		body.Tz = "UTC"
 	}
+	if err := validateTimezone(body.Tz); err != nil {
+		return body, time.Time{}, 0, err
+	}
+	if err := ephemeris.ValidateLocation(domain.Location{
+		Latitude: body.Lat, Longitude: body.Lon, Altitude: body.Alt, Timezone: body.Tz,
+	}); err != nil {
+		return body, time.Time{}, 0, err
+	}
 	bt, err := time.Parse(time.RFC3339, body.BirthTime)
 	if err != nil {
 		return body, time.Time{}, 0, errString("birth_time must be RFC3339")
@@ -110,19 +121,19 @@ func encodeKundaliChart(chart *kundali.Chart) (*panchangv1.KundaliChart, error) 
 	}
 	// Proto vargas: map[string][]T → map[string]{placements}.
 	type chartDTO struct {
-		BirthTime      time.Time                          `json:"birth_time"`
-		Timezone       string                             `json:"timezone"`
-		Latitude       float64                            `json:"latitude"`
-		Longitude      float64                            `json:"longitude"`
-		Ayanamsa       string                             `json:"ayanamsa"`
-		HouseSystem    string                             `json:"house_system"`
-		LagnaLongitude float64                            `json:"lagna_longitude"`
-		LagnaSign      string                             `json:"lagna_sign"`
-		LagnaSource    string                             `json:"lagna_source,omitempty"`
-		Planets        any                                `json:"planets"`
-		GrahaYuddha    any                                `json:"graha_yuddha,omitempty"`
+		BirthTime      time.Time                               `json:"birth_time"`
+		Timezone       string                                  `json:"timezone"`
+		Latitude       float64                                 `json:"latitude"`
+		Longitude      float64                                 `json:"longitude"`
+		Ayanamsa       string                                  `json:"ayanamsa"`
+		HouseSystem    string                                  `json:"house_system"`
+		LagnaLongitude float64                                 `json:"lagna_longitude"`
+		LagnaSign      string                                  `json:"lagna_sign"`
+		LagnaSource    string                                  `json:"lagna_source,omitempty"`
+		Planets        any                                     `json:"planets"`
+		GrahaYuddha    any                                     `json:"graha_yuddha,omitempty"`
 		Vargas         map[string]map[string][]varga.Placement `json:"vargas,omitempty"`
-		Vimshottari    any                                `json:"vimshottari,omitempty"`
+		Vimshottari    any                                     `json:"vimshottari,omitempty"`
 	}
 	dto := chartDTO{
 		BirthTime: chart.BirthTime, Timezone: chart.Timezone,
