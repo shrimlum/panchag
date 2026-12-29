@@ -138,16 +138,10 @@ func (s *Service) period(ctx context.Context, req Request, kind PeriodKind) (*Re
 	}
 
 	var signs []SignEntry
-	minFactorDays := 1
 	if kind == PeriodDay {
 		signs = dailySigns[0]
 	} else {
-		if kind == PeriodWeek {
-			minFactorDays = 2
-		} else {
-			minFactorDays = 2
-		}
-		signs = aggregateSigns(dailySigns, minFactorDays)
+		signs = aggregateSigns(dailySigns, 2)
 	}
 
 	res := &Result{

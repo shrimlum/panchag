@@ -253,10 +253,10 @@ func (c *Collection) matchIndependent(r Rule, ctx DayContext) (Match, bool) {
 func (c *Collection) matchAtKaala(r Rule, ctx DayContext, kaala string) (Match, bool) {
 	sample := sampleForKaala(kaala, ctx)
 	monthToday := monthOK(r.Timing, sample)
-	if !monthToday && !(isPuurvaviddha(r.Timing.Priority) && isSunriseKaala(kaala) &&
-		strings.ToLower(r.Timing.AngaType) == "tithi" &&
-		kshayaTithiObservance(r.Timing.AngaNumber, sample, ctx.NextSunrise) &&
-		monthOK(r.Timing, ctx.NextSunrise)) {
+	if !monthToday && (!isPuurvaviddha(r.Timing.Priority) || !isSunriseKaala(kaala) ||
+		strings.ToLower(r.Timing.AngaType) != "tithi" ||
+		!kshayaTithiObservance(r.Timing.AngaNumber, sample, ctx.NextSunrise) ||
+		!monthOK(r.Timing, ctx.NextSunrise)) {
 		return Match{}, false
 	}
 	if !adhikaOK(r.Timing, sample) {

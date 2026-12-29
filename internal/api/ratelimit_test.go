@@ -2,7 +2,6 @@ package api_test
 
 import (
 	"bytes"
-	"context"
 	"io"
 	"log/slog"
 	"net/http"
@@ -10,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/shrimlum/panchang/internal/api"
-	"github.com/shrimlum/panchang/internal/auth"
 )
 
 func TestRateLimitPerClient(t *testing.T) {
@@ -60,10 +58,4 @@ func TestRateLimitUsesIPWhenUnauthenticated(t *testing.T) {
 	if code := do(); code != http.StatusTooManyRequests {
 		t.Fatalf("3rd=%d want 429", code)
 	}
-}
-
-type fixedClient struct{ id string }
-
-func (f fixedClient) ValidateM2M(ctx context.Context, rawToken string) (auth.Claims, error) {
-	return auth.Claims{ClientID: f.id}, nil
 }

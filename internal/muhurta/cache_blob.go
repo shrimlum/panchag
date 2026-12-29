@@ -129,7 +129,7 @@ func PackDailyBlob(r *DailyResult) DailyBlob {
 		})
 	}
 	for _, f := range r.DayFlags {
-		b.DayFlags = append(b.DayFlags, dayFlagBlob{Name: f.Name, Active: f.Active, Note: f.Note})
+		b.DayFlags = append(b.DayFlags, dayFlagBlob(f))
 	}
 	for _, l := range r.UdayaLagna {
 		b.UdayaLagna = append(b.UdayaLagna, lagnaBlob{
@@ -206,7 +206,7 @@ func HydrateDailyBlob(b DailyBlob, meta DailyMeta) *DailyResult {
 		})
 	}
 	for _, f := range b.DayFlags {
-		res.DayFlags = append(res.DayFlags, DayFlag{Name: f.Name, Active: f.Active, Note: f.Note})
+		res.DayFlags = append(res.DayFlags, DayFlag(f))
 	}
 	var signLords = [12]string{
 		"Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury",
