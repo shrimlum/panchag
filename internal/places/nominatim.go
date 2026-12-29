@@ -43,7 +43,7 @@ type Nominatim struct {
 // timeout <= 0 defaults to 15s.
 func NewNominatim(userAgent string, timeout time.Duration) *Nominatim {
 	if userAgent == "" {
-		userAgent = "Panchang/1.0 (https://github.com/shrimlum/panchang)"
+		userAgent = "Mangalmiti/1.0 (https://mangalmiti.com; Shrimlum LLC)"
 	}
 	if timeout <= 0 {
 		timeout = 15 * time.Second

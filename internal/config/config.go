@@ -82,7 +82,7 @@ func Load() (Config, error) {
 		FestivalRulesDir:   envOr("FESTIVAL_RULES_DIR", "data/festivals"),
 		ElectionalRules:    os.Getenv("ELECTIONAL_RULES"),
 		ElectionalRulesDir: envOr("ELECTIONAL_RULES_DIR", "data/electional"),
-		NominatimUserAgent: envOr("NOMINATIM_USER_AGENT", "Panchang/1.0 (https://github.com/shrimlum/panchang)"),
+		NominatimUserAgent: envOr("NOMINATIM_USER_AGENT", "Mangalmiti/1.0 (https://mangalmiti.com; Shrimlum LLC)"),
 		OTelServiceName:    envOr("OTEL_SERVICE_NAME", "panchang-api"),
 		OTelEndpoint:       os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
 	}
