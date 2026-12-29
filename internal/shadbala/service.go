@@ -234,30 +234,3 @@ func (s *Service) Compute(ctx context.Context, req Request) (*Result, error) {
 	out.Bhavas = ComputeBhava(chart.Lagna, lagnaSign, isDay, isTwilight, posBy, totals)
 	return out, nil
 }
-
-func resolveKalaLords(ctx context.Context, finder SankrantiFinder, birth time.Time, locTZ *time.Location, aya ephemeris.Ayanamsa) KalaLords {
-	if finder == nil {
-		return KalaLords{}
-	}
-	masaIng, err := finder.PrevIngress(ctx, birth, aya)
-	if err != nil || masaIng == nil {
-		return KalaLords{}
-	}
-	masaWD := masaIng.Time.In(locTZ).Weekday()
-	abdaWD := masaWD
-	if masaIng.IntoSign != 1 {
-		t := masaIng.Time
-		for i := 0; i < 14; i++ {
-			ing, err := finder.PrevIngress(ctx, t, aya)
-			if err != nil || ing == nil {
-				break
-			}
-			if ing.IntoSign == 1 {
-				abdaWD = ing.Time.In(locTZ).Weekday()
-				break
-			}
-			t = ing.Time
-		}
-	}
-	return KalaLords{AbdaWeekday: abdaWD, MasaWeekday: masaWD, UseSankranti: true}
-}

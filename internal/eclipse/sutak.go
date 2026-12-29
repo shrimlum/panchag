@@ -2,8 +2,6 @@ package eclipse
 
 import (
 	"time"
-
-	"github.com/shrimlum/panchang/internal/domain"
 )
 
 // SchemeTraditional is the Sutak / viewing school: mean prahar leads
@@ -67,16 +65,4 @@ func sutakEndContact(fourth, third *time.Time) *time.Time {
 		return fourth
 	}
 	return third
-}
-
-func attachSutakLocals(s *Sutak, loc *time.Location) {
-	if s == nil || loc == nil {
-		return
-	}
-	s.StartLocal = domain.FormatLocalClock12(s.Start, loc)
-	s.EndLocal = domain.FormatLocalClock12(s.End, loc)
-	if s.Relaxed != nil {
-		s.Relaxed.StartLocal = domain.FormatLocalClock12(s.Relaxed.Start, loc)
-		s.Relaxed.EndLocal = domain.FormatLocalClock12(s.Relaxed.End, loc)
-	}
 }

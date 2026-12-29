@@ -34,15 +34,6 @@ func connectJSON(t *testing.T, h http.Handler, procedure string, body any) *http
 	return rr
 }
 
-func decodeBody[T any](t *testing.T, rr *httptest.ResponseRecorder) T {
-	t.Helper()
-	var out T
-	if err := json.NewDecoder(rr.Body).Decode(&out); err != nil {
-		t.Fatalf("decode: %v body=%s", err, rr.Body.String())
-	}
-	return out
-}
-
 func loc(lat, lon float64, tz, date string) map[string]any {
 	m := map[string]any{"lat": lat, "lon": lon, "tz": tz}
 	if date != "" {

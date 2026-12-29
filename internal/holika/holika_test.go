@@ -69,8 +69,11 @@ func TestChooseMuhurtaPunchhaWhenBhadraPastMidnight(t *testing.T) {
 	if !ok || res.Reason != holika.ReasonPunchha {
 		t.Fatalf("%+v ok=%v", res, ok)
 	}
-	if res.Muhurta.Start.Before(pradosh) || !res.Muhurta.End.Before(midnight.Add(time.Nanosecond)) && res.Muhurta.End.After(midnight) {
-		// end may equal midnight
+	if res.Muhurta.Start.Before(pradosh) {
+		t.Fatalf("muhurta starts before pradosh: %v", res.Muhurta)
+	}
+	if res.Muhurta.End.After(midnight) {
+		t.Fatalf("muhurta ends after midnight: %v", res.Muhurta)
 	}
 	if res.Muhurta.Start.Before(punchha.Start) {
 		t.Fatalf("muhurta starts before punchha: %v", res.Muhurta)

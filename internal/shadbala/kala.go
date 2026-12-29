@@ -40,53 +40,6 @@ func NatonnataVirupa(b ephemeris.Body, isDay bool) float64 {
 	return 30
 }
 
-func clamp01(x float64) float64 {
-	if x < 0 {
-		return 0
-	}
-	if x > 1 {
-		return 1
-	}
-	return x
-}
-
-// dayWeightAt returns 1 during daytime, 0 at night, with linear blend over ±1 muhurta at rise/set.
-func dayWeightAt(jd, sunrise, sunset, nextSunrise float64) float64 {
-	muhurta := 24.0 / (24 * 60) // 24 minutes in JD days
-	if sunset <= sunrise {
-		sunset += 1
-	}
-	nightEnd := nextSunrise
-	if nightEnd <= sunset {
-		nightEnd += 1
-	}
-	for jd < sunrise-muhurta {
-		jd += 1
-	}
-	for jd >= sunrise-muhurta+1 {
-		jd -= 1
-	}
-	ramp := func(from, to, x float64) float64 {
-		if to == from {
-			return 0
-		}
-		return clamp01((x - from) / (to - from))
-	}
-	if jd < sunrise+muhurta {
-		return ramp(sunrise-muhurta, sunrise+muhurta, jd)
-	}
-	if jd <= sunset-muhurta {
-		return 1
-	}
-	if jd < sunset+muhurta {
-		return 1 - ramp(sunset-muhurta, sunset+muhurta, jd)
-	}
-	if jd <= nightEnd-muhurta {
-		return 0
-	}
-	return ramp(nightEnd-muhurta, nightEnd+muhurta, jd)
-}
-
 // NatonnataVirupaAt: continuous Natonnata from distance-to-noon day weight; Mercury always 60.
 // Day planets get 60×w, night planets 60×(1−w), with w = (12 − |hours from local noon|) / 12.
 func NatonnataVirupaAt(b ephemeris.Body, jd, sunrise, sunset, nextSunrise float64) float64 {
