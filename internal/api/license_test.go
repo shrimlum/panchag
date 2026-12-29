@@ -2,6 +2,7 @@ package api_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -12,6 +13,7 @@ func TestGetLicensePointsAtAPISourceRepo(t *testing.T) {
 		t.Fatalf("status=%d body=%s", rr.Code, rr.Body.String())
 	}
 	var got struct {
+		Notice string `json:"notice"`
 		Source string `json:"source"`
 	}
 	if err := json.NewDecoder(rr.Body).Decode(&got); err != nil {
@@ -19,5 +21,8 @@ func TestGetLicensePointsAtAPISourceRepo(t *testing.T) {
 	}
 	if got.Source != "https://github.com/shrimlum/panchag" {
 		t.Fatalf("source=%q", got.Source)
+	}
+	if got.Notice == "" || strings.Contains(strings.ToLower(got.Notice), "public repository") {
+		t.Fatalf("notice=%q", got.Notice)
 	}
 }

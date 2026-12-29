@@ -8,8 +8,9 @@ Production planetary positions require the free/AGPL Swiss Ephemeris C library.
 ./scripts/setup-swisseph.sh
 ```
 
-This clones https://github.com/aloistr/swisseph into this directory (gitignored except this README),
-builds `libswe.a`, and uses the bundled `ephe/` data (or downloads a minimal set).
+This clones https://github.com/aloistr/swisseph at the pinned revision in `scripts/setup-swisseph.sh`
+into this directory (gitignored except this README), builds `libswe.a` with `-DTLSOFF`,
+and requires the bundled `ephe/` data files.
 
 ## Run / test with CGO
 

@@ -16,7 +16,7 @@ type metaService struct{ s *Server }
 func (m *metaService) GetLicense(_ context.Context, _ *connect.Request[panchangv1.GetLicenseRequest]) (*connect.Response[panchangv1.GetLicenseResponse], error) {
 	return connect.NewResponse(&panchangv1.GetLicenseResponse{
 		License: "AGPL-3.0",
-		Notice:  "This network service uses Swiss Ephemeris under AGPL-3.0. Corresponding source is available in the public repository.",
+		Notice:  "This network service uses Swiss Ephemeris under AGPL-3.0. Corresponding source is available from the repository listed in source.",
 		Source:  "https://github.com/shrimlum/panchag",
 	}), nil
 }

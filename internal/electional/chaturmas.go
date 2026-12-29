@@ -34,34 +34,20 @@ func FindChaturmasBounds(
 	if panch == nil {
 		return ChaturmasBounds{}, fmt.Errorf("electional: nil panchang for chaturmas")
 	}
-	start := time.Date(year, 1, 1, 0, 0, 0, 0, time.UTC)
-	end := time.Date(year, 12, 31, 0, 0, 0, 0, time.UTC)
-	var devshayani, devutthani time.Time
-	var prev *panchang.DailyResult
-	for d := start; !d.After(end); d = d.AddDate(0, 0, 1) {
-		if err := ctx.Err(); err != nil {
-			return ChaturmasBounds{}, err
-		}
-		pd, err := panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: d, Ayanamsa: aya})
-		if err != nil {
-			return ChaturmasBounds{}, err
-		}
-		var next *panchang.DailyResult
-		if mayNeedNextDay(pd) {
-			next, err = panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: d.AddDate(0, 0, 1), Ayanamsa: aya})
-			if err != nil {
-				return ChaturmasBounds{}, err
-			}
-		}
-		switch {
-		case shuklaEkadashiObservance(pd, prev, next, ashadhaLunarMonth):
-			if devshayani.IsZero() {
-				devshayani = pd.Sunrise
-			}
-		case shuklaEkadashiObservance(pd, prev, next, kartikLunarMonth):
-			devutthani = pd.Sunrise
-		}
-		prev = pd
+	// Ashadha and Kartik Shukla Ekadashi, including adhika-month shifts.
+	devshayani, err := findShuklaEkadashiSunrise(ctx, panch, loc, aya,
+		time.Date(year, 5, 1, 0, 0, 0, 0, time.UTC),
+		time.Date(year, 8, 31, 0, 0, 0, 0, time.UTC),
+		ashadhaLunarMonth)
+	if err != nil {
+		return ChaturmasBounds{}, err
+	}
+	devutthani, err := findShuklaEkadashiSunrise(ctx, panch, loc, aya,
+		time.Date(year, 9, 15, 0, 0, 0, 0, time.UTC),
+		time.Date(year, 12, 15, 0, 0, 0, 0, time.UTC),
+		kartikLunarMonth)
+	if err != nil {
+		return ChaturmasBounds{}, err
 	}
 	if devshayani.IsZero() || devutthani.IsZero() {
 		return ChaturmasBounds{}, fmt.Errorf("electional: chaturmas ekadashi not found for %d", year)
@@ -70,6 +56,41 @@ func FindChaturmasBounds(
 		return ChaturmasBounds{}, fmt.Errorf("electional: invalid chaturmas order for %d", year)
 	}
 	return ChaturmasBounds{Start: devshayani, End: devutthani}, nil
+}
+
+func findShuklaEkadashiSunrise(
+	ctx context.Context,
+	panch PanchangProvider,
+	loc domain.Location,
+	aya ephemeris.Ayanamsa,
+	start, end time.Time,
+	lunarMonth int,
+) (time.Time, error) {
+	prev, err := panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: start.AddDate(0, 0, -1), Ayanamsa: aya})
+	if err != nil {
+		return time.Time{}, err
+	}
+	for d := start; !d.After(end); d = d.AddDate(0, 0, 1) {
+		if err := ctx.Err(); err != nil {
+			return time.Time{}, err
+		}
+		pd, err := panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: d, Ayanamsa: aya})
+		if err != nil {
+			return time.Time{}, err
+		}
+		var next *panchang.DailyResult
+		if mayNeedNextDay(pd) {
+			next, err = panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: d.AddDate(0, 0, 1), Ayanamsa: aya})
+			if err != nil {
+				return time.Time{}, err
+			}
+		}
+		if shuklaEkadashiObservance(pd, prev, next, lunarMonth) {
+			return pd.Sunrise, nil
+		}
+		prev = pd
+	}
+	return time.Time{}, nil
 }
 
 // shuklaEkadashiObservance reports whether pd is the Udaya observance day for Shukla Ekadashi

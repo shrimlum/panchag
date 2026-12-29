@@ -6,19 +6,30 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${ROOT}/third_party/swisseph"
 EPHE="${DEST}/ephe"
 REPO_URL="${SWISSEPH_REPO:-https://github.com/aloistr/swisseph.git}"
+# v2.10.3bfinal — pin so CI cache and the production image use the same Swiss revision.
+SWISSEPH_REV="${SWISSEPH_REV:-f4dcd18e8005dde95fd8a8d2312ed12f9accd1b0}"
 USAGE_README="${ROOT}/third_party/swisseph.README.md"
 
 mkdir -p "${ROOT}/third_party"
 
-# Keep a copy of our usage README outside the clone tree.
-if [[ -f "${DEST}/README.md" ]] && grep -q "One-shot setup" "${DEST}/README.md" 2>/dev/null; then
+# Keep our usage README; never replace it with the upstream Swiss README.
+if [[ ! -f "${USAGE_README}" ]] && [[ -f "${DEST}/README.md" ]] && grep -q "One-shot setup" "${DEST}/README.md" 2>/dev/null; then
   cp "${DEST}/README.md" "${USAGE_README}"
 fi
 
+need_clone=0
 if [[ ! -f "${DEST}/swephexp.h" ]]; then
-  echo "Cloning Swiss Ephemeris into ${DEST}…"
+  need_clone=1
+elif [[ ! -d "${DEST}/.git" ]] || [[ "$(git -C "${DEST}" rev-parse HEAD 2>/dev/null || true)" != "${SWISSEPH_REV}" ]]; then
+  need_clone=1
+fi
+
+if [[ "${need_clone}" -eq 1 ]]; then
+  echo "Cloning Swiss Ephemeris ${SWISSEPH_REV} into ${DEST}…"
   TMP="$(mktemp -d)"
   git clone --depth 1 "${REPO_URL}" "${TMP}/swisseph"
+  git -C "${TMP}/swisseph" fetch --depth 1 origin "${SWISSEPH_REV}"
+  git -C "${TMP}/swisseph" checkout --detach "${SWISSEPH_REV}"
   rm -rf "${DEST}"
   mv "${TMP}/swisseph" "${DEST}"
   rm -rf "${TMP}"
@@ -36,7 +47,8 @@ make -C "${DEST}" libswe.a CFLAGS="-g -Wall -fPIC -DTLSOFF"
 
 mkdir -p "${EPHE}"
 if [[ ! -f "${EPHE}/sepl_18.se1" ]]; then
-  echo "WARN: ${EPHE}/sepl_18.se1 missing; clone should include ephe/ — check checkout." >&2
+  echo "ERROR: ${EPHE}/sepl_18.se1 missing; Swiss Ephemeris data files are required." >&2
+  exit 1
 fi
 
 cat <<EOF
