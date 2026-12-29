@@ -1,6 +1,6 @@
 module github.com/shrimlum/panchang
 
-go 1.26.5
+go 1.26.12
 
 require (
 	connectrpc.com/connect v1.21.0
