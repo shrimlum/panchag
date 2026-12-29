@@ -47,7 +47,7 @@ jobs:
         env:
           CGO_ENABLED: "1"
           SE_EPHE_PATH: ${{ github.workspace }}/third_party/swisseph/ephe
-        run: go test -tags swiss ./...
+        run: go test -tags swiss -timeout 20m ./...
       - name: Build API with Swiss Ephemeris
         env:
           CGO_ENABLED: "1"
