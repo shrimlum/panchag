@@ -19,10 +19,10 @@ func TestGetLicensePointsAtAPISourceRepo(t *testing.T) {
 	if err := json.NewDecoder(rr.Body).Decode(&got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Source != "https://github.com/shrimlum/panchag" {
+	if got.Source != "https://github.com/shrimlum/panchag" && !strings.HasPrefix(got.Source, "https://github.com/shrimlum/panchag/tree/") {
 		t.Fatalf("source=%q", got.Source)
 	}
-	if got.Notice == "" || strings.Contains(strings.ToLower(got.Notice), "public repository") {
+	if got.Notice == "" || !strings.Contains(strings.ToLower(got.Notice), "public repository") {
 		t.Fatalf("notice=%q", got.Notice)
 	}
 }

@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"os"
+	"strings"
 
 	"connectrpc.com/connect"
 
@@ -13,11 +15,19 @@ import (
 
 type metaService struct{ s *Server }
 
+func licenseSourceURL() string {
+	base := "https://github.com/shrimlum/panchag"
+	if sha := strings.TrimSpace(os.Getenv("SOURCE_COMMIT")); sha != "" {
+		return base + "/tree/" + sha
+	}
+	return base
+}
+
 func (m *metaService) GetLicense(_ context.Context, _ *connect.Request[panchangv1.GetLicenseRequest]) (*connect.Response[panchangv1.GetLicenseResponse], error) {
 	return connect.NewResponse(&panchangv1.GetLicenseResponse{
 		License: "AGPL-3.0",
-		Notice:  "This network service uses Swiss Ephemeris under AGPL-3.0. Corresponding source is available from the repository listed in source.",
-		Source:  "https://github.com/shrimlum/panchag",
+		Notice:  "This network service uses Swiss Ephemeris under AGPL-3.0. Corresponding source is available from the public repository listed in source.",
+		Source:  licenseSourceURL(),
 	}), nil
 }
 

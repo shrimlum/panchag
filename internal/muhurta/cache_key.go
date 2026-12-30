@@ -17,9 +17,10 @@ func DailyCacheKey(req DailyRequest) string {
 	if tz == "" {
 		tz = "UTC"
 	}
-	return fmt.Sprintf("%s:%04d-%02d-%02d:%s:%s:%s:%s:%d:%d",
+	return fmt.Sprintf("%s:%04d-%02d-%02d:%s:%s:%s:%s:%s:%d:%d",
 		dailyCachePrefix, y, m, d, tz,
 		domain.FormatCoord6(req.Location.Latitude), domain.FormatCoord6(req.Location.Longitude),
+		domain.FormatAlt(req.Location.Altitude),
 		req.Ayanamsa.String(), req.BirthNakshatra, req.BirthRashi,
 	)
 }

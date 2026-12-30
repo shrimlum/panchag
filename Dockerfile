@@ -1,5 +1,5 @@
 # Multi-stage production image: Swiss Ephemeris (CGO) + panchang API.
-# Build: docker build -t panchang-api .
+# Build: docker build --build-arg SOURCE_COMMIT=$(git rev-parse HEAD) -t panchang-api .
 # Run:   see docker-compose.yml
 
 FROM golang:1.26-bookworm AS build
@@ -39,6 +39,10 @@ ENV HTTP_ADDR=:8080 \
     FESTIVAL_RULES_DIR=/app/data/festivals \
     REQUIRE_SWISS=true \
     AUTH_DISABLED=false
+
+# Commit this image was built from; GetLicense links to its source (AGPL).
+ARG SOURCE_COMMIT=""
+ENV SOURCE_COMMIT=${SOURCE_COMMIT}
 
 USER nonroot:nonroot
 EXPOSE 8080

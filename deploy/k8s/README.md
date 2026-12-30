@@ -3,7 +3,8 @@
 ## Prerequisites
 
 - Image built from repo root Dockerfile (`-tags swiss`, ephe + `data/` embedded):
-  `podman build --no-cache -t panchang-api:latest .`
+  `podman build --no-cache --build-arg SOURCE_COMMIT=$(git rev-parse HEAD) -t panchang-api:latest .`
+  (`SOURCE_COMMIT` makes the AGPL source link point at the deployed commit; build from a clean, pushed tree)
 - OIDC M2M settings in a Secret (see [`secret.example.yaml`](secret.example.yaml))
 - In-cluster or sidecar OTel collector reachable at `OTEL_EXPORTER_OTLP_ENDPOINT` (default `otel-collector:4318`)
 - TLS terminated at Ingress / Gateway; keep this Service `ClusterIP` (BFF-only)

@@ -11,6 +11,11 @@ type DailyComputer interface {
 	Daily(ctx context.Context, req DailyRequest) (*DailyResult, error)
 }
 
+// UdayaComputer computes the sunrise tithi snapshot used by festival gates.
+type UdayaComputer interface {
+	Udaya(ctx context.Context, req DailyRequest) (*UdayaResult, error)
+}
+
 // Backend supplies daily panchang and ephemeris (festival nishita sampling).
 type Backend interface {
 	DailyComputer

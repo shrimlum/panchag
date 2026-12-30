@@ -47,6 +47,30 @@ func TestLifeDayUsesCivilDateInTZ(t *testing.T) {
 	}
 }
 
+func TestLifeDayUTCMidnightNewYorkDST(t *testing.T) {
+	ny, err := domain.LoadLocation("America/New_York")
+	if err != nil {
+		t.Fatal(err)
+	}
+	birth := time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
+	query := time.Date(2026, 3, 11, 0, 0, 0, 0, time.UTC)
+	if got := electional.LifeDay(birth, query, ny); got != 11 {
+		t.Fatalf("life day=%d want 11 for UTC civil dates across DST", got)
+	}
+}
+
+func TestExpectedLifeDayDatesUTCMidnightNewYork(t *testing.T) {
+	ny, err := domain.LoadLocation("America/New_York")
+	if err != nil {
+		t.Fatal(err)
+	}
+	birth := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+	dates := electional.ExpectedLifeDayDates(birth, ny, 11, 12)
+	if len(dates) != 2 || dates[0] != "2026-06-11" || dates[1] != "2026-06-12" {
+		t.Fatalf("dates=%v want [2026-06-11 2026-06-12]", dates)
+	}
+}
+
 func TestExpectedLifeDayDates(t *testing.T) {
 	loc, err := domain.LoadLocation("Asia/Kathmandu")
 	if err != nil {

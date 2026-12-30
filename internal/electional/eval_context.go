@@ -36,7 +36,7 @@ func (s *Service) buildEvalContext(
 	aya ephemeris.Ayanamsa,
 ) (*EvalContext, error) {
 	ec := &EvalContext{}
-	if rule.ForbidChaturmas {
+	if rule.ForbidChaturmas && chaturmasScanNeeded(rangeStart, rangeEnd) {
 		y, _, _ := rangeStart.Date()
 		b, err := s.chaturmasBounds(ctx, ForRequest{Location: loc, Ayanamsa: aya}, y)
 		if err != nil {
@@ -70,8 +70,8 @@ func (s *Service) eclipseSutakForBSYear(
 ) ([]SutakInterval, error) {
 	key := eclipseBSYearKey{
 		bsYear: bsYear,
-		lat:    domain.FormatCoord6(loc.Latitude),
-		lon:    domain.FormatCoord6(loc.Longitude),
+		lat:    domain.FormatCoord3(loc.Latitude),
+		lon:    domain.FormatCoord3(loc.Longitude),
 		tz:     loc.Timezone, ayanamsa: aya,
 	}
 	s.cacheMu.Lock()
@@ -101,6 +101,7 @@ func (s *Service) eclipseSutakForBSYear(
 	if s.eclipseSutak == nil {
 		s.eclipseSutak = make(map[eclipseBSYearKey][]SutakInterval)
 	}
+	capCache(s.eclipseSutak)
 	s.eclipseSutak[key] = iv
 	s.cacheMu.Unlock()
 	return iv, nil

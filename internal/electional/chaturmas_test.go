@@ -24,6 +24,9 @@ func (s stubPanchang) Daily(_ context.Context, req panchang.DailyRequest) (*panc
 	return &panchang.DailyResult{Date: key}, nil
 }
 
+// civil is the UTC-midnight date that ChaturmasBounds stores.
+func civil(t time.Time) time.Time { return t.Truncate(24 * time.Hour) }
+
 func dailyResult(date string, month, tithi int, sunrise time.Time) *panchang.DailyResult {
 	paksha := "Shukla"
 	if tithi >= 16 {
@@ -54,10 +57,10 @@ func TestFindChaturmasBoundsKshayaEkadashi(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !b.Start.Equal(devshayaniSun) {
+	if !b.Start.Equal(civil(devshayaniSun)) {
 		t.Fatalf("start=%v want %v", b.Start, devshayaniSun)
 	}
-	if !b.End.Equal(devutthaniSun) {
+	if !b.End.Equal(civil(devutthaniSun)) {
 		t.Fatalf("end=%v want %v", b.End, devutthaniSun)
 	}
 }
@@ -96,6 +99,56 @@ func (c *countingPanchang) Daily(ctx context.Context, req panchang.DailyRequest)
 		c.january++
 	}
 	return c.inner.Daily(ctx, req)
+}
+
+func TestFindChaturmasBoundsUsesUdayaWhenAvailable(t *testing.T) {
+	loc := domain.Location{Timezone: "Asia/Kolkata"}
+	devshayaniSun := time.Date(2026, 7, 25, 0, 30, 0, 0, time.UTC)
+	devutthaniSun := time.Date(2026, 11, 20, 0, 30, 0, 0, time.UTC)
+	inner := stubPanchang{byDate: map[string]*panchang.DailyResult{
+		"2026-07-25": dailyResult("2026-07-25", 4, 11, devshayaniSun),
+		"2026-11-19": dailyResult("2026-11-19", 8, 9, devutthaniSun.AddDate(0, 0, -1)),
+		"2026-11-20": dailyResult("2026-11-20", 8, 10, devutthaniSun),
+		"2026-11-21": dailyResult("2026-11-21", 8, 12, devutthaniSun.AddDate(0, 0, 1)),
+	}}
+	stub := &udayaCountingPanchang{inner: inner}
+	b, err := electional.FindChaturmasBounds(context.Background(), stub, loc, 2026, ephemeris.AyanamsaLahiri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !b.Start.Equal(civil(devshayaniSun)) || !b.End.Equal(civil(devutthaniSun)) {
+		t.Fatalf("bounds=%+v", b)
+	}
+	if stub.dailyCalls != 0 {
+		t.Fatalf("Daily calls=%d want 0 when Udaya is available", stub.dailyCalls)
+	}
+	if stub.udayaCalls == 0 {
+		t.Fatal("expected Udaya scans")
+	}
+}
+
+type udayaCountingPanchang struct {
+	inner      stubPanchang
+	dailyCalls int
+	udayaCalls int
+}
+
+func (s *udayaCountingPanchang) Daily(ctx context.Context, req panchang.DailyRequest) (*panchang.DailyResult, error) {
+	s.dailyCalls++
+	return s.inner.Daily(ctx, req)
+}
+
+func (s *udayaCountingPanchang) Udaya(ctx context.Context, req panchang.DailyRequest) (*panchang.UdayaResult, error) {
+	s.udayaCalls++
+	pd, err := s.inner.Daily(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return &panchang.UdayaResult{
+		Sunrise:    pd.Sunrise,
+		Tithi:      pd.Tithi,
+		LunarMonth: pd.LunarMonth,
+	}, nil
 }
 
 func TestInChaturmas(t *testing.T) {

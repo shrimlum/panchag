@@ -131,10 +131,19 @@ func TestMiddleware(t *testing.T) {
 	})
 	t.Run("connect missing token", func(t *testing.T) {
 		rr := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodPost, "/panchang.v1.MetaService/GetLicense", nil)
+		req := httptest.NewRequest(http.MethodPost, "/panchang.v1.PanchangService/GetDaily", nil)
 		req.Header.Set("Content-Type", "application/json")
 		h.ServeHTTP(rr, req)
 		if rr.Code != 401 {
+			t.Fatal(rr.Code)
+		}
+	})
+	t.Run("license public", func(t *testing.T) {
+		rr := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPost, "/panchang.v1.MetaService/GetLicense", nil)
+		req.Header.Set("Content-Type", "application/json")
+		h.ServeHTTP(rr, req)
+		if rr.Code != 200 {
 			t.Fatal(rr.Code)
 		}
 	})

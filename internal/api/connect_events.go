@@ -105,6 +105,9 @@ func (e *eventsService) ListEclipses(ctx context.Context, req *connect.Request[p
 		if tz == "" {
 			tz = "UTC"
 		}
+		if err := validateTimezone(tz); err != nil {
+			return nil, e.s.connectRequestErr(err)
+		}
 		l := domain.Location{
 			Latitude: req.Msg.GetLat(), Longitude: req.Msg.GetLon(),
 			Altitude: req.Msg.GetAlt(), Timezone: tz,
@@ -141,6 +144,11 @@ func (e *eventsService) ListSeasons(ctx context.Context, req *connect.Request[pa
 	year := int(req.Msg.GetYear())
 	if year < 1 || year > 9999 {
 		return nil, e.s.connectRequestErr(errString("year required (1-9999)"))
+	}
+	if tz := req.Msg.GetTz(); tz != "" {
+		if err := validateTimezone(tz); err != nil {
+			return nil, e.s.connectRequestErr(err)
+		}
 	}
 	res, err := e.s.Deps.Season.ForYear(ctx, season.YearRequest{Year: year, TZ: req.Msg.GetTz()})
 	if err != nil {

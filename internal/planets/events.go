@@ -16,10 +16,10 @@ import (
 type EventType string
 
 const (
-	EventSignIngress   EventType = "sign_ingress"
+	EventSignIngress      EventType = "sign_ingress"
 	EventNakshatraIngress EventType = "nakshatra_ingress"
-	EventStation       EventType = "station" // retrograde/direct
-	EventSankranti     EventType = "sankranti"
+	EventStation          EventType = "station" // retrograde/direct
+	EventSankranti        EventType = "sankranti"
 )
 
 // Event is a discrete planetary occurrence.
@@ -29,8 +29,8 @@ type Event struct {
 	Time      time.Time `json:"time"`
 	Detail    string    `json:"detail"`
 	Longitude float64   `json:"longitude,omitempty"`
-	Name      string    `json:"name,omitempty"`       // sankranti primary name
-	Names     []string  `json:"names,omitempty"`      // common aliases
+	Name      string    `json:"name,omitempty"`      // sankranti primary name
+	Names     []string  `json:"names,omitempty"`     // common aliases
 	IntoSign  int       `json:"into_sign,omitempty"` // 1–12 for sankranti
 }
 
@@ -143,36 +143,6 @@ func (s *Service) Events(ctx context.Context, req RangeRequest) ([]Event, error)
 	return out, nil
 }
 
-func (s *Service) sankrantiEvents(ctx context.Context, req RangeRequest) ([]Event, error) {
-	sk := s.Sankranti
-	if sk == nil {
-		sk = &sankranti.Service{Eph: s.Eph}
-	}
-	var out []Event
-	t := req.From
-	for t.Before(req.To) {
-		ing, err := sk.NextIngress(ctx, t, req.Ayanamsa)
-		if err != nil {
-			return out, nil // no more within horizon
-		}
-		if ing.Time.After(req.To) {
-			break
-		}
-		out = append(out, Event{
-			Type:      EventSankranti,
-			Body:      "Sun",
-			Time:      ing.Time,
-			Detail:    fmt.Sprintf("%s — Sun enters %s", ing.PrimaryName, ing.Rashi),
-			Longitude: ing.Longitude,
-			Name:      ing.PrimaryName,
-			Names:     append([]string(nil), ing.CommonNames...),
-			IntoSign:  ing.IntoSign,
-		})
-		t = ing.Time.Add(time.Minute)
-	}
-	return out, nil
-}
-
 func interpFrac(lon0, lon1, target float64) float64 {
 	lon0 = ephemeris.Norm360(lon0)
 	lon1 = ephemeris.Norm360(lon1)
@@ -190,23 +160,4 @@ func interpFrac(lon0, lon1, target float64) float64 {
 		f = 1
 	}
 	return f
-}
-
-// NextSankranti finds the next Sun sign ingress at or after from.
-func (s *Service) NextSankranti(ctx context.Context, from time.Time, aya ephemeris.Ayanamsa) (*Event, error) {
-	sk := s.Sankranti
-	if sk == nil {
-		sk = &sankranti.Service{Eph: s.Eph}
-	}
-	ing, err := sk.NextIngress(ctx, from, aya)
-	if err != nil {
-		return nil, err
-	}
-	return &Event{
-		Type:      EventSankranti,
-		Body:      "Sun",
-		Time:      ing.Time,
-		Detail:    fmt.Sprintf("Sankranti: Sun enters %s", ing.Rashi),
-		Longitude: ing.Longitude,
-	}, nil
 }

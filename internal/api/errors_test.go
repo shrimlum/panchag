@@ -7,6 +7,7 @@ import (
 
 	"github.com/shrimlum/panchang/internal/bs"
 	"github.com/shrimlum/panchang/internal/domain"
+	"github.com/shrimlum/panchang/internal/electional"
 	"github.com/shrimlum/panchang/internal/places"
 )
 
@@ -33,6 +34,10 @@ func TestClientMessage(t *testing.T) {
 }
 
 func TestCalcClientMessage(t *testing.T) {
+	polar := fmt.Errorf("%w: %w", electional.ErrHighLatitude, domain.ErrNoSunrise)
+	if msg, ok := calcClientMessage(polar); !ok || msg != "high latitudes are not supported for this purpose" {
+		t.Fatalf("high latitude: %q %v", msg, ok)
+	}
 	msg, ok := calcClientMessage(domain.ErrNoSunrise)
 	if !ok || msg != "no sunrise for location/date" {
 		t.Fatalf("got %q %v", msg, ok)

@@ -26,7 +26,7 @@ func TestRateLimitKey(t *testing.T) {
 	t.Parallel()
 	req := httptest.NewRequest(http.MethodPost, "/panchang.v1.MetaService/GetLicense", nil)
 	req.RemoteAddr = "10.0.0.1:99"
-	if got := rateLimitKey(req); got != "ip:10.0.0.1:99" {
+	if got := rateLimitKey(req); got != "ip:10.0.0.1" {
 		t.Fatalf("%q", got)
 	}
 }

@@ -7,58 +7,16 @@ import (
 	"time"
 
 	"github.com/shrimlum/panchang/internal/anga"
-	"github.com/shrimlum/panchang/internal/domain"
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/kundali"
-	"github.com/shrimlum/panchang/internal/sankranti"
 	"github.com/shrimlum/panchang/internal/varga"
 )
-
-// ChartCaster casts a janma kundali (injected for DIP / tests).
-type ChartCaster interface {
-	Cast(ctx context.Context, req kundali.Request) (*kundali.Chart, error)
-}
-
-// SankrantiFinder locates saura-month / Mesha sankranti for Kala Abda+Masa lords.
-type SankrantiFinder interface {
-	PrevIngress(ctx context.Context, from time.Time, aya ephemeris.Ayanamsa) (*sankranti.Ingress, error)
-}
-
-// DeclinationProvider returns true equatorial declination (degrees) for Ayana Bala.
-type DeclinationProvider interface {
-	Declination(ctx context.Context, jd domain.JulianDay, b ephemeris.Body) (float64, error)
-}
-
-// ApsidesProvider returns sidereal aphelion (seeghrocha) and heliocentric longitude.
-type ApsidesProvider interface {
-	Aphelion(ctx context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error)
-	HelioLongitude(ctx context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error)
-}
 
 // Service computes BPS shadbala + bhava bala.
 type Service struct {
 	Eph       ephemeris.Ephemeris
 	Charts    ChartCaster
 	Sankranti SankrantiFinder // optional; Gregorian Abda/Masa fallback when nil
-}
-
-// Request mirrors kundali birth input.
-type Request struct {
-	Location  domain.Location
-	BirthTime time.Time
-	Ayanamsa  ephemeris.Ayanamsa
-}
-
-var shadbalaBodies = []ephemeris.Body{
-	ephemeris.Sun, ephemeris.Moon, ephemeris.Mars, ephemeris.Mercury,
-	ephemeris.Jupiter, ephemeris.Venus, ephemeris.Saturn,
-}
-
-// Classical required strength (rupas / virupas).
-var requiredRupa = map[ephemeris.Body]float64{
-	ephemeris.Sun: 6.5, ephemeris.Moon: 6.0, ephemeris.Mars: 5.0,
-	ephemeris.Mercury: 7.0, ephemeris.Jupiter: 6.5, ephemeris.Venus: 5.5,
-	ephemeris.Saturn: 5.0,
 }
 
 // Compute builds BPS-grade shadbala and bhava bala for a birth chart.

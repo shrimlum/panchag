@@ -55,6 +55,8 @@ type OIDCValidator struct {
 	keysAt            time.Time
 	lastForcedRefresh time.Time
 	jwksURL           string
+	refreshing        bool
+	lastFetchFail     time.Time
 }
 
 // NewOIDCValidator constructs a validator. JWKS URL may be empty (resolved via discovery).

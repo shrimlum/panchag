@@ -10,17 +10,11 @@ import (
 	"github.com/shrimlum/panchang/internal/domain"
 	"github.com/shrimlum/panchang/internal/electional"
 	"github.com/shrimlum/panchang/internal/ephemeris"
-	"github.com/shrimlum/panchang/internal/ephemeris/swe"
 	"github.com/shrimlum/panchang/internal/panchang"
 )
 
 func TestFindChaturmasBoundsDelhi2026(t *testing.T) {
-	eph, err := swe.Open("")
-	if err != nil {
-		t.Skip(err)
-	}
-	defer eph.Close()
-	ps := &panchang.Service{Eph: eph}
+	ps := &panchang.Service{Eph: openSwiss(t)}
 	loc := domain.Location{Latitude: 28.61, Longitude: 77.21, Timezone: "Asia/Kolkata"}
 	ctx := context.Background()
 
@@ -28,9 +22,8 @@ func TestFindChaturmasBoundsDelhi2026(t *testing.T) {
 	if err != nil {
 		t.Fatalf("FindChaturmasBounds: %v", err)
 	}
-	locTZ, _ := domain.LoadLocation(loc.Timezone)
-	startDate := b.Start.In(locTZ).Format("2006-01-02")
-	endDate := b.End.In(locTZ).Format("2006-01-02")
+	startDate := b.Start.Format("2006-01-02")
+	endDate := b.End.Format("2006-01-02")
 	if startDate != "2026-07-25" {
 		t.Fatalf("Devshayani=%s want 2026-07-25", startDate)
 	}

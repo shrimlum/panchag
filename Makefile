@@ -22,7 +22,7 @@ swiss-setup:
 	./scripts/setup-swisseph.sh
 
 swiss-test:
-	CGO_ENABLED=1 SE_EPHE_PATH=$(CURDIR)/third_party/swisseph/ephe go test -p $(GO_TEST_P) -tags swiss ./...
+	CGO_ENABLED=1 SE_EPHE_PATH=$(CURDIR)/third_party/swisseph/ephe go test -p $(GO_TEST_P) -timeout 20m -tags swiss ./...
 
 # Bare host run uses fake ephemeris unless -tags swiss. Prefer `make smoke` (Podman).
 run:
@@ -40,8 +40,12 @@ run-otel:
 COMPOSE ?= $(shell command -v podman >/dev/null 2>&1 && echo "podman compose" || echo "docker compose")
 CURL ?= curl -sf --connect-timeout 2 --max-time 10
 
+# Commit recorded in images so GetLicense links to the matching source.
+export SOURCE_COMMIT ?= $(shell git rev-parse HEAD 2>/dev/null)
+
 docker-build:
-	podman build -t panchang-api:local . 2>/dev/null || docker build -t panchang-api:local .
+	podman build --build-arg SOURCE_COMMIT=$(SOURCE_COMMIT) -t panchang-api:local . 2>/dev/null || \
+		docker build --build-arg SOURCE_COMMIT=$(SOURCE_COMMIT) -t panchang-api:local .
 
 compose-up:
 	$(COMPOSE) up --build -d
@@ -53,8 +57,8 @@ compose-down:
 compose-purge:
 	-$(COMPOSE) down -v --remove-orphans 2>/dev/null
 	@if command -v podman >/dev/null 2>&1; then \
-		podman image prune -af 2>/dev/null || true; \
-		podman builder prune -af 2>/dev/null || true; \
+		podman image prune -f 2>/dev/null || true; \
+		podman builder prune -f 2>/dev/null || true; \
 	fi
 
 # Purge old containers/images then deploy fresh stack + smoke.

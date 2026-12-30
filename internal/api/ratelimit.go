@@ -1,6 +1,7 @@
 package api
 
 import (
+	"net"
 	"net/http"
 	"sync"
 	"time"
@@ -71,7 +72,11 @@ func rateLimitKey(r *http.Request) string {
 	if c, ok := auth.ClaimsFromContext(r.Context()); ok && c.ClientID != "" {
 		return "c:" + c.ClientID
 	}
-	return "ip:" + r.RemoteAddr
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
+	return "ip:" + host
 }
 
 func evictOldestRateClient(clients map[string]*rateBucket) {

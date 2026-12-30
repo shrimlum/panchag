@@ -24,6 +24,8 @@ func clientMessage(err error) (string, bool) {
 		return "invalid location", true
 	case errors.Is(err, bs.ErrOutOfRange):
 		return "bs date out of supported range", true
+	case errors.Is(err, electional.ErrHighLatitude): // wraps ErrNoSunrise; keep first
+		return electional.ErrHighLatitude.Error(), true
 	case errors.Is(err, domain.ErrNoSunrise):
 		return "no sunrise for location/date", true
 	case errors.Is(err, domain.ErrNoSunset):

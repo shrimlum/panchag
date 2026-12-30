@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Warm festivals month (Connect) for each city in data/cache-warm-cities.tsv
-# (current + next Gregorian year), then verify Redis panchang:daily:v2 key count.
+# (current + next Gregorian year), then verify Redis panchang:daily:v3 key count.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -87,7 +87,7 @@ for row in "${cities[@]}"; do
 done
 
 count_keys_cli() {
-  local pattern='panchang:daily:v2:*'
+  local pattern='panchang:daily:v3:*'
   if command -v redis-cli >/dev/null 2>&1; then
     local auth=""
     if [[ "$REDIS_URL" =~ redis://:([^@]+)@ ]]; then
@@ -148,7 +148,7 @@ verify_cluster_fallback() {
 
 echo "verifying Redis population (cities=${n_cities} min_keys=${MIN_KEYS})..."
 if count="$(count_keys_cli)"; then
-  echo "panchang:daily:v2:* keys=${count} (min ${MIN_KEYS})"
+  echo "panchang:daily:v3:* keys=${count} (min ${MIN_KEYS})"
   if [[ "$count" -lt "$MIN_KEYS" ]]; then
     echo "Redis key count ${count} < ${MIN_KEYS}" >&2
     exit 1

@@ -34,7 +34,7 @@ func (s jwks) parse() (map[string]any, error) {
 		}
 		key, err := k.publicKey()
 		if err != nil {
-			return nil, fmt.Errorf("auth: jwk[%d]: %w", i, err)
+			continue
 		}
 		kid := k.Kid
 		if kid == "" {

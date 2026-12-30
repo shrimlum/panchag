@@ -9,10 +9,11 @@ import (
 
 // CacheAside loads through store with per-key singleflight coalescing.
 type CacheAside struct {
-	Store Store
-	Codec Codec
-	TTL   time.Duration
-	group singleflight.Group
+	Store          Store
+	Codec          Codec
+	TTL            time.Duration
+	ComputeTimeout time.Duration
+	group          singleflight.Group
 }
 
 // GetOrCompute returns cached bytes or calls compute, stores, and returns value.
@@ -29,6 +30,11 @@ func (c *CacheAside) GetOrCompute(ctx context.Context, key string, compute func(
 	v, err, _ := c.group.Do(key, func() (any, error) {
 		// Shared work must outlive the first caller; waiters still need the result.
 		workCtx := context.WithoutCancel(ctx)
+		if c.ComputeTimeout > 0 {
+			var cancel context.CancelFunc
+			workCtx, cancel = context.WithTimeout(workCtx, c.ComputeTimeout)
+			defer cancel()
+		}
 		if data, err := c.Store.Get(workCtx, key); err == nil {
 			return data, nil
 		}

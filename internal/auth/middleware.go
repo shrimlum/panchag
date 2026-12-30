@@ -30,11 +30,11 @@ var (
 )
 
 // Middleware returns a handler that requires a valid M2M Bearer token for API RPCs.
-// Probe paths (/live, /ready, /health) are always public. If v is nil, auth is skipped.
+// Probe paths and the license notice are always public. If v is nil, auth is skipped.
 func Middleware(v Validator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if v == nil || isPublicPath(r.URL.Path) {
+			if v == nil || IsPublicPath(r.URL.Path) {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -66,9 +66,10 @@ func ClaimsFromContext(ctx context.Context) (Claims, bool) {
 	return c, ok
 }
 
-func isPublicPath(path string) bool {
+// IsPublicPath reports whether path is served without a token.
+func IsPublicPath(path string) bool {
 	switch path {
-	case "/live", "/ready", "/health":
+	case "/live", "/ready", "/health", "/panchang.v1.MetaService/GetLicense":
 		return true
 	default:
 		return false

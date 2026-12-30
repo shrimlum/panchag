@@ -15,16 +15,6 @@ import (
 
 const defaultNominatimURL = "https://nominatim.openstreetmap.org/search"
 
-const (
-	defaultNominatimCacheTTL = time.Hour
-	defaultNominatimCacheMax = 512
-)
-
-type nominatimCacheEntry struct {
-	places  []Place
-	expires time.Time
-}
-
 // Nominatim is an OpenStreetMap Nominatim geocoder (usage policy: max 1 req/s, identify app).
 type Nominatim struct {
 	BaseURL   string
@@ -86,12 +76,12 @@ type nominatimHit struct {
 	Type        string `json:"type"`
 	Class       string `json:"class"`
 	Address     struct {
-		City        string `json:"city"`
-		Town        string `json:"town"`
-		Village     string `json:"village"`
+		City         string `json:"city"`
+		Town         string `json:"town"`
+		Village      string `json:"village"`
 		Municipality string `json:"municipality"`
-		State       string `json:"state"`
-		Country     string `json:"country"`
+		State        string `json:"state"`
+		Country      string `json:"country"`
 	} `json:"address"`
 }
 
@@ -158,68 +148,6 @@ func (n *Nominatim) Search(ctx context.Context, query string, limit int) ([]Plac
 	}
 	n.cachePut(ck, out)
 	return out, nil
-}
-
-func nominatimCacheKey(query string, limit int) string {
-	return strings.ToLower(strings.TrimSpace(query)) + "|" + strconv.Itoa(limit)
-}
-
-func (n *Nominatim) cacheGet(key string) ([]Place, bool) {
-	n.mu.Lock()
-	defer n.mu.Unlock()
-	if n.cache == nil {
-		return nil, false
-	}
-	e, ok := n.cache[key]
-	if !ok || time.Now().After(e.expires) {
-		if ok {
-			delete(n.cache, key)
-		}
-		return nil, false
-	}
-	return clonePlaces(e.places), true
-}
-
-func (n *Nominatim) cachePut(key string, places []Place) {
-	ttl := n.CacheTTL
-	if ttl <= 0 {
-		ttl = defaultNominatimCacheTTL
-	}
-	max := n.CacheMax
-	if max <= 0 {
-		max = defaultNominatimCacheMax
-	}
-	n.mu.Lock()
-	defer n.mu.Unlock()
-	if n.cache == nil {
-		n.cache = make(map[string]nominatimCacheEntry)
-	}
-	if len(n.cache) >= max {
-		now := time.Now()
-		for k, v := range n.cache {
-			if now.After(v.expires) {
-				delete(n.cache, k)
-			}
-			if len(n.cache) < max {
-				break
-			}
-			delete(n.cache, k)
-			break
-		}
-	}
-	n.cache[key] = nominatimCacheEntry{
-		places:  clonePlaces(places),
-		expires: time.Now().Add(ttl),
-	}
-}
-
-func clonePlaces(in []Place) []Place {
-	if in == nil {
-		return nil
-	}
-	out := make([]Place, len(in))
-	copy(out, in)
-	return out
 }
 
 func (n *Nominatim) throttle(ctx context.Context) error {

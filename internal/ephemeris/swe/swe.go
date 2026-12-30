@@ -14,6 +14,8 @@ import "C"
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"sync"
 	"unsafe"
 
@@ -35,7 +37,34 @@ func Open(ephePath string) (ephemeris.Ephemeris, error) {
 	cs := C.CString(ephePath)
 	defer C.free(unsafe.Pointer(cs))
 	C.swe_set_ephe_path(cs)
+	if err := verifySwissEphe(ephePath); err != nil {
+		C.swe_close()
+		return nil, err
+	}
 	return c, nil
+}
+
+func verifySwissEphe(ephePath string) error {
+	dir := ephePath
+	if dir == "" {
+		dir = os.Getenv("SE_EPHE_PATH")
+	}
+	if dir != "" {
+		if _, err := os.Stat(filepath.Join(dir, "sepl_18.se1")); err != nil {
+			return fmt.Errorf("swiss ephemeris files unavailable: %w", err)
+		}
+	}
+	xx := make([]C.double, 6)
+	serr := make([]C.char, 256)
+	jd := C.double(2451545.0) // J2000
+	rc := C.swe_calc_ut(jd, C.SE_SUN, C.SEFLG_SWIEPH, &xx[0], &serr[0])
+	if rc < 0 {
+		return fmt.Errorf("swiss ephemeris: %s", C.GoString(&serr[0]))
+	}
+	if rc&C.SEFLG_SWIEPH == 0 {
+		return fmt.Errorf("swiss ephemeris files unavailable: %s", C.GoString(&serr[0]))
+	}
+	return nil
 }
 
 func (c *Client) Close() error {
@@ -129,173 +158,6 @@ func (c *Client) Positions(_ context.Context, jd domain.JulianDay, aya ephemeris
 		})
 	}
 	return out, nil
-}
-
-func (c *Client) Sunrise(_ context.Context, loc domain.Location, after domain.JulianDay) (domain.JulianDay, error) {
-	return c.rise(loc, after, C.SE_SUN, C.SE_CALC_RISE)
-}
-
-func (c *Client) Sunset(_ context.Context, loc domain.Location, after domain.JulianDay) (domain.JulianDay, error) {
-	return c.rise(loc, after, C.SE_SUN, C.SE_CALC_SET)
-}
-
-func (c *Client) Moonrise(_ context.Context, loc domain.Location, after domain.JulianDay) (domain.JulianDay, error) {
-	return c.rise(loc, after, C.SE_MOON, C.SE_CALC_RISE)
-}
-
-func (c *Client) Moonset(_ context.Context, loc domain.Location, after domain.JulianDay) (domain.JulianDay, error) {
-	return c.rise(loc, after, C.SE_MOON, C.SE_CALC_SET)
-}
-
-func (c *Client) rise(loc domain.Location, after domain.JulianDay, body, rsmi C.int32) (domain.JulianDay, error) {
-	if err := ephemeris.ValidateLocation(loc); err != nil {
-		return 0, err
-	}
-	c.lock()
-	defer c.unlock()
-	geopos := []C.double{C.double(loc.Longitude), C.double(loc.Latitude), C.double(loc.Altitude)}
-	var tret [10]C.double
-	serr := make([]C.char, 256)
-	epheflag := C.int32(C.SEFLG_SWIEPH)
-	// Default rsmi = upper limb + refraction (newspaper / Drik-class).
-	// Hindu middle-limb: rsmi | SE_BIT_HINDU_RISING.
-	rc := C.swe_rise_trans(
-		C.double(after),
-		body,
-		nil,
-		epheflag,
-		rsmi,
-		&geopos[0],
-		1013.25, // hPa; sea-level standard
-		15,      // °C; swe default 0°C underestimates refraction timing
-		&tret[0],
-		&serr[0],
-	)
-	if rc < 0 {
-		msg := C.GoString(&serr[0])
-		switch {
-		case body == C.SE_MOON && rsmi == C.SE_CALC_RISE:
-			return 0, fmt.Errorf("%w: %s", domain.ErrNoMoonrise, msg)
-		case body == C.SE_MOON && rsmi == C.SE_CALC_SET:
-			return 0, fmt.Errorf("%w: %s", domain.ErrNoMoonset, msg)
-		case rsmi == C.SE_CALC_RISE:
-			return 0, fmt.Errorf("%w: %s", domain.ErrNoSunrise, msg)
-		default:
-			return 0, fmt.Errorf("%w: %s", domain.ErrNoSunset, msg)
-		}
-	}
-	return domain.JulianDay(tret[0]), nil
-}
-
-// Ascendant returns sidereal ASC via swe_houses_ex (Whole Sign / equal ASC axis).
-func (c *Client) Ascendant(ctx context.Context, jd domain.JulianDay, loc domain.Location, aya ephemeris.Ayanamsa) (float64, error) {
-	ang, err := c.Angles(ctx, jd, loc, aya)
-	if err != nil {
-		return 0, err
-	}
-	return ang.Asc, nil
-}
-
-// Angles returns sidereal Asc and MC via swe_houses_ex.
-func (c *Client) Angles(_ context.Context, jd domain.JulianDay, loc domain.Location, aya ephemeris.Ayanamsa) (ephemeris.ChartAngles, error) {
-	if err := ephemeris.ValidateLocation(loc); err != nil {
-		return ephemeris.ChartAngles{}, err
-	}
-	c.lock()
-	defer c.unlock()
-	if err := setSidMode(aya); err != nil {
-		return ephemeris.ChartAngles{}, err
-	}
-	cusp := make([]C.double, 13)
-	ascmc := make([]C.double, 10)
-	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_SIDEREAL)
-	// 'E' = equal houses; ascmc[0]=Asc, ascmc[1]=MC (true midheaven).
-	rc := C.swe_houses_ex(
-		C.double(jd),
-		flags,
-		C.double(loc.Latitude),
-		C.double(loc.Longitude),
-		C.int('E'),
-		&cusp[0],
-		&ascmc[0],
-	)
-	if rc < 0 {
-		return ephemeris.ChartAngles{}, fmt.Errorf("swe_houses_ex: failed rc=%d", int(rc))
-	}
-	return ephemeris.ChartAngles{
-		Asc: ephemeris.Norm360(float64(ascmc[0])),
-		MC:  ephemeris.Norm360(float64(ascmc[1])),
-	}, nil
-}
-
-// Declination returns true equatorial declination (degrees) via swe_calc_ut EQUATORIAL.
-func (c *Client) Declination(_ context.Context, jd domain.JulianDay, b ephemeris.Body) (float64, error) {
-	c.lock()
-	defer c.unlock()
-	id, err := bodyID(b)
-	if err != nil {
-		return 0, err
-	}
-	xx := make([]C.double, 6)
-	serr := make([]C.char, 256)
-	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_EQUATORIAL)
-	rc := C.swe_calc_ut(C.double(jd), id, flags, &xx[0], &serr[0])
-	if rc < 0 {
-		return 0, fmt.Errorf("swe_calc_ut decl: %s", C.GoString(&serr[0]))
-	}
-	return float64(xx[1]), nil
-}
-
-// Aphelion returns sidereal aphelion longitude (seeghrocha) via swe_nod_aps_ut.
-func (c *Client) Aphelion(_ context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error) {
-	c.lock()
-	defer c.unlock()
-	if err := setSidMode(aya); err != nil {
-		return 0, err
-	}
-	id, err := bodyID(b)
-	if err != nil {
-		return 0, err
-	}
-	xnasc := make([]C.double, 6)
-	xndsc := make([]C.double, 6)
-	xperi := make([]C.double, 6)
-	xaphe := make([]C.double, 6)
-	serr := make([]C.char, 256)
-	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_SIDEREAL)
-	rc := C.swe_nod_aps_ut(
-		C.double(jd),
-		id,
-		flags,
-		C.SE_NODBIT_MEAN,
-		&xnasc[0], &xndsc[0], &xperi[0], &xaphe[0],
-		&serr[0],
-	)
-	if rc < 0 {
-		return 0, fmt.Errorf("swe_nod_aps_ut: %s", C.GoString(&serr[0]))
-	}
-	return ephemeris.Norm360(float64(xaphe[0])), nil
-}
-
-// HelioLongitude returns sidereal heliocentric ecliptic longitude.
-func (c *Client) HelioLongitude(_ context.Context, jd domain.JulianDay, b ephemeris.Body, aya ephemeris.Ayanamsa) (float64, error) {
-	c.lock()
-	defer c.unlock()
-	if err := setSidMode(aya); err != nil {
-		return 0, err
-	}
-	id, err := bodyID(b)
-	if err != nil {
-		return 0, err
-	}
-	xx := make([]C.double, 6)
-	serr := make([]C.char, 256)
-	flags := C.int32(C.SEFLG_SWIEPH | C.SEFLG_SIDEREAL | C.SEFLG_HELCTR)
-	rc := C.swe_calc_ut(C.double(jd), id, flags, &xx[0], &serr[0])
-	if rc < 0 {
-		return 0, fmt.Errorf("swe_calc_ut helio: %s", C.GoString(&serr[0]))
-	}
-	return ephemeris.Norm360(float64(xx[0])), nil
 }
 
 // LagnaSource labels this adapter for kundali JSON.

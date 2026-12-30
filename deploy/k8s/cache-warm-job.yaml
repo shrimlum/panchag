@@ -127,8 +127,8 @@ spec:
               if [ -n "$auth" ]; then
                 export REDISCLI_AUTH="$auth"
               fi
-              count=$(redis-cli -h "$host" -p "$port" --scan --pattern 'panchang:daily:v2:*' | wc -l | tr -d ' ')
-              echo "panchang:daily:v2:* keys=${count} (min ${MIN_KEYS})"
+              count=$(redis-cli -h "$host" -p "$port" --scan --pattern 'panchang:daily:v3:*' | wc -l | tr -d ' ')
+              echo "panchang:daily:v3:* keys=${count} (min ${MIN_KEYS})"
               if [ "$count" -lt "$MIN_KEYS" ]; then
                 echo "Redis key count below threshold" >&2
                 exit 1

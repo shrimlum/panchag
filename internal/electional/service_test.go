@@ -32,6 +32,42 @@ func testElectionalService(t *testing.T, _ *panchang.DailyResult) (*electional.S
 	return svc, muh
 }
 
+func TestForKeepsRequestedCivilDateInNewYork(t *testing.T) {
+	svc, _ := testElectionalService(t, nil)
+	res, err := svc.For(context.Background(), electional.ForRequest{
+		Location: domain.Location{Latitude: 40.71, Longitude: -74.01, Timezone: "America/New_York"},
+		Date:     time.Date(2026, 6, 5, 0, 0, 0, 0, time.UTC),
+		Purpose:  "buy_vehicle",
+		Ayanamsa: ephemeris.AyanamsaLahiri,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Date != "2026-06-05" {
+		t.Fatalf("date=%s want 2026-06-05", res.Date)
+	}
+}
+
+func TestForNamkaranNewYorkDSTLifeDay(t *testing.T) {
+	svc, _ := testElectionalService(t, nil)
+	res, err := svc.For(context.Background(), electional.ForRequest{
+		Location:  domain.Location{Latitude: 40.71, Longitude: -74.01, Timezone: "America/New_York"},
+		Date:      time.Date(2026, 3, 11, 0, 0, 0, 0, time.UTC),
+		Purpose:   "namkaran",
+		BirthDate: time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
+		Ayanamsa:  ephemeris.AyanamsaLahiri,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.LifeDay != 11 {
+		t.Fatalf("life_day=%d want 11 reasons=%v", res.LifeDay, res.GateReasons)
+	}
+	if len(res.ExpectedDates) != 2 || res.ExpectedDates[0] != "2026-03-11" {
+		t.Fatalf("expected_dates=%v", res.ExpectedDates)
+	}
+}
+
 func TestForNamkaranWrongLifeDay(t *testing.T) {
 	panch := &panchang.DailyResult{
 		Tithi: anga.Tithi{Number: 5},

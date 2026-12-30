@@ -9,4 +9,6 @@ var (
 	ErrUnknownPurpose = errors.New("unknown purpose")
 	// ErrUnsupportedMonthPurpose is returned when /muhurta/month is used for a non year-calendar purpose.
 	ErrUnsupportedMonthPurpose = errors.New("month scan unsupported for purpose")
+	// ErrHighLatitude is returned when a gate needs a sunrise every day but the sun does not always rise.
+	ErrHighLatitude = errors.New("high latitudes are not supported for this purpose")
 )

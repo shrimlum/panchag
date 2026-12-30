@@ -56,12 +56,21 @@ func DeltaAngle(a, b float64) float64 {
 	return d
 }
 
-// ValidateLocation checks lat/lon ranges.
+const (
+	minAltitudeM = -500.0
+	maxAltitudeM = 9000.0
+)
+
+// ValidateLocation checks lat/lon ranges and a finite altitude in meters.
 func ValidateLocation(loc domain.Location) error {
 	if math.IsNaN(loc.Latitude) || math.IsNaN(loc.Longitude) ||
 		math.IsInf(loc.Latitude, 0) || math.IsInf(loc.Longitude, 0) ||
 		loc.Latitude < -90 || loc.Latitude > 90 || loc.Longitude < -180 || loc.Longitude > 180 {
 		return fmt.Errorf("%w: lat=%v lon=%v", domain.ErrInvalidLocation, loc.Latitude, loc.Longitude)
+	}
+	if math.IsNaN(loc.Altitude) || math.IsInf(loc.Altitude, 0) ||
+		loc.Altitude < minAltitudeM || loc.Altitude > maxAltitudeM {
+		return fmt.Errorf("%w: alt=%v", domain.ErrInvalidLocation, loc.Altitude)
 	}
 	return nil
 }

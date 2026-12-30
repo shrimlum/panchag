@@ -3,19 +3,20 @@ package electional
 import (
 	"fmt"
 	"time"
+
+	"github.com/shrimlum/panchang/internal/domain"
 )
 
 // LifeDay returns the life day counting birth civil date as day 1 in loc.
 func LifeDay(birth, query time.Time, loc *time.Location) int {
-	b := civilDate(birth, loc)
-	q := civilDate(query, loc)
-	days := int(q.Sub(b).Hours() / 24)
-	return days + 1
+	b := domain.CivilDateUTC(birth, loc)
+	q := domain.CivilDateUTC(query, loc)
+	return int(q.Sub(b)/(24*time.Hour)) + 1
 }
 
 // ExpectedLifeDayDates returns YYYY-MM-DD civil dates for the given life days.
 func ExpectedLifeDayDates(birth time.Time, loc *time.Location, lifeDays ...int) []string {
-	b := civilDate(birth, loc)
+	b := domain.CivilDateUTC(birth, loc)
 	out := make([]string, 0, len(lifeDays))
 	for _, ld := range lifeDays {
 		if ld < 1 {
@@ -25,14 +26,6 @@ func ExpectedLifeDayDates(birth time.Time, loc *time.Location, lifeDays ...int) 
 		out = append(out, d.Format("2006-01-02"))
 	}
 	return out
-}
-
-func civilDate(t time.Time, loc *time.Location) time.Time {
-	if loc == nil {
-		loc = time.UTC
-	}
-	y, m, d := t.In(loc).Date()
-	return time.Date(y, m, d, 0, 0, 0, 0, loc)
 }
 
 // AnchorContext carries birth-date inputs for life-day gates.

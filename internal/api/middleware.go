@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"sync"
@@ -67,7 +68,11 @@ func requestTimeout(d time.Duration) func(http.Handler) http.Handler {
 		if d <= 0 {
 			return next
 		}
-		return http.TimeoutHandler(next, d, `{"error":"request timeout"}`)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx, cancel := context.WithTimeout(r.Context(), d)
+			defer cancel()
+			http.TimeoutHandler(next, d, `{"error":"request timeout"}`).ServeHTTP(w, r.WithContext(ctx))
+		})
 	}
 }
 
@@ -78,7 +83,8 @@ func maxInflight(n int) func(http.Handler) http.Handler {
 		}
 		sem := make(chan struct{}, n)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if isProbePath(r.URL.Path) {
+			// Public paths skip auth, so they must not hold slots that callers need.
+			if auth.IsPublicPath(r.URL.Path) {
 				next.ServeHTTP(w, r)
 				return
 			}

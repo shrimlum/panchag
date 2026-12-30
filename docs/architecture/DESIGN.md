@@ -99,7 +99,7 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - **Decision:** Keep all HTTP types in package `api`. `server.go` holds only `Deps`, `Server`, and `NewServer` route registration (probes + Connect service handlers). Connect RPC implementations live in `connect_*.go`; domain↔proto mapping in `convert.go`. Probe JSON helpers live in `respond.go`; error mapping in `errors.go` / `connect_errors.go`; middleware stays in `middleware.go`. Protobuf contracts live under `proto/panchang/v1` with committed codegen in `gen/`.
 - **Why:** Typed BFF contracts without a third-party router; domain packages stay proto-free.
 - **Consequence:** Add new RPCs in `.proto`, run `make proto`, implement the Connect method, register in `NewServer`.
-- **Future:** Optionally split `server_test.go` to mirror service files; still no separate `handlers` package unless surface growth demands it.
+- **Tests:** API tests are split by service (`*_api_test.go`), with shared setup in `server_test.go`; still no separate `handlers` package unless surface growth demands it.
 
 ### 11. Rashifal Moon-sign gochara (first-pass)
 

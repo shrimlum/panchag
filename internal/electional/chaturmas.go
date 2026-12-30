@@ -7,7 +7,6 @@ import (
 
 	"github.com/shrimlum/panchang/internal/domain"
 	"github.com/shrimlum/panchang/internal/ephemeris"
-	"github.com/shrimlum/panchang/internal/panchang"
 )
 
 const (
@@ -17,13 +16,16 @@ const (
 )
 
 // ChaturmasBounds is the inclusive Devshayani through exclusive Devutthani civil range.
+// Dates are UTC midnight. They are shared by nearby locations whose sunrises differ slightly,
+// so they must not be sunrise instants.
 type ChaturmasBounds struct {
-	Start time.Time // sunrise on Devshayani Ekadashi
-	End   time.Time // sunrise on Devutthani Ekadashi (first day after Chaturmas)
+	Start time.Time // Devshayani Ekadashi
+	End   time.Time // Devutthani Ekadashi (first day after Chaturmas)
 }
 
 // FindChaturmasBounds locates Devshayani and Devutthani Ekadashi observance days for a Gregorian year
 // (Udaya / puurvaviddha, including kshaya between consecutive sunrises).
+// It returns ErrHighLatitude where the sun does not rise every day of the search.
 func FindChaturmasBounds(
 	ctx context.Context,
 	panch PanchangProvider,
@@ -35,14 +37,14 @@ func FindChaturmasBounds(
 		return ChaturmasBounds{}, fmt.Errorf("electional: nil panchang for chaturmas")
 	}
 	// Ashadha and Kartik Shukla Ekadashi, including adhika-month shifts.
-	devshayani, err := findShuklaEkadashiSunrise(ctx, panch, loc, aya,
+	devshayani, err := findShuklaEkadashi(ctx, panch, loc, aya,
 		time.Date(year, 5, 1, 0, 0, 0, 0, time.UTC),
 		time.Date(year, 8, 31, 0, 0, 0, 0, time.UTC),
 		ashadhaLunarMonth)
 	if err != nil {
 		return ChaturmasBounds{}, err
 	}
-	devutthani, err := findShuklaEkadashiSunrise(ctx, panch, loc, aya,
+	devutthani, err := findShuklaEkadashi(ctx, panch, loc, aya,
 		time.Date(year, 9, 15, 0, 0, 0, 0, time.UTC),
 		time.Date(year, 12, 15, 0, 0, 0, 0, time.UTC),
 		kartikLunarMonth)
@@ -58,7 +60,7 @@ func FindChaturmasBounds(
 	return ChaturmasBounds{Start: devshayani, End: devutthani}, nil
 }
 
-func findShuklaEkadashiSunrise(
+func findShuklaEkadashi(
 	ctx context.Context,
 	panch PanchangProvider,
 	loc domain.Location,
@@ -66,7 +68,7 @@ func findShuklaEkadashiSunrise(
 	start, end time.Time,
 	lunarMonth int,
 ) (time.Time, error) {
-	prev, err := panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: start.AddDate(0, 0, -1), Ayanamsa: aya})
+	prev, err := loadUdayaDay(ctx, panch, loc, start.AddDate(0, 0, -1), aya)
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -74,19 +76,19 @@ func findShuklaEkadashiSunrise(
 		if err := ctx.Err(); err != nil {
 			return time.Time{}, err
 		}
-		pd, err := panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: d, Ayanamsa: aya})
+		pd, err := loadUdayaDay(ctx, panch, loc, d, aya)
 		if err != nil {
 			return time.Time{}, err
 		}
-		var next *panchang.DailyResult
+		var next *udayaDay
 		if mayNeedNextDay(pd) {
-			next, err = panch.Daily(ctx, panchang.DailyRequest{Location: loc, Date: d.AddDate(0, 0, 1), Ayanamsa: aya})
+			next, err = loadUdayaDay(ctx, panch, loc, d.AddDate(0, 0, 1), aya)
 			if err != nil {
 				return time.Time{}, err
 			}
 		}
 		if shuklaEkadashiObservance(pd, prev, next, lunarMonth) {
-			return pd.Sunrise, nil
+			return d, nil
 		}
 		prev = pd
 	}
@@ -95,8 +97,8 @@ func findShuklaEkadashiSunrise(
 
 // shuklaEkadashiObservance reports whether pd is the Udaya observance day for Shukla Ekadashi
 // in the given amanta lunar month (Drik puurvaviddha at sunrise).
-func shuklaEkadashiObservance(pd, prev, next *panchang.DailyResult, lunarMonth int) bool {
-	if pd == nil || pd.LunarMonth.Number != lunarMonth || pd.Tithi.Paksha != "Shukla" {
+func shuklaEkadashiObservance(pd, prev, next *udayaDay, lunarMonth int) bool {
+	if pd == nil || pd.LunarMonth.Adhika || pd.LunarMonth.Number != lunarMonth || pd.Tithi.Paksha != "Shukla" {
 		return false
 	}
 	switch pd.Tithi.Number {
@@ -113,7 +115,7 @@ func shuklaEkadashiObservance(pd, prev, next *panchang.DailyResult, lunarMonth i
 	}
 }
 
-func mayNeedNextDay(pd *panchang.DailyResult) bool {
+func mayNeedNextDay(pd *udayaDay) bool {
 	if pd == nil || pd.Tithi.Paksha != "Shukla" || pd.Tithi.Number != 10 {
 		return false
 	}
@@ -121,10 +123,10 @@ func mayNeedNextDay(pd *panchang.DailyResult) bool {
 	return m == ashadhaLunarMonth || m == kartikLunarMonth
 }
 
-// InChaturmas reports whether query sunrise falls in the Chaturmas period.
-func InChaturmas(querySunrise time.Time, bounds ChaturmasBounds) bool {
+// InChaturmas reports whether a civil date (UTC midnight) falls in the Chaturmas period.
+func InChaturmas(date time.Time, bounds ChaturmasBounds) bool {
 	if bounds.Start.IsZero() || bounds.End.IsZero() {
 		return false
 	}
-	return !querySunrise.Before(bounds.Start) && querySunrise.Before(bounds.End)
+	return !date.Before(bounds.Start) && date.Before(bounds.End)
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/shrimlum/panchang/internal/ephemeris"
 	"github.com/shrimlum/panchang/internal/muhurta"
 	"github.com/shrimlum/panchang/internal/panchang"
+	"github.com/shrimlum/panchang/internal/singleflight"
 )
 
 // DailyProvider is the muhurta day table port (alias for muhurta.DailyComputer).
@@ -26,10 +27,13 @@ type Service struct {
 	Eclipse  EclipseFinder
 	BS       BSConverter
 	Catalog  *Catalog
+	// ScanTimeout bounds a shared Chaturmas scan; 0 uses defaultScanTimeout.
+	ScanTimeout time.Duration
 
 	cacheMu      sync.Mutex
 	chaturmas    map[chaturmasCacheKey]ChaturmasBounds
 	eclipseSutak map[eclipseBSYearKey][]SutakInterval
+	flight       singleflight.Group
 }
 
 type chaturmasCacheKey struct {
@@ -117,8 +121,7 @@ func (s *Service) For(ctx context.Context, req ForRequest) (*ForResult, error) {
 }
 
 func formatCivilDate(d time.Time, loc *time.Location) string {
-	y, m, day := d.In(loc).Date()
-	return time.Date(y, m, day, 0, 0, 0, 0, loc).Format("2006-01-02")
+	return domain.CivilDateUTC(d, loc).Format("2006-01-02")
 }
 
 // Purposes returns catalog metadata for API discovery.

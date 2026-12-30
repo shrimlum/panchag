@@ -118,7 +118,7 @@ Prefer the generated Connect client against the same `.proto` files (binary prot
 
 ## Caching
 
-- **Redis compute cache** still covers panchang/muhurta daily blobs (`panchang:daily:v2:*`).
+- **Redis compute cache** still covers panchang/muhurta daily blobs (`panchang:daily:v3:*`).
 - In-process **HTTP GET TTL cache** does not apply to Connect (POST). Rely on Redis + BFF caching for hot responses.
 
 More detail: [caching.md](caching.md). Festival / muhurta field semantics from the former REST docs remain valid on the corresponding RPC response messages.
