@@ -38,7 +38,7 @@ func TestOIDCValidatorServesStaleKeysDuringSlowRefresh(t *testing.T) {
 		Issuer:         "https://idp.example",
 		JWKSURL:        jwksSrv.URL,
 		Audience:       "panchang-api",
-		AllowedClients: []string{"bff"},
+		AllowedClients: []string{"test-client"},
 		ClientClaim:    "azp",
 		GTYClaim:       "gty",
 		GTYValue:       "client-credentials",
@@ -95,7 +95,7 @@ func TestJWKSParseSkipsUnsupportedKeys(t *testing.T) {
 	t.Cleanup(jwksSrv.Close)
 	v, err := auth.NewOIDCValidator(auth.OIDCConfig{
 		Issuer: "https://idp.example", JWKSURL: jwksSrv.URL, Audience: "panchang-api",
-		AllowedClients: []string{"bff"}, ClientClaim: "azp", GTYClaim: "gty",
+		AllowedClients: []string{"test-client"}, ClientClaim: "azp", GTYClaim: "gty",
 		GTYValue: "client-credentials", JWKSCacheTTL: time.Minute, HTTPClient: jwksSrv.Client(),
 	})
 	if err != nil {
@@ -120,8 +120,8 @@ func signM2M(t *testing.T, key *rsa.PrivateKey, kid string) string {
 	t.Helper()
 	now := time.Now()
 	tok := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{
-		"iss": "https://idp.example", "aud": "panchang-api", "sub": "bff",
-		"azp": "bff", "gty": "client-credentials",
+		"iss": "https://idp.example", "aud": "panchang-api", "sub": "test-client",
+		"azp": "test-client", "gty": "client-credentials",
 		"iat": now.Unix(), "exp": now.Add(time.Hour).Unix(),
 	})
 	tok.Header["kid"] = kid

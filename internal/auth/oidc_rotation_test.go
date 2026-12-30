@@ -63,7 +63,7 @@ func validatorFor(t *testing.T, f *fakeJWKS, ttl time.Duration) *auth.OIDCValida
 	t.Cleanup(srv.Close)
 	v, err := auth.NewOIDCValidator(auth.OIDCConfig{
 		Issuer: "https://idp.example", JWKSURL: srv.URL, Audience: "panchang-api",
-		AllowedClients: []string{"bff"}, ClientClaim: "azp", GTYClaim: "gty",
+		AllowedClients: []string{"test-client"}, ClientClaim: "azp", GTYClaim: "gty",
 		GTYValue: "client-credentials", JWKSCacheTTL: ttl, HTTPClient: srv.Client(),
 	})
 	if err != nil {

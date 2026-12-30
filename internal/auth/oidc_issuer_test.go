@@ -32,10 +32,10 @@ func TestOIDCValidatorAcceptsIssuerTrailingSlash(t *testing.T) {
 	t.Cleanup(jwksSrv.Close)
 
 	v, err := auth.NewOIDCValidator(auth.OIDCConfig{
-		Issuer:           "https://auth.shrimlum.com",
+		Issuer:           "https://idp.example",
 		JWKSURL:          jwksSrv.URL,
 		Audience:         "panchang-api",
-		AllowedClients:   []string{"panchang-bff"},
+		AllowedClients:   []string{"test-client"},
 		ClientClaim:      "azp",
 		GTYClaim:         "gty",
 		GTYValue:         "client-credentials",
@@ -52,8 +52,8 @@ func TestOIDCValidatorAcceptsIssuerTrailingSlash(t *testing.T) {
 		tok := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{
 			"iss": iss,
 			"aud": "panchang-api",
-			"sub": "panchang-bff",
-			"azp": "panchang-bff",
+			"sub": "test-client",
+			"azp": "test-client",
 			"gty": "client-credentials",
 			"iat": now.Unix(),
 			"exp": now.Add(time.Hour).Unix(),
@@ -66,10 +66,10 @@ func TestOIDCValidatorAcceptsIssuerTrailingSlash(t *testing.T) {
 		return s
 	}
 
-	if _, err := v.ValidateM2M(t.Context(), sign("https://auth.shrimlum.com/")); err != nil {
+	if _, err := v.ValidateM2M(t.Context(), sign("https://idp.example/")); err != nil {
 		t.Fatalf("trailing slash issuer: %v", err)
 	}
-	if _, err := v.ValidateM2M(t.Context(), sign("https://auth.shrimlum.com")); err != nil {
+	if _, err := v.ValidateM2M(t.Context(), sign("https://idp.example")); err != nil {
 		t.Fatalf("issuer without slash: %v", err)
 	}
 	if _, err := v.ValidateM2M(t.Context(), sign("https://other.example/")); err == nil {

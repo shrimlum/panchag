@@ -5,7 +5,7 @@ LAYOUT_WITH_LEGEND()
 
 title Panchang — System Context (C1)
 
-Person(bff, "BFF / API consumer", "OAuth2 client_credentials caller via Connect")
+Person(client, "API client", "OAuth2 client_credentials caller via Connect")
 Person(ops, "Ops / maintainer", "Runs offline bs-* and festival catalog tools")
 
 System(panchang, "Panchang API", "AGPL Go service: Hindu panchang, festivals, Jyotish calculations, Nepali civil BS conversion")
@@ -15,7 +15,7 @@ System_Ext(nominatim, "Nominatim", "OpenStreetMap place search (HTTP)")
 System_Ext(se_files, "Swiss Ephemeris files", "On-disk ephemeris data (SE_EPHE_PATH); used when built with -tags swiss")
 System_Ext(otel, "OpenTelemetry Collector / backend", "Receives OTLP traces and metrics")
 
-Rel(bff, panchang, "Connect protobuf (JSON for tools)", "Bearer access token")
+Rel(client, panchang, "Connect protobuf (JSON for tools)", "Bearer access token")
 Rel(panchang, idp, "Validate JWT", "JWKS / OIDC discovery")
 Rel(panchang, nominatim, "Geocode places", "HTTP")
 Rel_D(panchang, se_files, "Read planetary positions", "CGO / SE API")

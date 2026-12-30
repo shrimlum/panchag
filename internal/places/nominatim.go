@@ -15,6 +15,9 @@ import (
 
 const defaultNominatimURL = "https://nominatim.openstreetmap.org/search"
 
+// defaultUserAgent is sent when none is configured. Operators should set their own.
+const defaultUserAgent = "panchang-api (+https://github.com/shrimlum/panchag)"
+
 // Nominatim is an OpenStreetMap Nominatim geocoder (usage policy: max 1 req/s, identify app).
 type Nominatim struct {
 	BaseURL   string
@@ -33,7 +36,7 @@ type Nominatim struct {
 // timeout <= 0 defaults to 15s.
 func NewNominatim(userAgent string, timeout time.Duration) *Nominatim {
 	if userAgent == "" {
-		userAgent = "Mangalmiti/1.0 (https://mangalmiti.com; Shrimlum LLC)"
+		userAgent = defaultUserAgent
 	}
 	if timeout <= 0 {
 		timeout = 15 * time.Second

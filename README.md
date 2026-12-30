@@ -2,7 +2,7 @@
 
 HTTP API for Hindu **panchang**, festivals, muhurta, kundali, and related Jyotish calculations — plus Nepali Bikram Sambat calendar helpers.
 
-Designed as a **private backend API** (call it from your own BFF or service with OAuth2 machine-to-machine tokens). **Connect / Protobuf** contract under `panchang.v1` (JSON codec supported for curl/scripts).
+Called by other services with OAuth2 machine-to-machine tokens. **Connect / Protobuf** contract under `panchang.v1` (JSON codec supported for curl/scripts).
 
 ## What the API covers
 
@@ -16,7 +16,7 @@ Designed as a **private backend API** (call it from your own BFF or service with
 | Calendar & sky | AD↔BS, sankranti, planetary events, eclipses |
 | Places | Geocode + timezone helpers for lat/lon/tz inputs |
 
-Unauthenticated probes: `GET /live`, `GET /ready`. Full RPC list: [docs/api.md](docs/api.md). BFF codegen: [docs/bff-client.md](docs/bff-client.md).
+Unauthenticated probes: `GET /live`, `GET /ready`. Full RPC list: [docs/api.md](docs/api.md).
 
 ## Swiss Ephemeris
 
@@ -53,13 +53,13 @@ make smoke             # compose-up + health + sample Connect RPC
 make compose-down
 ```
 
-More options (host `go run`, env vars, auth, Kubernetes): [docs/development.md](docs/development.md).
+More options (host `go run`, env vars, auth): [docs/development.md](docs/development.md).
 
 ## Documentation
 
 | Doc | Contents |
 |-----|----------|
 | [docs/api.md](docs/api.md) | API overview and endpoints |
-| [docs/development.md](docs/development.md) | Config, auth, build, Docker/K8s |
+| [docs/development.md](docs/development.md) | Config, auth, build, Docker |
 | [docs/architecture/](docs/architecture/) | Design decisions and C4 / sequence diagrams |
 | [docs/architecture/DESIGN.md](docs/architecture/DESIGN.md) | Recorded architecture decisions |

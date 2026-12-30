@@ -44,12 +44,12 @@ func TestLoadAuthRequiresFields(t *testing.T) {
 	}
 	t.Setenv("OIDC_ISSUER", "https://idp.example")
 	t.Setenv("API_AUDIENCE", "panchang-api")
-	t.Setenv("API_ALLOWED_CLIENTS", "bff-client")
+	t.Setenv("API_ALLOWED_CLIENTS", "test-client")
 	c, err := config.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.APIAllowedClients) != 1 || c.APIAllowedClients[0] != "bff-client" {
+	if len(c.APIAllowedClients) != 1 || c.APIAllowedClients[0] != "test-client" {
 		t.Fatalf("%v", c.APIAllowedClients)
 	}
 }

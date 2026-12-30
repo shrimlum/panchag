@@ -5,7 +5,7 @@ LAYOUT_WITH_LEGEND()
 
 title Panchang — Containers (C2)
 
-Person(bff, "BFF / API consumer", "M2M client")
+Person(client, "API client", "M2M client")
 Person(ops, "Ops / maintainer", "Offline tooling")
 
 System_Boundary(sys, "Panchang") {
@@ -20,7 +20,7 @@ System_Ext(idp, "OIDC IdP", "M2M JWT validation")
 System_Ext(nominatim, "Nominatim", "Place search")
 System_Ext(se_files, "Swiss Ephemeris files", "SE_EPHE_PATH")
 
-Rel(bff, api, "HTTPS /v1", "JSON + Bearer")
+Rel(client, api, "HTTPS /v1", "JSON + Bearer")
 Rel(api, idp, "Validate token", "JWKS")
 Rel(api, nominatim, "Search places", "HTTP")
 Rel(api, se_files, "Ephemeris (swiss build)", "CGO")

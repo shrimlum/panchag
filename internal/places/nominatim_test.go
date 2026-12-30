@@ -108,3 +108,11 @@ func TestTZFLookup(t *testing.T) {
 		t.Fatalf("got %q", name)
 	}
 }
+
+// The default must identify this project, not whoever happens to run it.
+func TestDefaultUserAgentIsProjectNeutral(t *testing.T) {
+	const want = "panchang-api (+https://github.com/shrimlum/panchag)"
+	if got := places.NewNominatim("", 0).UserAgent; got != want {
+		t.Fatalf("user agent %q want %q", got, want)
+	}
+}

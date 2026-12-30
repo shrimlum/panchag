@@ -1,7 +1,7 @@
 @startuml seq-bs-calendar
 title Sequence — Civil BS conversion (runtime) + study pipeline (offline)
 
-actor BFF
+actor Client
 participant "api.Server" as API
 participant "auth" as Auth
 participant "bs.Service" as BS
@@ -17,20 +17,20 @@ database "data/bs/adjustments.json" as Book
 
 == Runtime: AD ↔ BS (civil tables only) ==
 
-BFF -> API: GET /v1/calendar/ad-to-bs?date=YYYY-MM-DD
+Client -> API: GET /v1/calendar/ad-to-bs?date=YYYY-MM-DD
 API -> Auth: ValidateM2M
 Auth --> API: OK
 API -> BS: FromAD(date)
 BS -> Civil: month lengths (loaded at boot)
 Civil --> BS: calendar
 BS --> API: BS date (scheme=nepali_civil_table)
-API --> BFF: 200
+API --> Client: 200
 
-BFF -> API: GET /v1/calendar/bs-to-ad?bs=YYYY-MM-DD
+Client -> API: GET /v1/calendar/bs-to-ad?bs=YYYY-MM-DD
 API -> BS: ToAD(bs)
 BS -> Civil: walk month lengths
 BS --> API: Gregorian date
-API --> BFF: 200
+API --> Client: 200
 
 note over BS, Civil
   No ephemeris on the convert path.
@@ -38,10 +38,10 @@ note over BS, Civil
   are not used for API conversion today.
 end note
 
-BFF -> API: GET /v1/calendar/bs-adjustments
+Client -> API: GET /v1/calendar/bs-adjustments
 API -> BS: Adjustments() summary
 BS --> API: civil−astro stats (if loaded)
-API --> BFF: 200
+API --> Client: 200
 
 == Offline: generate → verify → adjustments (study) ==
 

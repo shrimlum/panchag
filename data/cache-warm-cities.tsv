@@ -1,4 +1,4 @@
-# Nepali diaspora hubs + Nepal majors for festival cache warm.
+# Cities for festival cache warm.
 # Columns: name	lat	lon	tz  (tab-separated; lines starting with # ignored)
 # Bay Area / metro areas use a representative city-center lat/lon.
 name	lat	lon	tz

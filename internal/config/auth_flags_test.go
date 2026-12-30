@@ -32,7 +32,7 @@ func TestLoadAuthRejectsHTTPIssuer(t *testing.T) {
 	t.Setenv("AUTH_DISABLED", "false")
 	t.Setenv("OIDC_ISSUER", "http://idp.example")
 	t.Setenv("API_AUDIENCE", "panchang-api")
-	t.Setenv("API_ALLOWED_CLIENTS", "bff")
+	t.Setenv("API_ALLOWED_CLIENTS", "test-client")
 	t.Setenv("ALLOW_INSECURE_OIDC_HTTP", "")
 	if _, err := config.Load(); err == nil {
 		t.Fatal("expected error for http issuer")

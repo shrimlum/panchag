@@ -78,7 +78,7 @@ smoke: compose-purge compose-up
 	$(CURL) -X POST -H 'Content-Type: application/json' -d '{}' \
 		http://127.0.0.1:8080/panchang.v1.MuhurtaService/ListPurposes | grep -q application_submit
 	@echo "smoke ok (REQUIRE_SWISS enforced by compose)"
-	@echo "hint: run 'make cache-warm' to prefill diaspora hub festivals in Redis"
+	@echo "hint: run 'make cache-warm' to prefill festivals in Redis"
 
 # Prefill Redis via Kathmandu festivals/month (current + next year), then verify key count.
 cache-warm:

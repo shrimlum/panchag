@@ -43,16 +43,16 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 ### 3. Auth outside the domain
 
 - **Decision:** OIDC M2M (`client_credentials`) validation in `internal/auth`, injected as HTTP middleware. Domain services are auth-free. Probes (`/live`, `/ready`, `/health`) stay unauthenticated.
-- **Why:** This API is BFF-facing; end-user sessions belong upstream.
+- **Why:** Callers are services; end-user sessions belong to them.
 - **Consequence:** Do not forward end-user login tokens; use a confidential M2M client listed in `API_ALLOWED_CLIENTS`.
-- **Future:** A public BFF obtains tokens and calls Connect RPCs under `/panchang.v1.*` with `Authorization: Bearer` (binary protobuf preferred; see docs/bff-client.md).
+- **Future:** Clients obtain tokens and call Connect RPCs under `/panchang.v1.*` with `Authorization: Bearer` (binary protobuf preferred).
 
 ### 4. Lat / lon / tz on every calculation
 
 - **Decision:** Calc endpoints always take location explicitly. `places` (Nominatim + embedded tzf) is enrichment only.
 - **Why:** Deterministic, cacheable requests; no hidden geocode on the hot path.
 - **Consequence:** Clients must copy lat/lon/timezone from search into panchang/kundali calls.
-- **Future:** Keep this contract even if a BFF caches place IDs.
+- **Future:** Keep this contract even if a client caches place IDs.
 
 ### 5. Nepali civil BS ≠ astronomy (forecast later)
 
@@ -97,14 +97,14 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 ### 10. HTTP package layout (same package, split by concern)
 
 - **Decision:** Keep all HTTP types in package `api`. `server.go` holds only `Deps`, `Server`, and `NewServer` route registration (probes + Connect service handlers). Connect RPC implementations live in `connect_*.go`; domain↔proto mapping in `convert.go`. Probe JSON helpers live in `respond.go`; error mapping in `errors.go` / `connect_errors.go`; middleware stays in `middleware.go`. Protobuf contracts live under `proto/panchang/v1` with committed codegen in `gen/`.
-- **Why:** Typed BFF contracts without a third-party router; domain packages stay proto-free.
+- **Why:** Typed client contracts without a third-party router; domain packages stay proto-free.
 - **Consequence:** Add new RPCs in `.proto`, run `make proto`, implement the Connect method, register in `NewServer`.
 - **Tests:** API tests are split by service (`*_api_test.go`), with shared setup in `server_test.go`; still no separate `handlers` package unless surface growth demands it.
 
 ### 11. Rashifal Moon-sign gochara (first-pass)
 
 - **Decision:** `RashifalService/{Daily,Weekly,Monthly,Yearly}` exposes structured janma-Chandra gochara under scheme `moon_sign_gochara_v2`: numeric score/tier, `score_guide` + per-sign `score_explain_*`, life-sector `sectors.positive` / `sectors.cautious`, fixed Drik-aligned `topics[]` cards (`health` / `finance` / `family` / `love` / `career` with status + short blurbs), and short `summary_*` (no long narrative). Periods use **Gregorian** windows (week Mon–Sun in caller `tz`). Evaluation samples local sunrise; multi-day routes average scores. Whole-sign house impact at a fixed instant does not vary by reader location — place only sets sunrise / civil bounds.
-- **Why:** Newspaper-style 12-up fits Nepali Moon-sign Rashifal; topic cards give BFF stable life-area UI without claiming editorial phalit parity. Keep astronomy and explainable heuristics in this API and leave longer prose to the BFF if needed.
+- **Why:** Newspaper-style 12-up fits Nepali Moon-sign Rashifal; topic cards give clients stable life-area UI without claiming editorial phalit parity. Keep astronomy and explainable heuristics in this API and leave longer prose to clients if needed.
 - **Consequence:** Scores are popular heuristics (Chandra balam + Jupiter/Saturn/Rahu house rules), not classical phalit parity. Topics are derived from the same sector hits (cautious wins). Birth chart ingestion stays out of scope unless a later scheme is added.
 - **Future:** Optional richer templates; dated transit windows; BS month/year windows; Suggestion tips; more graha rules under a new scheme id.
 
@@ -122,5 +122,5 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - C4 Level 4 (code) diagrams
 - Applying civil−astro adjustments on the live AD↔BS path
 - Embedding lunisolar adhika māsa in the Nepali civil BS module
-- End-user OAuth on this service (BFF owns that)
+- End-user OAuth on this service (callers own that)
 - Introducing a third-party HTTP router or handler registry for `internal/api`

@@ -18,7 +18,7 @@ import (
 type allowAll struct{}
 
 func (allowAll) ValidateM2M(context.Context, string) (auth.Claims, error) {
-	return auth.Claims{ClientID: "test-bff"}, nil
+	return auth.Claims{ClientID: "test-client"}, nil
 }
 
 func testServerOpts(t *testing.T, opts api.Options) *api.Server {

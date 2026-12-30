@@ -1,7 +1,7 @@
 @startuml seq-daily-panchang
 title Sequence — GET /v1/panchang/daily (and festivals reuse)
 
-actor BFF
+actor Client
 participant "api.Server" as API
 participant "auth" as Auth
 participant "OIDC JWKS" as IdP
@@ -14,7 +14,7 @@ participant "festival.Service" as Fest
 
 == Authenticated daily panchang ==
 
-BFF -> API: GET /v1/panchang/daily?lat&lon&tz&date\nAuthorization: Bearer
+Client -> API: GET /v1/panchang/daily?lat&lon&tz&date\nAuthorization: Bearer
 API -> Auth: ValidateM2M(token)
 Auth -> IdP: Fetch/verify JWKS (as needed)
 IdP --> Auth: keys / OK
@@ -23,7 +23,7 @@ Auth --> API: claims OK
 alt cache hit (GET TTL enabled)
   API -> Cache: Lookup
   Cache --> API: cached JSON
-  API --> BFF: 200 DailyResult
+  API --> Client: 200 DailyResult
 else cache miss / disabled
   API -> Panchang: Daily(lat, lon, tz, date, ayanamsa)
   Panchang -> Eph: Sunrise / Sunset / Moonrise…
@@ -38,10 +38,10 @@ else cache miss / disabled
   Sank --> Panchang: solar_month / next_sankranti
   Panchang --> API: DailyResult
   API -> Cache: Store (if enabled)
-  API --> BFF: 200 DailyResult
+  API --> Client: 200 DailyResult
 end
 
-note over BFF, Eph
+note over Client, Eph
   Domain never calls IdP.
   lat/lon/tz are required on the calc request
   (places search is a separate enrichment flow).
@@ -49,7 +49,7 @@ end note
 
 == Optional: festivals for same civil day ==
 
-BFF -> API: GET /v1/festivals?lat&lon&tz&date
+Client -> API: GET /v1/festivals?lat&lon&tz&date
 API -> Auth: ValidateM2M
 Auth --> API: OK
 API -> Fest: FestivalsForDay
@@ -57,6 +57,6 @@ Fest -> Panchang: Daily angas (sunrise / optional Nishita)
 Panchang --> Fest: angas + solar_month
 Fest -> Fest: Match catalog rules\n(TSV loaded at boot)
 Fest --> API: matched festivals
-API --> BFF: 200
+API --> Client: 200
 
 @enduml

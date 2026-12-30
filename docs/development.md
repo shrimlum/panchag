@@ -7,13 +7,13 @@ Podman (or Docker Compose) builds the Swiss Ephemeris image and sets `REQUIRE_SW
 ```bash
 cp .env.example .env   # AUTH_DISABLED=true for smoke without an IdP
 make smoke             # compose-up + /live /ready + sample /v1 call
-make cache-warm        # optional: prefill Redis with diaspora hub festivals (current+next year)
+make cache-warm        # optional: prefill Redis with festivals (current+next year)
 make compose-down
 ```
 
 API: `http://localhost:8080`. Compose also starts an OpenTelemetry collector (`deploy/otel-collector.yaml`).
 
-See [caching.md](caching.md) for cache layers and first-deploy warm/verify.
+See [caching.md](caching.md) for cache layers and warming.
 
 ### Host alternatives
 
@@ -49,8 +49,6 @@ cp .env.example .env   # local only; gitignored
 # Real process env always overrides .env
 ```
 
-**Production:** set env in the platform (do not rely on `.env`). Keep the API private; TLS at the edge.
-
 | Variable | Default | Notes |
 |----------|---------|--------|
 | `HTTP_ADDR` | `:8080` | Listen address |
@@ -71,10 +69,10 @@ cp .env.example .env   # local only; gitignored
 | `COMPUTE_CACHE_ENABLED` | `true` when Redis set | Shared daily panchang/muhurta cache |
 | `COMPUTE_CACHE_TTL_SECONDS` | `86400` | Compute cache TTL (deterministic data) |
 | `REDIS_URL` | — | Standalone Redis (`redis://host:6379/0`) |
-| `REDIS_CLUSTER_ADDRS` | — | Comma-separated Redis Cluster nodes (production; needs 3+ masters) |
+| `REDIS_CLUSTER_ADDRS` | — | Comma-separated Redis Cluster nodes (needs 3+ masters) |
 | `REDIS_DIAL_TIMEOUT_SECONDS` | `5` | Boot-time Redis ping timeout; API starts without cache if unreachable |
 | `FESTIVAL_RULES` / `FESTIVAL_RULES_DIR` | `data/festivals` | Festival catalog |
-| `NOMINATIM_USER_AGENT` | Mangalmiti/1.0… | OSM policy |
+| `NOMINATIM_USER_AGENT` | project name | Set your own; OSM policy requires it |
 | `NOMINATIM_TIMEOUT_SECONDS` | `15` | Outbound timeout |
 | `OTEL_ENABLED` | `false` | Enable OTLP traces + metrics (**requires** binary built with `-tags otel`) |
 | `OTEL_SERVICE_NAME` | `panchang-api` | Resource service.name |
@@ -91,12 +89,11 @@ Full comments: [`.env.example`](../.env.example).
 4. Send `Authorization: Bearer <access_token>` on every `/panchang.v1.*` RPC.
 5. Do **not** forward end-user login tokens to this API.
 
-## Packaging & deploy
+## Packaging
 
 - **Dockerfile** — multi-stage Swiss build, non-root, `REQUIRE_SWISS=true`.
 - **Compose** — API + OTel collector; forces Swiss.
-- **Collector** — [`deploy/otel-collector.yaml`](../deploy/otel-collector.yaml); prod forward example [`deploy/otel-collector-prod.yaml`](../deploy/otel-collector-prod.yaml).
-- **Kubernetes** — [`deploy/k8s/`](../deploy/k8s/).
+- **Collector** — [`deploy/otel-collector.yaml`](../deploy/otel-collector.yaml).
 
 ## Architecture notes
 

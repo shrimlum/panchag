@@ -1,6 +1,6 @@
 # API overview
 
-Panchang exposes a **Connect** (Protobuf + JSON) HTTP API under package `panchang.v1`. Keep it on a private network; terminate TLS at the edge. Callers (BFF) should use OAuth2 **client_credentials** (M2M) when auth is enabled — see [development.md](development.md#oauth-m2m).
+Panchang exposes a **Connect** (Protobuf + JSON) HTTP API under package `panchang.v1`. Callers should use OAuth2 **client_credentials** (M2M) when auth is enabled — see [development.md](development.md#oauth-m2m).
 
 Default ayanamsa: **Lahiri**. Calculations take **`lat` / `lon` / `tz`** on the request (usually nested under `location`); place search is only a helper to obtain those.
 
@@ -17,7 +17,7 @@ Contract source of truth: [`proto/panchang/v1/*.proto`](../proto/panchang/v1/). 
 
 Unary RPCs use **POST** to `/panchang.v1.<Service>/<Method>`.
 
-- **Protobuf (default for BFF):** `Content-Type: application/proto`
+- **Protobuf:** `Content-Type: application/proto`
 - **JSON (curl / scripts):** `Content-Type: application/json`
 
 Auth: `Authorization: Bearer <m2m-token>` on all `/panchang.v1.*` procedures.
@@ -112,13 +112,13 @@ curl -sS -X POST http://127.0.0.1:8080/panchang.v1.PanchangService/GetDaily \
   -d '{"location":{"lat":27.7172,"lon":85.324,"tz":"Asia/Kathmandu","date":"2024-01-15"}}'
 ```
 
-## BFF client
+## Generated client
 
-Prefer the generated Connect client against the same `.proto` files (binary protobuf on the cluster path). See [docs/bff-client.md](bff-client.md).
+Prefer a Connect client generated from the same `.proto` files (`buf generate`).
 
 ## Caching
 
 - **Redis compute cache** still covers panchang/muhurta daily blobs (`panchang:daily:v3:*`).
-- In-process **HTTP GET TTL cache** does not apply to Connect (POST). Rely on Redis + BFF caching for hot responses.
+- In-process **HTTP GET TTL cache** does not apply to Connect (POST). Rely on Redis for hot responses.
 
 More detail: [caching.md](caching.md). Festival / muhurta field semantics from the former REST docs remain valid on the corresponding RPC response messages.

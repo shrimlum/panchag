@@ -36,7 +36,7 @@ func TestOIDCValidatorM2M(t *testing.T) {
 		Issuer:           "https://idp.example",
 		JWKSURL:          jwksSrv.URL,
 		Audience:         "panchang-api",
-		AllowedClients:   []string{"bff"},
+		AllowedClients:   []string{"test-client"},
 		ClientClaim:      "azp",
 		GTYClaim:         "gty",
 		GTYValue:         "client-credentials",
@@ -61,8 +61,8 @@ func TestOIDCValidatorM2M(t *testing.T) {
 	base := jwt.MapClaims{
 		"iss": "https://idp.example",
 		"aud": "panchang-api",
-		"sub": "bff",
-		"azp": "bff",
+		"sub": "test-client",
+		"azp": "test-client",
 		"gty": "client-credentials",
 		"iat": now.Unix(),
 		"exp": now.Add(time.Hour).Unix(),
@@ -73,7 +73,7 @@ func TestOIDCValidatorM2M(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if c.ClientID != "bff" {
+		if c.ClientID != "test-client" {
 			t.Fatalf("%+v", c)
 		}
 	})
@@ -162,7 +162,7 @@ func TestMiddleware(t *testing.T) {
 type stubValidator struct{}
 
 func (stubValidator) ValidateM2M(ctx context.Context, rawToken string) (auth.Claims, error) {
-	return auth.Claims{ClientID: "bff"}, nil
+	return auth.Claims{ClientID: "test-client"}, nil
 }
 
 func clone(m jwt.MapClaims) jwt.MapClaims {
