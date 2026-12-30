@@ -32,7 +32,7 @@ If you run this API as a network service, you must offer corresponding source to
 
 ## Build & test status
 
-[![CI](https://github.com/shrimlum/panchag/actions/workflows/ci.yml/badge.svg?branch=first-pass)](https://github.com/shrimlum/panchag/actions/workflows/ci.yml)
+[![CI](https://github.com/shrimlum/panchag/actions/workflows/ci.yml/badge.svg?branch=main-firstpass)](https://github.com/shrimlum/panchag/actions/workflows/ci.yml)
 
 CI runs unit tests, `govulncheck`, golangci-lint, Swiss Ephemeris CGO tests, and a Docker image build. See [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
