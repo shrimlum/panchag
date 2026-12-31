@@ -7,10 +7,11 @@ import (
 
 const SchemeForecast = "nepali_civil_forecast" // astro + applied adjustments
 
-// ForecastCalendar builds a calendar for years that lack civil tables by applying
-// the adjustment book to an astronomical (generated) calendar.
+// ForecastCalendar builds a calendar for years that lack civil tables.
 // Years already present in civil are copied unchanged (pinned truth).
-// Forecast years are marked with SchemeForecast on the returned calendar.
+// Missing years copy the most recent civil analog with the same astro
+// month lengths; if none exists, astro lengths (plus any same-year book
+// deltas) are used. Forecast years are marked with SchemeForecast.
 func ForecastCalendar(astro, civil *Calendar, book *AdjustmentBook) (*Calendar, error) {
 	if astro == nil {
 		return nil, fmt.Errorf("bs: nil astro calendar")
@@ -21,7 +22,7 @@ func ForecastCalendar(astro, civil *Calendar, book *AdjustmentBook) (*Calendar, 
 	}
 	out := &Calendar{
 		Scheme:      SchemeForecast,
-		Description: "Civil tables where available; otherwise astro + learned civil−astro adjustments (forecast)",
+		Description: "Civil tables where available; otherwise analog civil lengths for matching astro years (forecast)",
 		Location:    astro.Location,
 		Ayanamsa:    astro.Ayanamsa,
 		EpochAD:     astro.EpochAD,
@@ -41,16 +42,26 @@ func ForecastCalendar(astro, civil *Calendar, book *AdjustmentBook) (*Calendar, 
 			out.Years[y] = cp
 		}
 	}
-	for y, months := range applied.Years {
-		if _, pinned := out.Years[y]; pinned {
+	for yStr := range astro.Years {
+		if _, pinned := out.Years[yStr]; pinned {
 			continue
 		}
-		if len(months) != 12 {
+		year, convErr := strconv.Atoi(yStr)
+		if convErr != nil {
 			continue
 		}
-		cp := make([]int, 12)
-		copy(cp, months)
-		out.Years[y] = cp
+		if civil != nil {
+			months, _, analogErr := AnalogMonthLengths(astro, civil, year)
+			if analogErr == nil {
+				out.Years[yStr] = months
+				continue
+			}
+		}
+		if appliedMonths, ok := applied.Years[yStr]; ok && len(appliedMonths) == 12 {
+			cp := make([]int, 12)
+			copy(cp, appliedMonths)
+			out.Years[yStr] = cp
+		}
 	}
 	if len(out.Years) == 0 {
 		return nil, fmt.Errorf("bs: forecast produced no years")

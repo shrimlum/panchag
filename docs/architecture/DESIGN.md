@@ -53,12 +53,12 @@ These decisions describe **what we intentionally chose**; do not reverse them ca
 - **Consequence:** Clients must copy lat/lon/timezone from search into panchang/kundali calls.
 - **Future:** Keep this contract even if a client caches place IDs.
 
-### 5. Nepali civil BS ≠ astronomy (forecast later)
+### 5. Nepali civil BS ≠ astronomy (analog forecast)
 
-- **Decision:** AD↔BS conversion uses civil month-length tables (`data/bs/reference`, scheme `nepali_civil_table`) today. Sankranti-generated calendars and `adjustments.json` (civil − astro) support pattern study and a future **forecast** overlay; when official tables land, ingest and correct.
-- **Why:** Nepal civil BS is NPNS-style; Samiti data is often current-year only. Pure astronomy diverges on border days (~±1).
-- **Consequence:** Do not fold lunisolar/adhika into civil `bs`. Mark forecast vs pinned civil when forecast ships.
-- **Future:** `ApplyAdjustments(astro, pattern)` for years without official tables; patch reference when wrong.
+- **Decision:** AD↔BS conversion uses civil month-length tables (`data/bs/reference`, scheme `nepali_civil_table`). BS 2000–2083 are NPNS/Gazette. BS 2084–2100 copy the most recent official year with the same sankranti month-length pattern (`AnalogMonthLengths`); 2098 has no historical analog and uses generated astro lengths. When official tables land, ingest them and re-project later years.
+- **Why:** Nepal civil BS is NPNS-style; Samiti data is often current-year only. Pure astronomy diverges on border days (~±1). Analog matching backtests at ≥90% month agreement on 2070–2083.
+- **Consequence:** Do not fold lunisolar/adhika into civil `bs`. API year views still report civil source because forecast rows live in the conversion table.
+- **Future:** Expose forecast vs pinned on the API; patch reference when NPNS publishes 2084+.
 
 ### 5b. Classical amanta Chandramasa (AD)
 

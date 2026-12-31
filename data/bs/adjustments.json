@@ -1628,17 +1628,17 @@
       "year": 2081,
       "deltas": [
         1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         -1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
+        1
       ],
       "astro_year_length": 365,
       "civil_year_length": 366,
@@ -1647,16 +1647,16 @@
     {
       "year": 2082,
       "deltas": [
+        0,
+        0,
+        1,
         -1,
+        0,
         1,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        -1,
+        1,
+        -1,
         0,
         0
       ],
@@ -1672,11 +1672,11 @@
         0,
         0,
         0,
-        -1,
         0,
-        1,
-        -1,
-        1,
+        0,
+        0,
+        0,
+        0,
         0,
         0
       ],
@@ -1688,15 +1688,15 @@
       "year": 2084,
       "deltas": [
         0,
-        -1,
-        1,
         0,
         0,
+        1,
+        0,
         -1,
         0,
-        1,
-        -1,
-        1,
+        0,
+        0,
+        0,
         0,
         -1
       ],
@@ -1708,35 +1708,35 @@
       "year": 2085,
       "deltas": [
         0,
-        1,
         0,
+        1,
+        -1,
+        0,
+        1,
         0,
         -1,
         1,
-        0,
-        0,
-        0,
-        0,
+        -1,
         0,
         0
       ],
       "astro_year_length": 365,
-      "civil_year_length": 366,
-      "year_length_delta": 1
+      "civil_year_length": 365,
+      "year_length_delta": 0
     },
     {
       "year": 2086,
       "deltas": [
+        0,
+        0,
+        1,
         -1,
+        0,
         1,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        -1,
+        1,
+        -1,
         0,
         0
       ],
@@ -1754,29 +1754,29 @@
         0,
         0,
         0,
-        1,
-        -1,
-        1,
+        0,
+        0,
+        0,
         0,
         0
       ],
       "astro_year_length": 365,
-      "civil_year_length": 366,
-      "year_length_delta": 1
+      "civil_year_length": 365,
+      "year_length_delta": 0
     },
     {
       "year": 2088,
       "deltas": [
-        -1,
-        -1,
-        1,
-        1,
-        -1,
-        0,
         0,
         0,
         0,
         1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
         0,
         -1
       ],
@@ -1787,8 +1787,68 @@
     {
       "year": 2089,
       "deltas": [
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        0,
         -1,
         1,
+        -1,
+        0,
+        0
+      ],
+      "astro_year_length": 365,
+      "civil_year_length": 365,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2090,
+      "deltas": [
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        0
+      ],
+      "astro_year_length": 365,
+      "civil_year_length": 365,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2091,
+      "deltas": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "astro_year_length": 365,
+      "civil_year_length": 365,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2092,
+      "deltas": [
+        0,
+        0,
         0,
         0,
         0,
@@ -1805,10 +1865,70 @@
       "year_length_delta": 0
     },
     {
-      "year": 2090,
+      "year": 2093,
       "deltas": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
         -1,
         1,
+        0
+      ],
+      "astro_year_length": 366,
+      "civil_year_length": 366,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2094,
+      "deltas": [
+        0,
+        0,
+        1,
+        -1,
+        0,
+        1,
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        0
+      ],
+      "astro_year_length": 365,
+      "civil_year_length": 365,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2095,
+      "deltas": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "astro_year_length": 365,
+      "civil_year_length": 365,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2096,
+      "deltas": [
+        0,
+        0,
         0,
         0,
         0,
@@ -1823,6 +1943,86 @@
       "astro_year_length": 365,
       "civil_year_length": 365,
       "year_length_delta": 0
+    },
+    {
+      "year": 2097,
+      "deltas": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1,
+        1,
+        0
+      ],
+      "astro_year_length": 366,
+      "civil_year_length": 366,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2098,
+      "deltas": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "astro_year_length": 365,
+      "civil_year_length": 365,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2099,
+      "deltas": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "astro_year_length": 365,
+      "civil_year_length": 365,
+      "year_length_delta": 0
+    },
+    {
+      "year": 2100,
+      "deltas": [
+        0,
+        1,
+        -1,
+        1,
+        0,
+        -1,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        -1
+      ],
+      "astro_year_length": 366,
+      "civil_year_length": 365,
+      "year_length_delta": -1
     }
   ],
   "months_nonzero": [
@@ -3655,13 +3855,20 @@
     },
     {
       "year": 2081,
-      "month": 2,
-      "astro": 32,
-      "civil": 31,
+      "month": 11,
+      "astro": 30,
+      "civil": 29,
       "delta": -1
     },
     {
       "year": 2081,
+      "month": 12,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2082,
       "month": 3,
       "astro": 31,
       "civil": 32,
@@ -3669,56 +3876,42 @@
     },
     {
       "year": 2082,
-      "month": 1,
-      "astro": 31,
-      "civil": 30,
-      "delta": -1
-    },
-    {
-      "year": 2082,
-      "month": 2,
-      "astro": 31,
-      "civil": 32,
-      "delta": 1
-    },
-    {
-      "year": 2083,
-      "month": 6,
-      "astro": 31,
-      "civil": 30,
-      "delta": -1
-    },
-    {
-      "year": 2083,
-      "month": 8,
-      "astro": 29,
-      "civil": 30,
-      "delta": 1
-    },
-    {
-      "year": 2083,
-      "month": 9,
-      "astro": 30,
-      "civil": 29,
-      "delta": -1
-    },
-    {
-      "year": 2083,
-      "month": 10,
-      "astro": 29,
-      "civil": 30,
-      "delta": 1
-    },
-    {
-      "year": 2084,
-      "month": 2,
+      "month": 4,
       "astro": 32,
       "civil": 31,
       "delta": -1
     },
     {
+      "year": 2082,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2082,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2082,
+      "month": 9,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2082,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
       "year": 2084,
-      "month": 3,
+      "month": 4,
       "astro": 31,
       "civil": 32,
       "delta": 1
@@ -3729,27 +3922,6 @@
       "astro": 31,
       "civil": 30,
       "delta": -1
-    },
-    {
-      "year": 2084,
-      "month": 8,
-      "astro": 29,
-      "civil": 30,
-      "delta": 1
-    },
-    {
-      "year": 2084,
-      "month": 9,
-      "astro": 30,
-      "civil": 29,
-      "delta": -1
-    },
-    {
-      "year": 2084,
-      "month": 10,
-      "astro": 29,
-      "civil": 30,
-      "delta": 1
     },
     {
       "year": 2084,
@@ -3760,16 +3932,16 @@
     },
     {
       "year": 2085,
-      "month": 2,
+      "month": 3,
       "astro": 31,
       "civil": 32,
       "delta": 1
     },
     {
       "year": 2085,
-      "month": 5,
-      "astro": 31,
-      "civil": 30,
+      "month": 4,
+      "astro": 32,
+      "civil": 31,
       "delta": -1
     },
     {
@@ -3780,60 +3952,67 @@
       "delta": 1
     },
     {
-      "year": 2086,
-      "month": 1,
-      "astro": 31,
-      "civil": 30,
-      "delta": -1
-    },
-    {
-      "year": 2086,
-      "month": 2,
-      "astro": 31,
-      "civil": 32,
-      "delta": 1
-    },
-    {
-      "year": 2087,
+      "year": 2085,
       "month": 8,
-      "astro": 29,
-      "civil": 30,
-      "delta": 1
-    },
-    {
-      "year": 2087,
-      "month": 9,
       "astro": 30,
       "civil": 29,
       "delta": -1
     },
     {
-      "year": 2087,
-      "month": 10,
+      "year": 2085,
+      "month": 9,
       "astro": 29,
       "civil": 30,
       "delta": 1
     },
     {
-      "year": 2088,
-      "month": 1,
-      "astro": 31,
-      "civil": 30,
+      "year": 2085,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
       "delta": -1
     },
     {
-      "year": 2088,
-      "month": 2,
+      "year": 2086,
+      "month": 3,
+      "astro": 31,
+      "civil": 32,
+      "delta": 1
+    },
+    {
+      "year": 2086,
+      "month": 4,
       "astro": 32,
       "civil": 31,
       "delta": -1
     },
     {
-      "year": 2088,
-      "month": 3,
-      "astro": 31,
-      "civil": 32,
+      "year": 2086,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
       "delta": 1
+    },
+    {
+      "year": 2086,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2086,
+      "month": 9,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2086,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
     },
     {
       "year": 2088,
@@ -3844,17 +4023,10 @@
     },
     {
       "year": 2088,
-      "month": 5,
+      "month": 6,
       "astro": 31,
       "civil": 30,
       "delta": -1
-    },
-    {
-      "year": 2088,
-      "month": 10,
-      "astro": 29,
-      "civil": 30,
-      "delta": 1
     },
     {
       "year": 2088,
@@ -3865,31 +4037,276 @@
     },
     {
       "year": 2089,
-      "month": 1,
+      "month": 3,
       "astro": 31,
-      "civil": 30,
+      "civil": 32,
+      "delta": 1
+    },
+    {
+      "year": 2089,
+      "month": 4,
+      "astro": 32,
+      "civil": 31,
       "delta": -1
     },
     {
       "year": 2089,
-      "month": 2,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2089,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2089,
+      "month": 9,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2089,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2090,
+      "month": 3,
       "astro": 31,
       "civil": 32,
       "delta": 1
     },
     {
       "year": 2090,
-      "month": 1,
+      "month": 4,
+      "astro": 32,
+      "civil": 31,
+      "delta": -1
+    },
+    {
+      "year": 2090,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2090,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2090,
+      "month": 9,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2090,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2091,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2091,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2093,
+      "month": 4,
+      "astro": 31,
+      "civil": 32,
+      "delta": 1
+    },
+    {
+      "year": 2093,
+      "month": 6,
       "astro": 31,
       "civil": 30,
       "delta": -1
     },
     {
-      "year": 2090,
+      "year": 2093,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2093,
+      "month": 11,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2094,
+      "month": 3,
+      "astro": 31,
+      "civil": 32,
+      "delta": 1
+    },
+    {
+      "year": 2094,
+      "month": 4,
+      "astro": 32,
+      "civil": 31,
+      "delta": -1
+    },
+    {
+      "year": 2094,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2094,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2094,
+      "month": 9,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2094,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2095,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2095,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2097,
+      "month": 4,
+      "astro": 31,
+      "civil": 32,
+      "delta": 1
+    },
+    {
+      "year": 2097,
+      "month": 6,
+      "astro": 31,
+      "civil": 30,
+      "delta": -1
+    },
+    {
+      "year": 2097,
+      "month": 10,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2097,
+      "month": 11,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2099,
+      "month": 6,
+      "astro": 30,
+      "civil": 31,
+      "delta": 1
+    },
+    {
+      "year": 2099,
+      "month": 8,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2100,
       "month": 2,
       "astro": 31,
       "civil": 32,
       "delta": 1
+    },
+    {
+      "year": 2100,
+      "month": 3,
+      "astro": 32,
+      "civil": 31,
+      "delta": -1
+    },
+    {
+      "year": 2100,
+      "month": 4,
+      "astro": 31,
+      "civil": 32,
+      "delta": 1
+    },
+    {
+      "year": 2100,
+      "month": 6,
+      "astro": 31,
+      "civil": 30,
+      "delta": -1
+    },
+    {
+      "year": 2100,
+      "month": 8,
+      "astro": 29,
+      "civil": 30,
+      "delta": 1
+    },
+    {
+      "year": 2100,
+      "month": 9,
+      "astro": 30,
+      "civil": 29,
+      "delta": -1
+    },
+    {
+      "year": 2100,
+      "month": 12,
+      "astro": 31,
+      "civil": 30,
+      "delta": -1
     }
   ]
 }
