@@ -1,0 +1,196 @@
+syntax = "proto3";
+
+package panchang.v1;
+
+option go_package = "github.com/shrimlum/panchang/gen/panchang/v1;panchangv1";
+
+import "panchang/v1/common.proto";
+
+service EventsService {
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+  rpc NextSankranti(NextSankrantiRequest) returns (Ingress);
+  rpc ListEclipses(ListEclipsesRequest) returns (ListEclipsesResponse);
+  rpc ListSeasons(ListSeasonsRequest) returns (SeasonYear);
+}
+
+message ListEventsRequest {
+  string from = 1 [json_name = "from"];
+  string to = 2 [json_name = "to"];
+  string ayanamsa = 3 [json_name = "ayanamsa"];
+}
+
+message PlanetEvent {
+  string type = 1 [json_name = "type"];
+  string body = 2 [json_name = "body"];
+  string time = 3 [json_name = "time"];
+  string detail = 4 [json_name = "detail"];
+  double longitude = 5 [json_name = "longitude"];
+  string name = 6 [json_name = "name"];
+  repeated string names = 7 [json_name = "names"];
+  int32 into_sign = 8 [json_name = "into_sign"];
+}
+
+message ListEventsResponse {
+  string from = 1 [json_name = "from"];
+  string to = 2 [json_name = "to"];
+  repeated PlanetEvent events = 3 [json_name = "events"];
+}
+
+message NextSankrantiRequest {
+  string from = 1 [json_name = "from"];
+  string ayanamsa = 2 [json_name = "ayanamsa"];
+}
+
+message ListEclipsesRequest {
+  string from = 1 [json_name = "from"];
+  string to = 2 [json_name = "to"];
+  string ayanamsa = 3 [json_name = "ayanamsa"];
+  optional double lat = 4 [json_name = "lat"];
+  optional double lon = 5 [json_name = "lon"];
+  string tz = 6 [json_name = "tz"];
+  double alt = 7 [json_name = "alt"];
+  bool visible_only = 8 [json_name = "visible_only"];
+}
+
+message EclipseContacts {
+  string max_time = 1 [json_name = "max_time"];
+  string max_local = 2 [json_name = "max_local"];
+  string first_contact = 3 [json_name = "first_contact"];
+  string first_contact_local = 4 [json_name = "first_contact_local"];
+  string second_contact = 5 [json_name = "second_contact"];
+  string second_contact_local = 6 [json_name = "second_contact_local"];
+  string third_contact = 7 [json_name = "third_contact"];
+  string third_contact_local = 8 [json_name = "third_contact_local"];
+  string fourth_contact = 9 [json_name = "fourth_contact"];
+  string fourth_contact_local = 10 [json_name = "fourth_contact_local"];
+  string penumbral_first = 11 [json_name = "penumbral_first"];
+  string penumbral_first_local = 12 [json_name = "penumbral_first_local"];
+  string penumbral_fourth = 13 [json_name = "penumbral_fourth"];
+  string penumbral_fourth_local = 14 [json_name = "penumbral_fourth_local"];
+}
+
+message EclipseLocal {
+  bool visible = 1 [json_name = "visible"];
+  string type = 2 [json_name = "type"];
+  double magnitude = 3 [json_name = "magnitude"];
+  double obscuration = 4 [json_name = "obscuration"];
+  double sun_alt_deg = 5 [json_name = "sun_alt_deg"];
+  double moon_alt_deg = 6 [json_name = "moon_alt_deg"];
+  EclipseContacts contacts = 7 [json_name = "contacts"];
+}
+
+message SutakRelaxed {
+  string label = 1 [json_name = "label"];
+  string start_time = 2 [json_name = "start_time"];
+  string end_time = 3 [json_name = "end_time"];
+  string start_local = 4 [json_name = "start_local"];
+  string end_local = 5 [json_name = "end_local"];
+}
+
+message Sutak {
+  string scheme = 1 [json_name = "scheme"];
+  bool applies = 2 [json_name = "applies"];
+  string start_time = 3 [json_name = "start_time"];
+  string end_time = 4 [json_name = "end_time"];
+  string start_local = 5 [json_name = "start_local"];
+  string end_local = 6 [json_name = "end_local"];
+  SutakRelaxed relaxed = 7 [json_name = "relaxed"];
+}
+
+message MoonSignInfo {
+  int32 number = 1 [json_name = "number"];
+  string name = 2 [json_name = "name"];
+  string name_en = 3 [json_name = "name_en"];
+  string name_ne = 4 [json_name = "name_ne"];
+}
+
+message MoonNakshatraInfo {
+  int32 number = 1 [json_name = "number"];
+  string name = 2 [json_name = "name"];
+  int32 pada = 3 [json_name = "pada"];
+  string lord = 4 [json_name = "lord"];
+}
+
+message RashiImpactEntry {
+  int32 moon_sign = 1 [json_name = "moon_sign"];
+  string name = 2 [json_name = "name"];
+  string name_en = 3 [json_name = "name_en"];
+  string name_ne = 4 [json_name = "name_ne"];
+  string impact = 5 [json_name = "impact"];
+  string relationship = 6 [json_name = "relationship"];
+}
+
+message RashiImpacts {
+  string scheme = 1 [json_name = "scheme"];
+  int32 eclipse_moon_sign = 2 [json_name = "eclipse_moon_sign"];
+  int32 eclipse_moon_nakshatra = 3 [json_name = "eclipse_moon_nakshatra"];
+  int32 eclipse_sun_sign = 4 [json_name = "eclipse_sun_sign"];
+  repeated int32 beneficial_moon_signs = 5 [json_name = "beneficial_moon_signs"];
+  repeated int32 challenging_moon_signs = 6 [json_name = "challenging_moon_signs"];
+  repeated int32 highly_activated_moon_signs = 7 [json_name = "highly_activated_moon_signs"];
+  repeated RashiImpactEntry signs = 8 [json_name = "signs"];
+}
+
+message Viewing {
+  string scheme = 1 [json_name = "scheme"];
+  bool allowed = 2 [json_name = "allowed"];
+  bool favourable = 3 [json_name = "favourable"];
+  string note = 4 [json_name = "note"];
+  string note_ne = 5 [json_name = "note_ne"];
+}
+
+message Eclipse {
+  string kind = 1 [json_name = "kind"];
+  string type = 2 [json_name = "type"];
+  string peak_time = 3 [json_name = "peak_time"];
+  string peak_local = 4 [json_name = "peak_local"];
+  double longitude = 5 [json_name = "longitude"];
+  string detail = 6 [json_name = "detail"];
+  string source = 7 [json_name = "source"];
+  bool partial = 8 [json_name = "partial"];
+  bool total = 9 [json_name = "total"];
+  bool annular = 10 [json_name = "annular"];
+  bool penumbral = 11 [json_name = "penumbral"];
+  EclipseLocal local = 12 [json_name = "local"];
+  Sutak sutak = 13 [json_name = "sutak"];
+  MoonSignInfo moon_sign = 14 [json_name = "moon_sign"];
+  MoonNakshatraInfo moon_nakshatra = 15 [json_name = "moon_nakshatra"];
+  MoonSignInfo sun_sign = 16 [json_name = "sun_sign"];
+  RashiImpacts rashi_impacts = 17 [json_name = "rashi_impacts"];
+  Viewing viewing = 18 [json_name = "viewing"];
+}
+
+message EclipseLocation {
+  double lat = 1 [json_name = "lat"];
+  double lon = 2 [json_name = "lon"];
+  string timezone = 3 [json_name = "timezone"];
+}
+
+message ListEclipsesResponse {
+  string from = 1 [json_name = "from"];
+  string to = 2 [json_name = "to"];
+  repeated Eclipse eclipses = 3 [json_name = "eclipses"];
+  EclipseLocation location = 4 [json_name = "location"];
+}
+
+message ListSeasonsRequest {
+  int32 year = 1 [json_name = "year"];
+  string tz = 2 [json_name = "tz"];
+}
+
+message SeasonEvent {
+  string kind = 1 [json_name = "kind"];
+  string name_en = 2 [json_name = "name_en"];
+  string name_ne = 3 [json_name = "name_ne"];
+  string time = 4 [json_name = "time"];
+  string time_local = 5 [json_name = "time_local"];
+  double longitude = 6 [json_name = "longitude"];
+  string scheme = 7 [json_name = "scheme"];
+}
+
+message SeasonYear {
+  int32 year = 1 [json_name = "year"];
+  string scheme = 2 [json_name = "scheme"];
+  string timezone = 3 [json_name = "timezone"];
+  repeated SeasonEvent events = 4 [json_name = "events"];
+}

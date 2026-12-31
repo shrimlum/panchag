@@ -1,0 +1,24 @@
+{
+  "id": "kathmandu_2026-08-20",
+  "source": "SE Core muhurta pin Kathmandu 2026-08-20 (Drik-class sunrise day)",
+  "captured_at": "2026-08-21",
+  "location": {
+    "name": "Kathmandu, Nepal",
+    "lat": 27.7172,
+    "lon": 85.324,
+    "tz": "Asia/Kathmandu",
+    "alt": 1400
+  },
+  "date": "2026-08-20",
+  "ayanamsa": "lahiri",
+  "expect": {
+    "vara_english": "Thursday",
+    "panchaka_rahita_count": 3
+  },
+  "tolerances": {
+    "sunrise_seconds": 120,
+    "sunset_seconds": 120,
+    "muhurta_seconds": 180
+  },
+  "notes": "Smoke fixture for Kathmandu weekday/rahita; expand Drik clocks as captured."
+}

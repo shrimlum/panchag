@@ -1,0 +1,11 @@
+---
+description: Require TDD (red → green → refactor) for behavior changes
+alwaysApply: true
+---
+
+# TDD
+
+- **Red → green → refactor.** No production behavior change without a failing test first.
+- Before moving/refactoring code, run or add **characterization tests**; keep them green.
+- After each step: touched packages green; do not skip tests to “finish later”.
+- Prefer `go test` on the package under change, then `go test ./...` before considering the task done.

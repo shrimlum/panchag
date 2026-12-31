@@ -1,0 +1,21 @@
+---
+description: Keep SOLID scores at ≥4/5 for new and changed Go code
+alwaysApply: true
+---
+
+# SOLID (≥4/5 each)
+
+Target: every of S/O/L/I/D stays **≥4/5** for new or changed code.
+
+- **HTTP** depends on ports in `internal/api/deps.go`; wire concretes only in `cmd/api`.
+- **Handlers**: parse → port call → respond. No Cast+compute orchestration in handlers.
+- Prefer **consumer interfaces** near use; avoid new fat packages; prefer adapters/data over growing `NewServer`.
+- `api.ChartCaster` and `shadbala.ChartCaster` may stay as parallel identical shapes (do not merge packages for churn).
+
+```go
+// BAD — concrete in Deps
+type Deps struct { Festival *festival.Service }
+
+// GOOD — port in Deps
+type Deps struct { Festival FestivalFinder }
+```

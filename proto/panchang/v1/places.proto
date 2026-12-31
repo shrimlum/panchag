@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package panchang.v1;
+
+option go_package = "github.com/shrimlum/panchang/gen/panchang/v1;panchangv1";
+
+service PlacesService {
+  rpc Search(SearchPlacesRequest) returns (SearchPlacesResponse);
+  rpc LookupTimezone(LookupTimezoneRequest) returns (LookupTimezoneResponse);
+}
+
+message SearchPlacesRequest {
+  string q = 1 [json_name = "q"];
+  int32 limit = 2 [json_name = "limit"];
+}
+
+message Place {
+  string display_name = 1 [json_name = "display_name"];
+  double lat = 2 [json_name = "lat"];
+  double lon = 3 [json_name = "lon"];
+  string timezone = 4 [json_name = "timezone"];
+  string country = 5 [json_name = "country"];
+  string state = 6 [json_name = "state"];
+  string city = 7 [json_name = "city"];
+  string type = 8 [json_name = "type"];
+}
+
+message SearchPlacesResponse {
+  repeated Place results = 1 [json_name = "results"];
+}
+
+message LookupTimezoneRequest {
+  double lat = 1 [json_name = "lat"];
+  double lon = 2 [json_name = "lon"];
+}
+
+message LookupTimezoneResponse {
+  double lat = 1 [json_name = "lat"];
+  double lon = 2 [json_name = "lon"];
+  string timezone = 3 [json_name = "timezone"];
+}

@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package panchang.v1;
+
+option go_package = "github.com/shrimlum/panchang/gen/panchang/v1;panchangv1";
+
+import "panchang/v1/common.proto";
+
+service CalendarService {
+  rpc AdToBs(AdToBsRequest) returns (AdToBsResponse);
+  rpc BsToAd(BsToAdRequest) returns (BsToAdResponse);
+  rpc BsYear(BsYearRequest) returns (BsYearView);
+  rpc BsMonth(BsMonthRequest) returns (BsMonthView);
+  rpc BsAdjustments(BsAdjustmentsRequest) returns (BsAdjustmentsResponse);
+}
+
+message AdToBsRequest {
+  string date = 1 [json_name = "date"];
+}
+
+message AdToBsResponse {
+  string ad = 1 [json_name = "ad"];
+  BsDate bs = 2 [json_name = "bs"];
+}
+
+message BsToAdRequest {
+  string bs = 1 [json_name = "bs"];
+}
+
+message BsToAdResponse {
+  string bs = 1 [json_name = "bs"];
+  string ad = 2 [json_name = "ad"];
+}
+
+message BsYearRequest {
+  int32 year = 1 [json_name = "year"];
+}
+
+message BsYearMonth {
+  int32 month = 1 [json_name = "month"];
+  string name_en = 2 [json_name = "name_en"];
+  string name_np = 3 [json_name = "name_np"];
+  int32 days_in_month = 4 [json_name = "days_in_month"];
+  string start_ad = 5 [json_name = "start_ad"];
+  string end_ad = 6 [json_name = "end_ad"];
+}
+
+message BsYearView {
+  string scheme = 1 [json_name = "scheme"];
+  string source = 2 [json_name = "source"];
+  int32 year = 3 [json_name = "year"];
+  repeated BsYearMonth months = 4 [json_name = "months"];
+}
+
+message BsMonthRequest {
+  int32 year = 1 [json_name = "year"];
+  int32 month = 2 [json_name = "month"];
+}
+
+message BsMonthDay {
+  BsDate bs = 1 [json_name = "bs"];
+  string ad = 2 [json_name = "ad"];
+  int32 weekday = 3 [json_name = "weekday"];
+  string weekday_en = 4 [json_name = "weekday_en"];
+}
+
+message BsMonthView {
+  string scheme = 1 [json_name = "scheme"];
+  string source = 2 [json_name = "source"];
+  int32 year = 3 [json_name = "year"];
+  int32 month = 4 [json_name = "month"];
+  string name_en = 5 [json_name = "name_en"];
+  string name_np = 6 [json_name = "name_np"];
+  int32 days_in_month = 7 [json_name = "days_in_month"];
+  repeated BsMonthDay days = 8 [json_name = "days"];
+}
+
+message BsAdjustmentsRequest {
+  bool detail = 1 [json_name = "detail"];
+}
+
+message YearAdjustment {
+  int32 year = 1 [json_name = "year"];
+  repeated int32 deltas = 2 [json_name = "deltas"];
+  double astro_year_length = 3 [json_name = "astro_year_length"];
+  double civil_year_length = 4 [json_name = "civil_year_length"];
+  double year_length_delta = 5 [json_name = "year_length_delta"];
+}
+
+message MonthAdjustment {
+  int32 year = 1 [json_name = "year"];
+  int32 month = 2 [json_name = "month"];
+  int32 astro = 3 [json_name = "astro"];
+  int32 civil = 4 [json_name = "civil"];
+  int32 delta = 5 [json_name = "delta"];
+}
+
+message BsAdjustmentsResponse {
+  string scheme = 1 [json_name = "scheme"];
+  string description = 2 [json_name = "description"];
+  int32 years = 3 [json_name = "years"];
+  int32 nonzero_months = 4 [json_name = "nonzero_months"];
+  int32 delta_plus_1 = 5 [json_name = "delta_plus_1"];
+  int32 delta_minus_1 = 6 [json_name = "delta_minus_1"];
+  int32 delta_other = 7 [json_name = "delta_other"];
+  string conversion_note = 8 [json_name = "conversion_note"];
+  repeated YearAdjustment years_detail = 9 [json_name = "years_detail"];
+  repeated MonthAdjustment months_nonzero = 10 [json_name = "months_nonzero"];
+}

@@ -1,0 +1,18 @@
+id = "pradosha-shukla"
+tags = ["MonthlyVratam", "Pradosha"]
+
+[timing]
+month_type = "lunar_month"
+month_number = 0
+anga_type = "tithi"
+anga_number = 13
+kaala = "सूर्योदयः"
+priority = "puurvaviddha"
+adhika_maasa_handling = "nija_only"
+
+[names]
+en = ["Shukla Pradosha"]
+sa = ["शुक्ल-प्रदोषः"]
+
+[description]
+en = "Trayodashi of the bright fortnight (Pradosha vrat context)."

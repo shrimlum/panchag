@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: go test ./...
+      - name: Vet
+        run: go vet ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.12.2
+          args: --timeout=5m
+
+  swiss:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install C toolchain
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Cache Swiss Ephemeris
+        uses: actions/cache@v4
+        with:
+          path: third_party/swisseph
+          key: ${{ runner.os }}-swisseph-${{ hashFiles('scripts/setup-swisseph.sh') }}
+          restore-keys: |
+            ${{ runner.os }}-swisseph-
+      - name: Setup Swiss Ephemeris
+        run: ./scripts/setup-swisseph.sh
+      - name: Test with Swiss Ephemeris
+        env:
+          CGO_ENABLED: "1"
+          SE_EPHE_PATH: ${{ github.workspace }}/third_party/swisseph/ephe
+        run: go test -tags swiss -timeout 20m ./...
+      - name: Build API with Swiss Ephemeris
+        env:
+          CGO_ENABLED: "1"
+          SE_EPHE_PATH: ${{ github.workspace }}/third_party/swisseph/ephe
+        run: go build -tags swiss -o /tmp/panchang-api ./cmd/api
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: panchang-api:ci
+          build-args: |
+            SOURCE_COMMIT=${{ github.event.pull_request.head.sha || github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,0 +1,48 @@
+{
+  "id": "new_delhi_2026-09-04_janmashtami",
+  "source": "Drik Panchang Janmashtami + day panchang New Delhi geoname 1261481",
+  "captured_at": "2026-08-06",
+  "location": {
+    "name": "New Delhi, India",
+    "lat": 28.6139,
+    "lon": 77.2090,
+    "tz": "Asia/Kolkata",
+    "alt": 0
+  },
+  "date": "2026-09-04",
+  "ayanamsa": "lahiri",
+  "expect": {
+    "sunrise_local": "06:00:39",
+    "sunset_local": "18:39:26",
+    "moonrise_local": "23:29:00",
+    "moonset_local": "13:05:00",
+    "nishita_start_local": "23:57:00",
+    "nishita_end_local": "00:43:00",
+    "tithi_number": 23,
+    "tithi_ends_local": "00:14:06",
+    "nakshatra_number": 4,
+    "nakshatra_ends_local": "23:04:27",
+    "yoga_number": 14,
+    "karana_name": "Balava",
+    "vara_english": "Friday",
+    "lunar_month_number": 5,
+    "lunar_month_name": "Shravana",
+    "purnimanta_number": 6,
+    "purnimanta_name": "Bhadrapada",
+    "adhika": false,
+    "solar_month_number": 5,
+    "solar_month_day": 19,
+    "is_sankranti_day": false,
+    "festivals": ["krishna-janmashtami"]
+  },
+  "tolerances": {
+    "sunrise_seconds": 60,
+    "sunset_seconds": 60,
+    "moonrise_seconds": 360,
+    "moonset_seconds": 360,
+    "nishita_seconds": 90,
+    "anga_end_seconds": 120,
+    "anga_number_slack": 0
+  },
+  "notes": "Phase B checklist day. Krishna Janmashtami. Drik: Ashtami/Rohini at sunrise; Ashtami ends ~00:13 Sat; Rohini ~23:04; Nishita 23:57–00:43. Amanta Shravana; purnimanta Bhadrapada."
+}

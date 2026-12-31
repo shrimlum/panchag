@@ -1,0 +1,19 @@
+{
+  "uccha": [
+    {"body": "Sun", "lon": 10, "virupa": 60},
+    {"body": "Sun", "lon": 190, "virupa": 0},
+    {"body": "Moon", "lon": 33, "virupa": 60}
+  ],
+  "kendradi": {"1": 60, "2": 30, "3": 15, "4": 60, "6": 15, "10": 60},
+  "naisargika": {
+    "Sun": 60,
+    "Moon": 51.43,
+    "Mars": 17.14,
+    "Mercury": 25.71,
+    "Jupiter": 34.29,
+    "Venus": 42.86,
+    "Saturn": 8.57
+  },
+  "natonnata_day": {"Sun": 60, "Moon": 0, "Mercury": 60, "Mars": 0, "Jupiter": 60, "Venus": 60, "Saturn": 0},
+  "natonnata_night": {"Sun": 0, "Moon": 60, "Mercury": 60, "Mars": 60, "Jupiter": 0, "Venus": 0, "Saturn": 60}
+}

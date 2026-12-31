@@ -1,0 +1,56 @@
+package electional
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/shrimlum/panchang/internal/domain"
+)
+
+// LifeDay returns the life day counting birth civil date as day 1 in loc.
+func LifeDay(birth, query time.Time, loc *time.Location) int {
+	b := domain.CivilDateUTC(birth, loc)
+	q := domain.CivilDateUTC(query, loc)
+	return int(q.Sub(b)/(24*time.Hour)) + 1
+}
+
+// ExpectedLifeDayDates returns YYYY-MM-DD civil dates for the given life days.
+func ExpectedLifeDayDates(birth time.Time, loc *time.Location, lifeDays ...int) []string {
+	b := domain.CivilDateUTC(birth, loc)
+	out := make([]string, 0, len(lifeDays))
+	for _, ld := range lifeDays {
+		if ld < 1 {
+			continue
+		}
+		d := b.AddDate(0, 0, ld-1)
+		out = append(out, d.Format("2006-01-02"))
+	}
+	return out
+}
+
+// AnchorContext carries birth-date inputs for life-day gates.
+type AnchorContext struct {
+	BirthDate time.Time
+	QueryDate time.Time
+	Location  *time.Location
+}
+
+// LifeDayValue returns the computed life day when birth is set; 0 otherwise.
+func (a AnchorContext) LifeDayValue() int {
+	if a.BirthDate.IsZero() || a.QueryDate.IsZero() || a.Location == nil {
+		return 0
+	}
+	return LifeDay(a.BirthDate, a.QueryDate, a.Location)
+}
+
+// FormatAllowedLifeDays renders allowed life days for notes.
+func FormatAllowedLifeDays(days []int) string {
+	if len(days) == 0 {
+		return ""
+	}
+	s := fmt.Sprintf("%d", days[0])
+	for i := 1; i < len(days); i++ {
+		s += fmt.Sprintf("|%d", days[i])
+	}
+	return s
+}

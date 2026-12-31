@@ -1,0 +1,26 @@
+# Binaries / local SE checkout (cloned by scripts/setup-swisseph.sh)
+# Ignore the whole tree (including nested .git) so it is never committed as a submodule.
+/third_party/swisseph/
+
+# Ephemeris data files (anywhere)
+*.se1
+*.se2
+
+# Go / IDE
+/bin/
+/dist/
+/api
+/panchang-api
+*.exe
+*.test
+*.out
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Env
+.env
+.env.*
+
+!.env.example

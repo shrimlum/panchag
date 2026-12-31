@@ -1,0 +1,210 @@
+{
+  "note": "Drik Panchang Shadabala full table for Delhi 1990-05-15 10:30 Asia/Kolkata, Lahiri (chitra-paksha). Scraped via /ajax/jyotisha/kundali/dp-kundali.php shada-bala.",
+  "location": {
+    "lat": 28.6139,
+    "lon": 77.209,
+    "tz": "Asia/Kolkata"
+  },
+  "birth": "1990-05-15T10:30:00+05:30",
+  "ayanamsa": "lahiri",
+  "tolerance": {
+    "sthana": 5,
+    "dig": 5,
+    "kala": 5,
+    "cheshta": 5,
+    "naisargika": 5,
+    "drik": 5,
+    "total": 20
+  },
+  "planets": {
+    "Sun": {
+      "sthana": 160.08,
+      "dig": 50.98,
+      "kala": 239.63,
+      "cheshta": 48.04,
+      "naisargika": 60.0,
+      "drik": -22.55,
+      "total": 536.18,
+      "kala_parts": {
+        "natonnata": 52.81,
+        "paksha": 19.82,
+        "tribhaga": 60.0,
+        "abda": 0.0,
+        "masa": 0.0,
+        "vara": 0.0,
+        "hora": 0.0,
+        "ayana": 107.01,
+        "yuddha": 0.0
+      },
+      "sthana_parts": {
+        "uccha": 53.2,
+        "saptavargaja": 61.88,
+        "ojhayugma": 0.0,
+        "kendradi": 30.0,
+        "drekkana": 15.0
+      }
+    },
+    "Moon": {
+      "sthana": 131.45,
+      "dig": 31.16,
+      "kala": 221.08,
+      "cheshta": 40.18,
+      "naisargika": 51.43,
+      "drik": 2.48,
+      "total": 477.77,
+      "kala_parts": {
+        "natonnata": 7.19,
+        "paksha": 80.36,
+        "tribhaga": 0.0,
+        "abda": 15.0,
+        "masa": 0.0,
+        "vara": 0.0,
+        "hora": 60.0,
+        "ayana": 58.52,
+        "yuddha": 0.0
+      },
+      "sthana_parts": {
+        "uccha": 18.95,
+        "saptavargaja": 82.5,
+        "ojhayugma": 0.0,
+        "kendradi": 15.0,
+        "drekkana": 15.0
+      }
+    },
+    "Mars": {
+      "sthana": 223.7,
+      "dig": 47.02,
+      "kala": 124.15,
+      "cheshta": 92.21,
+      "naisargika": 17.14,
+      "drik": 7.25,
+      "total": 511.48,
+      "kala_parts": {
+        "natonnata": 7.19,
+        "paksha": 19.82,
+        "tribhaga": 0.0,
+        "abda": 0.0,
+        "masa": 30.0,
+        "vara": 45.0,
+        "hora": 0.0,
+        "ayana": 22.14,
+        "yuddha": 0.0
+      },
+      "sthana_parts": {
+        "uccha": 51.2,
+        "saptavargaja": 127.5,
+        "ojhayugma": 15.0,
+        "kendradi": 30.0,
+        "drekkana": 0.0
+      }
+    },
+    "Mercury": {
+      "sthana": 244.15,
+      "dig": 31.41,
+      "kala": 124.65,
+      "cheshta": 46.09,
+      "naisargika": 25.71,
+      "drik": -21.4,
+      "total": 450.61,
+      "kala_parts": {
+        "natonnata": 60.0,
+        "paksha": 19.82,
+        "tribhaga": 0.0,
+        "abda": 0.0,
+        "masa": 0.0,
+        "vara": 0.0,
+        "hora": 0.0,
+        "ayana": 44.83,
+        "yuddha": 0.0
+      },
+      "sthana_parts": {
+        "uccha": 9.77,
+        "saptavargaja": 129.38,
+        "ojhayugma": 30.0,
+        "kendradi": 60.0,
+        "drekkana": 15.0
+      }
+    },
+    "Jupiter": {
+      "sthana": 192.34,
+      "dig": 51.89,
+      "kala": 212.05,
+      "cheshta": 16.21,
+      "naisargika": 34.29,
+      "drik": -19.18,
+      "total": 487.59,
+      "kala_parts": {
+        "natonnata": 52.81,
+        "paksha": 40.18,
+        "tribhaga": 60.0,
+        "abda": 0.0,
+        "masa": 0.0,
+        "vara": 0.0,
+        "hora": 0.0,
+        "ayana": 59.06,
+        "yuddha": 0.0
+      },
+      "sthana_parts": {
+        "uccha": 53.59,
+        "saptavargaja": 93.75,
+        "ojhayugma": 30.0,
+        "kendradi": 15.0,
+        "drekkana": 0.0
+      }
+    },
+    "Venus": {
+      "sthana": 199.75,
+      "dig": 4.85,
+      "kala": 127.1,
+      "cheshta": 48.07,
+      "naisargika": 42.86,
+      "drik": -24.41,
+      "total": 398.22,
+      "kala_parts": {
+        "natonnata": 52.81,
+        "paksha": 40.18,
+        "tribhaga": 0.0,
+        "abda": 0.0,
+        "masa": 0.0,
+        "vara": 0.0,
+        "hora": 0.0,
+        "ayana": 34.11,
+        "yuddha": 0.0
+      },
+      "sthana_parts": {
+        "uccha": 57.25,
+        "saptavargaja": 112.5,
+        "ojhayugma": 15.0,
+        "kendradi": 15.0,
+        "drekkana": 0.0
+      }
+    },
+    "Saturn": {
+      "sthana": 253.66,
+      "dig": 57.15,
+      "kala": 83.18,
+      "cheshta": 79.96,
+      "naisargika": 8.57,
+      "drik": 2.48,
+      "total": 484.99,
+      "kala_parts": {
+        "natonnata": 7.19,
+        "paksha": 19.82,
+        "tribhaga": 0.0,
+        "abda": 0.0,
+        "masa": 0.0,
+        "vara": 0.0,
+        "hora": 0.0,
+        "ayana": 56.17,
+        "yuddha": 0.0
+      },
+      "sthana_parts": {
+        "uccha": 36.16,
+        "saptavargaja": 157.5,
+        "ojhayugma": 0.0,
+        "kendradi": 60.0,
+        "drekkana": 0.0
+      }
+    }
+  }
+}

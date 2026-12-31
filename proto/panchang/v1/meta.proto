@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package panchang.v1;
+
+option go_package = "github.com/shrimlum/panchang/gen/panchang/v1;panchangv1";
+
+service MetaService {
+  rpc GetLicense(GetLicenseRequest) returns (GetLicenseResponse);
+}
+
+message GetLicenseRequest {}
+
+message GetLicenseResponse {
+  string license = 1 [json_name = "license"];
+  string notice = 2 [json_name = "notice"];
+  string source = 3 [json_name = "source"];
+}

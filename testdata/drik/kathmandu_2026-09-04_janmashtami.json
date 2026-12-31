@@ -1,0 +1,38 @@
+{
+  "id": "kathmandu_2026-09-04_janmashtami",
+  "source": "SE Lahiri Kathmandu Chandramasa / Janmashtami civil day (Phase B Kathmandu golden)",
+  "captured_at": "2026-08-08",
+  "location": {
+    "name": "Kathmandu, Nepal",
+    "lat": 27.7172,
+    "lon": 85.3240,
+    "tz": "Asia/Kathmandu",
+    "alt": 0
+  },
+  "date": "2026-09-04",
+  "ayanamsa": "lahiri",
+  "expect": {
+    "sunrise_local": "05:43:48",
+    "sunset_local": "18:21:23",
+    "tithi_number": 23,
+    "nakshatra_number": 4,
+    "yoga_number": 14,
+    "karana_name": "Balava",
+    "vara_english": "Friday",
+    "lunar_month_number": 5,
+    "lunar_month_name": "Shravana",
+    "purnimanta_number": 6,
+    "purnimanta_name": "Bhadrapada",
+    "adhika": false,
+    "solar_month_number": 5,
+    "solar_month_day": 19,
+    "is_sankranti_day": false,
+    "festivals": ["krishna-janmashtami"]
+  },
+  "tolerances": {
+    "sunrise_seconds": 90,
+    "sunset_seconds": 90,
+    "anga_number_slack": 0
+  },
+  "notes": "Same Udaya Ashtami/Rohini/Shravana as Delhi; NPT clocks. Confirms Kathmandu Chandramasa amanta=5."
+}
