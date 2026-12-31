@@ -61,5 +61,5 @@ More options (host `go run`, env vars, auth): [docs/development.md](docs/develop
 |-----|----------|
 | [docs/api.md](docs/api.md) | API overview and endpoints |
 | [docs/development.md](docs/development.md) | Config, auth, build, Docker |
-| [docs/architecture/](docs/architecture/) | Design decisions and C4 / sequence diagrams |
+| [docs/architecture/](docs/architecture/) | Design decisions and Mermaid C4 / sequence diagrams |
 | [docs/architecture/DESIGN.md](docs/architecture/DESIGN.md) | Recorded architecture decisions |

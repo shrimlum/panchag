@@ -1,26 +1,25 @@
 # Panchang architecture — design decisions
 
-Companion to the PlantUML C4 (levels 1–3) and sequence diagrams in this folder.
+Companion to the Mermaid C4 (levels 1–3) and sequence diagrams in [README.md](README.md).
 These decisions describe **what we intentionally chose**; do not reverse them casually.
 
 ## How to render
 
-- **IDE:** PlantUML plugin; open any `.puml` (C4 files need network for the C4-PlantUML `!include` URLs, or vendor the includes locally).
-- **CLI:** `plantuml docs/architecture/*.puml` (Java PlantUML).
-- Structure diagrams use [C4-PlantUML](https://github.com/plantuml-stdlib/C4-PlantUML). Sequences use plain PlantUML.
+- Open [README.md](README.md) in GitHub, GitLab, or any Markdown preview that supports Mermaid.
+- Structure diagrams use Mermaid flowcharts for C4 levels 1–3. Sequences use `sequenceDiagram`.
 
 ## System shape (see diagrams)
 
 | Diagram | Role |
 |---------|------|
-| [c1-context.puml](c1-context.puml) | Actors + external systems |
-| [c2-containers.puml](c2-containers.puml) | API process, file stores, offline CLIs |
-| [c3-api-components.puml](c3-api-components.puml) | HTTP wiring + domain handlers / auth / services inside `cmd/api` |
-| [c3-domain-components.puml](c3-domain-components.puml) | Domain → ephemeris port → swe/fake |
-| [c3-bs-festivals.puml](c3-bs-festivals.puml) | Civil BS, adjustments study, festival catalog |
-| [seq-daily-panchang.puml](seq-daily-panchang.puml) | `/v1/panchang/daily` (+ festivals) |
-| [seq-places-search.puml](seq-places-search.puml) | Nominatim + tzf enrichment |
-| [seq-bs-calendar.puml](seq-bs-calendar.puml) | Civil convert vs offline generate/verify/adjust |
+| [C1 Context](README.md#c1-context) | Actors + external systems |
+| [C2 Containers](README.md#c2-containers) | API process, file stores, offline CLIs |
+| [C3 API process](README.md#c3-api-process) | HTTP wiring + domain handlers / auth / services inside `cmd/api` |
+| [C3 Domain / ephemeris](README.md#c3-domain--ephemeris) | Domain → ephemeris port → swe/fake |
+| [C3 BS & festivals](README.md#c3-bs--festivals) | Civil BS, adjustments study, festival catalog |
+| [Daily panchang](README.md#daily-panchang--festivals) | `/v1/panchang/daily` (+ festivals) |
+| [Places search](README.md#places-search) | Nominatim + tzf enrichment |
+| [Civil BS calendar](README.md#civil-bs-calendar) | Civil convert vs offline generate/verify/adjust |
 
 ---
 
